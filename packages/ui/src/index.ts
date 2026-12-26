@@ -1,4 +1,5 @@
 export { Button, type ButtonProps } from "./components/button/Button";
+export { Checkbox, type CheckboxProps } from "./components/checkbox/Checkbox";
 export {
   Field,
   type FieldDescriptionProps,

@@ -14,7 +14,8 @@ import { tv, type VariantProps } from "tailwind-variants";
 export const controlVariants = tv({
   base: [
     "border border-border-strong bg-surface text-fg transition-colors",
-    "not-data-disabled:not-data-readonly:not-data-invalid:hover:border-border-hover",
+    // Checked boxes (Checkbox, Switch) keep their own border on hover.
+    "not-data-disabled:not-data-readonly:not-data-invalid:not-data-checked:not-data-indeterminate:hover:border-border-hover",
     "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus",
     "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-border-focus",
     "data-invalid:border-border-danger",
