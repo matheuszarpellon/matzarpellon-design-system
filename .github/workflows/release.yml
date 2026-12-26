@@ -27,10 +27,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: changesets/action@v2.2.0
         with:
-          version: pnpm version-packages
-          publish: pnpm release
-          title: "chore: versão dos pacotes"
-          commit: "chore: versão dos pacotes"
+          version-script: pnpm version-packages
+          publish-script: pnpm release
+          pr-title: "chore: versão dos pacotes"
+          commit-message: "chore: versão dos pacotes"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Created by the author on npmjs.com and stored as a repository secret.
