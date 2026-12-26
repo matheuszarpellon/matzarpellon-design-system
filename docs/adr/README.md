@@ -27,6 +27,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0021](0021-carousel.md) | Carousel | Aceito |
 | [0022](0022-table.md) | Table | Aceito |
 | [0023](0023-combobox.md) | Combobox | Aceito |
+| [0025](0025-component-tokens.md) | Tokens de componente: quando existem e como os temas os usam | Proposto |
 
 ## Modelo
 
