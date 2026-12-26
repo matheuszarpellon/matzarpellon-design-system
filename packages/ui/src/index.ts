@@ -1,4 +1,11 @@
 export {
+  Accordion,
+  type AccordionItemProps,
+  type AccordionPanelProps,
+  type AccordionRootProps,
+  type AccordionTriggerProps,
+} from "./components/accordion/Accordion";
+export {
   Alert,
   type AlertActionProps,
   type AlertDescriptionProps,
@@ -6,7 +13,17 @@ export {
   type AlertTitleProps,
 } from "./components/alert/Alert";
 export type { AlertTone } from "./components/alert/alertTones";
+export { Avatar, type AvatarProps } from "./components/avatar/Avatar";
 export { Badge, badgeTones, type BadgeProps, type BadgeTone } from "./components/badge/Badge";
+export {
+  Breadcrumb,
+  type BreadcrumbCurrentProps,
+  type BreadcrumbItemProps,
+  type BreadcrumbLinkProps,
+  type BreadcrumbListProps,
+  type BreadcrumbRootProps,
+  type BreadcrumbSeparatorProps,
+} from "./components/breadcrumb/Breadcrumb";
 export { Button, type ButtonProps } from "./components/button/Button";
 export {
   Card,
@@ -52,6 +69,17 @@ export {
 export { IconButton, type IconButtonProps } from "./components/icon-button/IconButton";
 export { Input, type InputProps } from "./components/input/Input";
 export { Link, type LinkProps } from "./components/link/Link";
+export { Pagination, type PaginationProps } from "./components/pagination/Pagination";
+export {
+  Popover,
+  type PopoverCloseProps,
+  type PopoverContentProps,
+  type PopoverDescriptionProps,
+  type PopoverRootProps,
+  type PopoverTitleProps,
+  type PopoverTriggerProps,
+} from "./components/popover/Popover";
+export { Progress, type ProgressProps } from "./components/progress/Progress";
 export {
   Radio,
   type RadioGroupLabelProps,
@@ -69,6 +97,7 @@ export {
   type SelectTriggerProps,
   type SelectValueProps,
 } from "./components/select/Select";
+export { Separator, type SeparatorProps } from "./components/separator/Separator";
 export { Skeleton, type SkeletonProps } from "./components/skeleton/Skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner/Spinner";
 export { Switch, type SwitchProps } from "./components/switch/Switch";
