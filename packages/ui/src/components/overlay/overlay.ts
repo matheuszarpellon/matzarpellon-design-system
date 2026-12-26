@@ -90,14 +90,27 @@ export type OverlayMotionProps = VariantProps<typeof overlayMotion>;
  * - `collisionAvoidance`: flips to the opposite side when the popup does not fit on the
  *   requested one, and shifts it along the trigger to keep it in view.
  *
- * Spread it before the consumer's props so they can override any of them.
- *
- * ```tsx
- * <BaseTooltip.Positioner {...overlayPositionerDefaults} side={side} />
- * ```
+ * Overlays apply them through `overlayPositionerProps`, which lets the consumer's props
+ * override any of them.
  */
 export const overlayPositionerDefaults = {
   sideOffset: 8,
   collisionPadding: 8,
   collisionAvoidance: { side: "flip", align: "shift" },
 } as const;
+
+/**
+ * The props for a Base UI `Positioner`: `overlayPositionerDefaults`, overridden by the
+ * consumer's positioning props. An `undefined` prop keeps the default, so an overlay can
+ * pass its props through without checking each one.
+ *
+ * ```tsx
+ * <BaseTooltip.Positioner {...overlayPositionerProps({ side, sideOffset, align })} />
+ * ```
+ */
+export function overlayPositionerProps<T extends object>(consumerProps: T) {
+  const defined = Object.fromEntries(
+    Object.entries(consumerProps).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+  return { ...overlayPositionerDefaults, ...defined };
+}

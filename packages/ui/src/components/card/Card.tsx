@@ -29,13 +29,34 @@ const styles = cardVariants();
 
 type CardVariant = NonNullable<VariantProps<typeof cardVariants>["variant"]>;
 
-type PartProps<Element extends keyof React.JSX.IntrinsicElements> = Omit<
-  useRender.ComponentProps<Element>,
-  "className"
-> & {
+type CardElement = keyof React.JSX.IntrinsicElements;
+type CardSlot = Exclude<keyof typeof styles, "root">;
+
+type PartProps<Element extends CardElement> = Omit<useRender.ComponentProps<Element>, "className"> & {
   /** Extra classes, merged with the default classes (consumer wins on conflicts). */
   className?: string;
+  /**
+   * Replaces the rendered element, keeping the part's styles and props. Each part
+   * documents its default element.
+   */
+  render?: useRender.ComponentProps<Element>["render"];
 };
+
+/**
+ * Builds a card part: an element that takes `render`, merges `className` with the
+ * slot's classes and passes `ref` and native props through.
+ */
+function createCardPart<Element extends CardElement>(slot: CardSlot, defaultTagName: Element) {
+  function CardPart({ className, render, ...props }: PartProps<Element>) {
+    return useRender({
+      render,
+      defaultTagName,
+      props: { ...props, className: styles[slot]({ className }) },
+    });
+  }
+  CardPart.displayName = `Card.${slot.charAt(0).toUpperCase()}${slot.slice(1)}`;
+  return CardPart;
+}
 
 export interface CardRootProps extends PartProps<"div"> {
   /**
@@ -62,22 +83,11 @@ function CardRoot({ variant, className, render, ...props }: CardRootProps) {
   });
 }
 
-export interface CardHeaderProps extends PartProps<"div"> {
-  /**
-   * Replaces the rendered element, keeping the part's styles and props.
-   * @default <div />
-   */
-  render?: PartProps<"div">["render"];
-}
+/** Props of `Card.Header`. Renders a `<div>` by default. */
+export type CardHeaderProps = PartProps<"div">;
 
 /** Groups the title and the description at the top of the card. */
-function CardHeader({ className, render, ...props }: CardHeaderProps) {
-  return useRender({
-    render,
-    defaultTagName: "div",
-    props: { ...props, className: styles.header({ className }) },
-  });
-}
+const CardHeader = createCardPart("header", "div");
 
 export interface CardTitleProps extends PartProps<"h3"> {
   /**
@@ -95,64 +105,25 @@ export interface CardTitleProps extends PartProps<"h3"> {
  * outline, so set the right level with `render` (for example `render={<h2 />}` for a
  * card right under the page's `<h1>`).
  */
-function CardTitle({ className, render, ...props }: CardTitleProps) {
-  return useRender({
-    render,
-    defaultTagName: "h3",
-    props: { ...props, className: styles.title({ className }) },
-  });
-}
+const CardTitle: (props: CardTitleProps) => React.ReactElement = createCardPart("title", "h3");
 
-export interface CardDescriptionProps extends PartProps<"p"> {
-  /**
-   * Replaces the rendered element, keeping the part's styles and props.
-   * @default <p />
-   */
-  render?: PartProps<"p">["render"];
-}
+/** Props of `Card.Description`. Renders a `<p>` by default. */
+export type CardDescriptionProps = PartProps<"p">;
 
 /** Secondary text under the title, in a muted color. */
-function CardDescription({ className, render, ...props }: CardDescriptionProps) {
-  return useRender({
-    render,
-    defaultTagName: "p",
-    props: { ...props, className: styles.description({ className }) },
-  });
-}
+const CardDescription = createCardPart("description", "p");
 
-export interface CardBodyProps extends PartProps<"div"> {
-  /**
-   * Replaces the rendered element, keeping the part's styles and props.
-   * @default <div />
-   */
-  render?: PartProps<"div">["render"];
-}
+/** Props of `Card.Body`. Renders a `<div>` by default. */
+export type CardBodyProps = PartProps<"div">;
 
 /** The card's main content. */
-function CardBody({ className, render, ...props }: CardBodyProps) {
-  return useRender({
-    render,
-    defaultTagName: "div",
-    props: { ...props, className: styles.body({ className }) },
-  });
-}
+const CardBody = createCardPart("body", "div");
 
-export interface CardFooterProps extends PartProps<"div"> {
-  /**
-   * Replaces the rendered element, keeping the part's styles and props.
-   * @default <div />
-   */
-  render?: PartProps<"div">["render"];
-}
+/** Props of `Card.Footer`. Renders a `<div>` by default. */
+export type CardFooterProps = PartProps<"div">;
 
 /** The bottom row of the card, usually for actions. Its items are aligned to the end. */
-function CardFooter({ className, render, ...props }: CardFooterProps) {
-  return useRender({
-    render,
-    defaultTagName: "div",
-    props: { ...props, className: styles.footer({ className }) },
-  });
-}
+const CardFooter = createCardPart("footer", "div");
 
 /**
  * Card parts. Every part is optional and they can appear in any order; the root sets

@@ -3,7 +3,7 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { createContext, useContext, useId, useState } from "react";
 import { tv } from "tailwind-variants";
-import { overlayLayer, overlayMotion, overlayPositionerDefaults } from "../overlay/overlay";
+import { overlayLayer, overlayMotion, overlayPositionerProps } from "../overlay/overlay";
 
 const tooltipVariants = tv({
   slots: {
@@ -193,19 +193,13 @@ function TooltipContent({
   return (
     <BaseTooltip.Portal container={container}>
       <BaseTooltip.Positioner
-        {...overlayPositionerDefaults}
-        {...definedProps({ side, align, sideOffset, alignOffset, collisionPadding, collisionAvoidance })}
+        {...overlayPositionerProps({ side, align, sideOffset, alignOffset, collisionPadding, collisionAvoidance })}
         className={styles.positioner()}
       >
         <BaseTooltip.Popup role="tooltip" {...props} id={contentId} className={styles.popup({ className })} />
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>
   );
-}
-
-/** Drops `undefined` values, so they do not override the positioner defaults. */
-function definedProps<T extends object>(values: T): Partial<T> {
-  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as Partial<T>;
 }
 
 /**

@@ -3,6 +3,7 @@ import { Bold, Italic, Underline } from "lucide-react";
 import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
+import { reducedMotionDeclarations } from "../../test/reducedMotion";
 import { Tooltip, type TooltipRootProps } from "./Tooltip";
 
 const hint = "Saves your changes (Ctrl+S)";
@@ -275,5 +276,18 @@ export const Disabled: Story = {
     await new Promise((resolve) => setTimeout(resolve, 100));
     await expect(queryTooltip()).toBeNull();
     await expect(args.onOpenChange).not.toHaveBeenCalled();
+  },
+};
+
+/**
+ * The tooltip fades and scales in and out with CSS transitions, which are turned off when
+ * the user prefers reduced motion.
+ */
+export const ReducedMotion: Story = {
+  args: { defaultOpen: true },
+  play: async () => {
+    const tooltip = await screen.findByRole("tooltip");
+    await expect(getComputedStyle(tooltip).transitionProperty).not.toBe("none");
+    await expect(reducedMotionDeclarations(tooltip)).toMatchObject({ "transition-property": "none" });
   },
 };

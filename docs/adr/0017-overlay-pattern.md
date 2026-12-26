@@ -13,7 +13,7 @@ O Tooltip é o primeiro overlay da v1. Dialog, DropdownMenu, Select e Toast vêm
 - O que se repete fica em `packages/ui/src/components/overlay/overlay.ts`, documentado em JSDoc:
   - **`overlayLayer`**: a classe de z-index de cada tipo de overlay, lida dos tokens `--mz-z-index-*` (`z-(--mz-z-index-tooltip)`), aplicada no elemento posicionado mais externo.
   - **`overlayMotion`**: a animação de entrada e saída, só em CSS ([0013](0013-motion.md)), guiada por `data-starting-style` e `data-ending-style`, com os tokens de duração e de easing. `kind: "pop"` (opacidade e escala a partir de `--transform-origin`) para overlays ancorados, `kind: "fade"` para backdrops e overlays soltos. Fica desligada com `prefers-reduced-motion` e com `data-instant`.
-  - **`overlayPositionerDefaults`**: a distância até o gatilho e até a borda da viewport (8px, dois passos da escala de espaçamento) e a prevenção de colisão que troca de lado quando o overlay não cabe (`side: "flip"`, `align: "shift"`). As props de quem usa sempre vencem.
+  - **`overlayPositionerDefaults`**: a distância até o gatilho e até a borda da viewport (8px, dois passos da escala de espaçamento) e a prevenção de colisão que troca de lado quando o overlay não cabe (`side: "flip"`, `align: "shift"`). O `overlayPositionerProps` aplica esses padrões e deixa as props de quem usa vencerem, ignorando as que vêm `undefined`.
 - Quando a Base UI não liga o overlay ao gatilho para leitores de tela, o componente liga. O Tooltip põe `role="tooltip"` no balão e `aria-describedby` no gatilho enquanto está aberto.
 
 ## Consequências

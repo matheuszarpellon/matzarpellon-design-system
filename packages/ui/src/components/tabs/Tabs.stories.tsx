@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent } from "storybook/test";
+import { reducedMotionDeclarations } from "../../test/reducedMotion";
 import { Tabs, type TabsRootProps } from "./Tabs";
 
 const meta = {
@@ -190,5 +191,32 @@ export const DarkMode: Story = {
       "aria-selected",
       "true",
     );
+  },
+};
+
+/**
+ * The indicator slides to the active tab with a short transition, which is turned off
+ * when the user prefers reduced motion.
+ */
+export const IndicatorMotion: Story = {
+  args: { defaultValue: "overview" },
+  render: (args) => (
+    <Tabs.Root {...args} className="w-96">
+      <Tabs.List aria-label="Project">
+        <Tabs.Tab value="overview">Overview</Tabs.Tab>
+        <Tabs.Tab value="activity">Activity</Tabs.Tab>
+        <Tabs.Indicator data-testid="indicator" />
+      </Tabs.List>
+      <Tabs.Panel value="overview">The project at a glance.</Tabs.Panel>
+      <Tabs.Panel value="activity">Recent changes.</Tabs.Panel>
+    </Tabs.Root>
+  ),
+  play: async ({ canvas }) => {
+    const indicator = canvas.getByTestId("indicator");
+    const style = getComputedStyle(indicator);
+    await expect(style.transitionProperty).toBe("left, width");
+    const fast = getComputedStyle(document.documentElement).getPropertyValue("--mz-motion-duration-fast").trim();
+    await expect(style.transitionDuration).toBe(fast.endsWith("ms") ? `${parseFloat(fast) / 1000}s` : fast);
+    await expect(reducedMotionDeclarations(indicator)).toMatchObject({ "transition-property": "none" });
   },
 };

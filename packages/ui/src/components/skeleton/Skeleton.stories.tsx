@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import { reducedMotionDeclarations } from "../../test/reducedMotion";
 import { Skeleton, type SkeletonProps } from "./Skeleton";
 
 const shapes = ["text", "rect", "circle"] as const satisfies SkeletonProps["shape"][];
@@ -115,8 +116,10 @@ export const LoadingCard: Story = {
 export const ReducedMotion: Story = {
   render: (args) => <Skeleton {...args} data-testid="skeleton" />,
   play: async ({ canvas }) => {
-    const { animationName } = getComputedStyle(canvas.getByTestId("skeleton"));
+    const skeleton = canvas.getByTestId("skeleton");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    await expect(animationName).toBe(reduced ? "none" : "pulse");
+    await expect(getComputedStyle(skeleton).animationName).toBe(reduced ? "none" : "pulse");
+    // Whatever the test browser prefers, the reduced-motion rule stops the animation.
+    await expect(reducedMotionDeclarations(skeleton)).toMatchObject({ "animation-name": "none" });
   },
 };
