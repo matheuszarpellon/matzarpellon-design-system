@@ -34,6 +34,7 @@ As decisões estão em [docs/adr/](docs/adr/README.md) e o vocabulário em [GLOS
 packages/tokens  → @matzarpellon/tokens (JSON DTCG + Style Dictionary)
 packages/ui      → @matzarpellon/ui (componentes React, inclui styles.css)
 apps/docs        → Storybook
+apps/consumer-test → projeto consumidor fictício: compila o styles.css do ui já buildado (teste)
 docs/adr         → registros de decisão
 ```
 

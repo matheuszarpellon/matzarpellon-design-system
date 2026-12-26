@@ -9,3 +9,4 @@ __screenshots__/
 debug-storybook.log
 .DS_Store
 .env*
+.tmp-*/
