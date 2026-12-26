@@ -49,7 +49,7 @@ pnpm workspace. Só ESM, build com `tsdown`.
 
 ## Escopo
 
-Os componentes estão listados no [ADR 0015](docs/adr/0015-v1-scope.md) (v1) e nos ADRs [0019](docs/adr/0019-scope-extension.md) e [0020](docs/adr/0020-scope-extension-forms-overlays.md) (ampliações). Não adicione componentes fora dessas listas sem o acordo do autor.
+Os componentes estão listados no [ADR 0015](docs/adr/0015-v1-scope.md) (v1) e nos ADRs [0019](docs/adr/0019-scope-extension.md), [0020](docs/adr/0020-scope-extension-forms-overlays.md) e [0021](docs/adr/0021-carousel.md) (ampliações). Não adicione componentes fora dessas listas sem o acordo do autor.
 
 ## Agent skills
 

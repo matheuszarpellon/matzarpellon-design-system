@@ -1,6 +1,6 @@
 # 0015. Escopo de componentes da v1
 
-- Status: Aceito, ampliado por [0019](0019-scope-extension.md) e [0020](0020-scope-extension-forms-overlays.md)
+- Status: Aceito, ampliado por [0019](0019-scope-extension.md), [0020](0020-scope-extension-forms-overlays.md) e [0021](0021-carousel.md)
 - Data: 2026-12-26
 
 ## Decisão
