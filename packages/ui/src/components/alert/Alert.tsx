@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { alertToneIcons, alertToneRoles, type AlertTone } from "./alertTones";
+import { alertToneClasses, alertToneIcons, alertToneRoles, type AlertTone } from "./alertTones";
 
 const alertVariants = tv({
   slots: {
@@ -13,12 +13,7 @@ const alertVariants = tv({
     action: "flex shrink-0 items-center gap-2 self-center",
   },
   variants: {
-    tone: {
-      info: { root: "bg-info-subtle", icon: "text-info-text" },
-      success: { root: "bg-success-subtle", icon: "text-success-text" },
-      warning: { root: "bg-warning-subtle", icon: "text-warning-text" },
-      danger: { root: "bg-danger-subtle", icon: "text-danger-text" },
-    },
+    tone: alertToneClasses,
   },
   defaultVariants: {
     tone: "info",

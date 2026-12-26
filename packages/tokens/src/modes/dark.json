@@ -6,7 +6,8 @@
       "surface": { "$value": "{color.gray.900}" },
       "surface-raised": { "$value": "{color.gray.800}" },
       "muted": { "$value": "{color.gray.800}" },
-      "inverse": { "$value": "{color.gray.50}" }
+      "inverse": { "$value": "{color.gray.50}" },
+      "scrim": { "$value": "{color.black-alpha.70}" }
     },
     "fg": {
       "default": { "$value": "{color.gray.50}" },

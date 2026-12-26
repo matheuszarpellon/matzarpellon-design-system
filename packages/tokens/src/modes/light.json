@@ -6,7 +6,8 @@
       "surface": { "$value": "{color.white}", "$description": "Cards, inputs, panels." },
       "surface-raised": { "$value": "{color.white}", "$description": "Popovers, menus, dialogs." },
       "muted": { "$value": "{color.gray.100}", "$description": "Subtle fills: hover rows, skeletons." },
-      "inverse": { "$value": "{color.gray.900}", "$description": "Tooltips and inverted areas." }
+      "inverse": { "$value": "{color.gray.900}", "$description": "Tooltips and inverted areas." },
+      "scrim": { "$value": "{color.black-alpha.50}", "$description": "Translucent layer behind modal overlays (Dialog backdrop). Stays dark in both modes." }
     },
     "fg": {
       "default": { "$value": "{color.gray.900}", "$description": "Primary text." },
