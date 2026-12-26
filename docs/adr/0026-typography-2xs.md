@@ -10,7 +10,7 @@ O [ADR 0014](0014-typography-and-scale.md) definiu uma escala de cerca de sete t
 
 ## Decisão
 
-- A escala ganha um tamanho abaixo do `xs`: `font.size.2xs` = `0.6875rem` (11px), com `font.line-height.2xs` = `0.75rem` (12px). Fica com oito tamanhos, de `2xs` a `3xl`.
+- A escala ganha um tamanho abaixo do `xs`: `font.size.2xs` = `0.6875rem` (11px), com `font.line-height.2xs` = `1.0909…` (12px a 11px, proporcional como os outros tamanhos desde a correção da [#38](https://github.com/matheuszarpellon/matzarpellon-design-system/issues/38)). Fica com oito tamanhos, de `2xs` a `3xl`.
 - O `2xs` é para etiquetas compactas de uma linha (o tamanho `xs` do Badge), nunca para texto corrido nem para rótulos de formulário.
 - A altura de linha de 12px é justa de propósito: com o padding de 3px do Badge `xs`, a etiqueta fica com 18px, menor que o Badge `sm` (20px) e dentro da linha de um texto `text-sm` (20px), sem empurrar as linhas vizinhas quando fica no meio de uma frase.
 

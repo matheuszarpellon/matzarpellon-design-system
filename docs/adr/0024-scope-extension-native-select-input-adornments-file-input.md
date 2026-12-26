@@ -1,4 +1,4 @@
-# 0024. NativeSelect, adornos do Input e FileInput
+# 0024. NativeSelect, largura automática do Input e FileInput
 
 - Status: Aceito
 - Data: 2026-12-26
@@ -17,7 +17,7 @@ Como prevê o [ADR 0001](0001-purpose-and-scope.md), o uso real traz esses contr
 ## Decisão
 
 - **NativeSelect**: componente simples em HTML puro sobre o `<select>` nativo, com o visual do `Input` (altura, borda, raio, foco, estado inválido, desabilitado), um ícone de seta que não recebe cliques e os mesmos tamanhos do `Input`. Integra-se ao `Field` como o `Input`: rótulo, descrição, erro e `aria-invalid` ligados sem ids escritos à mão. Não substitui o `Select`: o `Select` continua sendo o controle com lista própria (opções ricas, estilização total), e o NativeSelect serve quando o seletor do sistema é melhor, como no celular.
-- **Adornos do Input**: em vez de um componente de moeda, o `Input` ganha conteúdo antes e depois do texto (prefixo e sufixo, como "R$" ou "kg") e a opção de largura automática, que acompanha o conteúdo (`field-sizing: content`, com largura mínima). Formatar e interpretar números fica com quem usa.
+- **Adornos do Input**: em vez de um componente de moeda, usa-se o `Input`, que já aceita conteúdo antes e depois do texto (`startAdornment` e `endAdornment`, como "R$" ou "kg"). Ele ganha a opção de largura automática, que acompanha o conteúdo (`autoWidth`, com `field-sizing: content` e largura mínima), e a documentação de como ligar o adorno ao valor para leitores de tela. Formatar e interpretar números fica com quem usa.
 - **FileInput**: componente que esconde o `<input type="file">` de forma acessível e mostra um gatilho com cara de botão (reusando as classes do `Button`), com foco visível, estado desabilitado e o nome do arquivo escolhido, que pode ser omitido. Aceita `accept`, `multiple` e os atributos do input nativo, e integra-se ao `Field`. Todo texto padrão ("Choose file", "No file chosen") pode ser trocado por prop.
 
 ## Consequências
