@@ -1,6 +1,6 @@
 # 0015. Escopo de componentes da v1
 
-- Status: Aceito
+- Status: Aceito, ampliado por [0019](0019-scope-extension.md)
 - Data: 2026-12-26
 
 ## Decisão

@@ -49,7 +49,7 @@ pnpm workspace. Só ESM, build com `tsdown`.
 
 ## Escopo
 
-Os componentes da v1 estão listados no [ADR 0015](docs/adr/0015-v1-scope.md). Não adicione componentes fora dessa lista sem o acordo do autor.
+Os componentes estão listados no [ADR 0015](docs/adr/0015-v1-scope.md) (v1) e no [ADR 0019](docs/adr/0019-scope-extension.md) (ampliação). Não adicione componentes fora dessas listas sem o acordo do autor.
 
 ## Agent skills
 

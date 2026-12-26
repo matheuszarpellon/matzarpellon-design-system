@@ -2,7 +2,7 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { withoutUndefined } from "../../utils/withoutUndefined";
 
 /**
- * Shared building blocks for every overlay (Tooltip, Dialog, DropdownMenu, Select, Toast).
+ * Shared building blocks for every overlay (Tooltip, Popover, Dialog, DropdownMenu, Select, Toast).
  * Each overlay wraps the Base UI `Portal` + `Positioner` + `Popup` parts and takes
  * three things from here, so they look and behave the same way (ADR 0017):
  *
@@ -49,7 +49,7 @@ export const overlayLayer = {
  * and to the hidden state.
  *
  * - `pop` (default): fades and scales from the trigger, using the `--transform-origin`
- *   Base UI sets on anchored popups. For Tooltip, DropdownMenu and Select.
+ *   Base UI sets on anchored popups. For Tooltip, Popover, DropdownMenu and Select.
  * - `zoom`: fades and scales from the popup's center. For popups that are not anchored
  *   to a trigger but appear in place (Dialog).
  * - `fade`: fades only. For backdrops and for popups that should not grow (Toast).
@@ -129,7 +129,7 @@ export function splitOverlayPositionProps<Props extends object>(
 }
 
 /**
- * Default props for a Base UI `Positioner` (Tooltip, Menu, Select):
+ * Default props for a Base UI `Positioner` (Tooltip, Popover, Menu, Select):
  *
  * - `sideOffset`: the gap between the trigger and the popup, in pixels. It matches the
  *   spacing scale (`2` × the 4px base unit).
