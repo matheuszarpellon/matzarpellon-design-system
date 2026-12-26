@@ -13,7 +13,9 @@ import { Spinner } from "../spinner/Spinner";
 export const buttonVariants = tv({
   slots: {
     root: [
-      "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap select-none",
+      "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md whitespace-nowrap select-none",
+      // Component token: a host project changes the weight of every button in one place.
+      "font-(--mz-button-font-weight)",
       "transition-colors",
       focusRing,
       "data-disabled:cursor-not-allowed data-disabled:opacity-50",
@@ -32,11 +34,23 @@ export const buttonVariants = tv({
       secondary: { root: "border border-border-strong bg-surface text-fg not-data-disabled:hover:bg-muted" },
       ghost: { root: "bg-transparent text-fg not-data-disabled:hover:bg-muted" },
       danger: { root: "bg-danger text-danger-fg not-data-disabled:hover:bg-danger-hover" },
+      // Outlined in the status color. Border and text use the `*-text` token, which passes
+      // 4.5:1 on every surface in both modes (so the border passes 3:1 too), and the hover
+      // tints the fill with `*-subtle`, where the `*-text` color still passes 4.5:1.
+      "primary-outline": {
+        root: "border border-primary-text bg-surface text-primary-text not-data-disabled:hover:bg-primary-subtle",
+      },
+      "danger-outline": {
+        root: "border border-danger-text bg-surface text-danger-text not-data-disabled:hover:bg-danger-subtle",
+      },
     },
     size: {
       sm: { root: "h-8 px-3 text-sm [&_svg]:size-4", content: "gap-1.5" },
       md: { root: "h-10 px-4 text-sm [&_svg]:size-4", content: "gap-2" },
+      // Same as `md`, but 44px tall: the minimum touch target (WCAG 2.5.5 AAA, Apple HIG).
+      touch: { root: "h-11 px-4 text-sm [&_svg]:size-4", content: "gap-2" },
       lg: { root: "h-12 px-6 text-base [&_svg]:size-5", content: "gap-2" },
+      xl: { root: "h-13 px-7 text-base [&_svg]:size-5", content: "gap-2" },
     },
     loading: {
       true: { root: "data-disabled:cursor-progress data-disabled:opacity-100", content: "opacity-0" },
@@ -49,18 +63,29 @@ export const buttonVariants = tv({
 });
 
 /** The Spinner size that matches the icon size of each button size. */
-const spinnerSize = { sm: "sm", md: "sm", lg: "md" } as const;
+const spinnerSize = { sm: "sm", md: "sm", touch: "sm", lg: "md", xl: "md" } as const;
 
 export interface ButtonProps
   extends Omit<BaseButton.Props, "className">,
     Omit<VariantProps<typeof buttonVariants>, "loading"> {
   /**
-   * Visual style.
+   * Visual style:
+   * - `primary`: the main action of a view, filled with the primary color.
+   * - `secondary`: a neutral outlined button, for the other actions.
+   * - `ghost`: no border nor fill until hover, for low-emphasis actions.
+   * - `danger`: a destructive action, filled with the danger color.
+   * - `primary-outline`: outlined in the primary color, for an action that should stand
+   *   out from `secondary` without competing with a filled `primary`.
+   * - `danger-outline`: outlined in the danger color, for a destructive action before
+   *   its confirmation (the confirmation itself uses `danger`).
+   *
+   * The label weight comes from the `--mz-button-font-weight` component token.
    * @default "primary"
    */
   variant?: VariantProps<typeof buttonVariants>["variant"];
   /**
-   * Height, padding, text and icon size.
+   * Height, padding, text and icon size: `sm` 32px, `md` 40px, `touch` 44px (the same as
+   * `md`, at the minimum touch target height), `lg` 48px and `xl` 52px.
    * @default "md"
    */
   size?: VariantProps<typeof buttonVariants>["size"];

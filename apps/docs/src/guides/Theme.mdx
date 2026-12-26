@@ -71,9 +71,10 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 
 | Token | Padrão | Para que serve |
 |---|---|---|
+| `--mz-button-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Button`, do `IconButton` e do `Link` com cara de botão. Troca o peso de todos os botões de uma vez. |
 | `--mz-card-border-color` | `var(--mz-color-border-default)` | Borda do `Card` com contorno. Deixa os cards com uma borda mais forte que as divisórias de dentro (linhas de tabela, de lista). |
 
-São cores, então seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
+O peso do botão não depende do modo de cor: basta defini-lo no `:root`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
 
 ```css
 :root,
