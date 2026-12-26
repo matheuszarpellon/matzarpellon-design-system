@@ -49,6 +49,15 @@ export {
 } from "./components/card/Card";
 export { Checkbox, type CheckboxProps } from "./components/checkbox/Checkbox";
 export {
+  Carousel,
+  type CarouselIndicatorsProps,
+  type CarouselPlayPauseProps,
+  type CarouselRootProps,
+  type CarouselSlideProps,
+  type CarouselSlidesProps,
+  type CarouselStepProps,
+} from "./components/carousel/Carousel";
+export {
   CheckboxGroup,
   type CheckboxGroupItemProps,
   type CheckboxGroupLabelProps,
