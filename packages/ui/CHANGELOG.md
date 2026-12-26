@@ -1,5 +1,12 @@
 # @matzarpellon/ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 6ea25e4: Adiciona o **Combobox** ([ADR 0023](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0023-combobox.md)): um campo de texto com sugestões que abrem enquanto se digita, construído sobre o Autocomplete da Base UI. Serve para buscas que levam ao resultado escolhido: quem usa pode carregar e filtrar os itens por conta própria (`filter={null}`), controlar o texto e reagir à escolha com `onItemSelect`, sem guardar valor. Os itens aceitam conteúdo livre (`ItemText` e `ItemDescription` para duas linhas), `Status` e `Empty` anunciam carregando, erro, contagem e "nenhum resultado" a leitores de tela, e o campo tem a aparência do `Input`, com um tamanho `xl` para buscas de destaque. Todos os textos vêm de quem usa.
+- 63ccbe0: Adiciona a **Table** ([ADR 0022](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0022-table.md)): tabela composta em HTML puro (`Table.Root`, `Caption`, `Header`, `Body`, `Footer`, `Row`, `HeaderCell` e `Cell`), sem estado interno. Rola na horizontal quando não cabe, virando uma região com foco pelo teclado, e tem densidade compacta, células numéricas alinhadas, destaque da linha sob o ponteiro e primeira coluna fixa. As células aceitam `className` e `style` para pintura individual, como um mapa de calor.
+
 ## 0.3.0
 
 ### Minor Changes
