@@ -1,0 +1,126 @@
+# @matzarpellon/ui
+
+## 0.1.0
+
+### Minor Changes
+
+- d0c739a: Adiciona o `Alert`, para comunicar o estado de uma seção.
+  
+  - É composto: `Alert.Root`, `Alert.Title` (opcional), `Alert.Description` e `Alert.Action` (opcional, para um `Button` ou outro controle, que fica na ordem normal do Tab).
+  - Tem os tons `info`, `success`, `warning` e `danger`, com cores de tokens semânticos nos modos claro e escuro.
+  - O papel ARIA acompanha a urgência: `status` (educado) para `info` e `success`, `alert` (assertivo) para `warning` e `danger`. A prop `role` sobrescreve o padrão.
+  - Cada tom tem um ícone padrão do `lucide-react` (`Info`, `CircleCheck`, `TriangleAlert`, `CircleAlert`), escondido do leitor de tela. A prop `icon` troca o ícone por qualquer outro, e `icon={null}` o remove.
+- 520c142: Adiciona o componente `Badge`, que marca um status ou uma contagem. É um `<span>` em HTML puro com os tons `neutral`, `info`, `success`, `warning` e `danger` (exportados como `badgeTones` e pelo tipo `BadgeTone`; os quatro status são os mesmos do `Alert`), as variantes `solid` e `subtle` e os tamanhos `sm` e `md`. Todas as combinações de tom e variante passam no contraste AA nos modos claro e escuro. Aceita `className` (a classe do projeto vence), `ref` e as props nativas do `<span>`.
+- 2f19659: Completa o `Button` com estado de carregamento, ícones e `focusableWhenDisabled`.
+  
+  - `loading` bloqueia o acionamento, mostra o `Spinner` sobre o conteúdo sem mudar a largura do botão e mantém o foco nele. O botão fica com `aria-busy` e o texto lido pelo leitor de tela (padrão `"Loading…"`) pode ser trocado pela prop `loadingLabel`.
+  - `startIcon` e `endIcon` mostram um ícone antes e depois do texto, com o tamanho ajustado ao `size` e escondido do leitor de tela. Funciona com o `lucide-react`, com outra biblioteca ou com um `<svg>` qualquer.
+  - `focusableWhenDisabled` mantém um botão `disabled` na ordem do Tab (com `aria-disabled`), para que ele possa explicar por que está desabilitado, sem ser acionado.
+- dabbc10: Adiciona o `Card`.
+  
+  - É composto (`Card.Root`, `Card.Header`, `Card.Title`, `Card.Description`, `Card.Body`, `Card.Footer`). Toda parte é opcional e pode aparecer em qualquer ordem: o `Card.Root` cuida do padding e do espaço entre as partes.
+  - Tem as variantes `outlined` (padrão, borda sobre a superfície) e `elevated` (sombra sobre a superfície elevada), nos modos claro e escuro.
+  - O `Card.Title` é um `<h3>` por padrão. Use a prop `render` para escolher o nível de heading certo para a página, por exemplo `render={<h2 />}`, ou `render={<div />}` quando o título não deve ser um heading. Todas as partes aceitam `render`, como `<Card.Root render={<article />}>`.
+  - Como usa o `useRender` da Base UI, o arquivo declara `"use client"`.
+- a9eb3da: Adiciona o `Checkbox`.
+  
+  - Estados marcado, desmarcado e misto (`indeterminate`, anunciado como "misto"), alternados com Espaço. O indicador (visto ou traço) usa os ícones `Check` e `Minus` do `lucide-react`, como define o ADR 0012, então quem usa o `Checkbox` precisa ter o `lucide-react` instalado.
+  - Integra-se ao `Field`: envolvido por `Field.Label`, ganha nome acessível, descrição, e recebe `required`, `invalid` e `disabled` do `Field.Root`. Fora de um `Field`, nomeie com `aria-label`.
+  - Funciona controlado (`checked` + `onCheckedChange`) e não controlado (`defaultChecked`), e envia `value` (padrão `"on"`) sob `name` num `form` nativo quando marcado.
+  - Os estados hover, foco, inválido e desabilitado seguem a definição compartilhada dos controles de formulário. O hover dela não troca mais a borda de controles marcados.
+  - O `Field.Label` dá mais espaço entre o controle e o texto quando envolve um checkbox ou um switch.
+- 9a7e456: Adiciona o `Dialog`, uma janela modal sobre a Base UI.
+  
+  - Componente composto: `Dialog.Root`, `Dialog.Trigger` (use `render` para envolver um `Button`), `Dialog.Content` (backdrop + painel, num portal), `Dialog.Header`, `Dialog.Title`, `Dialog.Description`, `Dialog.Footer` e `Dialog.Close`.
+  - `Dialog.Content` tem os tamanhos `sm`, `md` (padrão) e `lg`, que limitam a largura máxima do painel, e nunca passa da viewport.
+  - Ao abrir, o foco entra no Dialog e fica preso nele; ao fechar, volta ao gatilho. Esc, o clique no backdrop e o `Dialog.Close` fecham o Dialog. O título dá o nome acessível e a descrição, a descrição acessível.
+  - Funciona controlado (`open`/`onOpenChange`, com o motivo em `eventDetails.reason`) e não controlado (`defaultOpen`). `disablePointerDismissal` impede que o clique no backdrop feche.
+  - `Dialog.Close` é, por padrão, um `IconButton` com um X no canto, com o rótulo "Close", que a prop `label` troca. Com `render`, qualquer botão fecha o Dialog, como um "Cancelar" no `Dialog.Footer`.
+  - O painel fica na camada do token `--mz-z-index-modal` e o backdrop na do `--mz-z-index-overlay`. O backdrop usa o token `bg-scrim`, que escurece a página nos dois modos. Os dois aparecem e somem com a animação do padrão de overlay, sem animação quando o usuário prefere reduzir movimento.
+- f8ce33f: Adiciona o `DropdownMenu`, um menu de ações aberto por um botão.
+  
+  - Componente composto: `DropdownMenu.Root`, `DropdownMenu.Trigger` (use `render` para envolver um `Button`), `DropdownMenu.Content` (aceita `side`, `align`, `sideOffset` e as opções de colisão), `DropdownMenu.Item`, `DropdownMenu.Group`, `DropdownMenu.GroupLabel`, `DropdownMenu.Separator` e `DropdownMenu.Shortcut`. Não tem submenus na v1.
+  - Enter, Espaço e seta para baixo abrem o menu pelo gatilho, as setas (e Home, End e a digitação do rótulo) navegam entre os itens, Enter aciona o item e Esc fecha e devolve o foco ao gatilho.
+  - `DropdownMenu.Item` aceita `onClick`, `icon` (qualquer ícone, escondido dos leitores de tela), `disabled` (o item continua visível e anunciado como indisponível, mas as setas o pulam) e `tone="danger"` para ações destrutivas, com as cores de perigo.
+  - `DropdownMenu.Shortcut` mostra o atalho de teclado do item sem entrar no nome acessível dele. Ele não registra o atalho: quem trata as teclas é o projeto.
+  - Troca de lado quando não cabe na viewport, fica na camada do token `--mz-z-index-popover` (acima do Dialog, para funcionar dentro dele) e anima a entrada e a saída só com CSS, sem animação quando o usuário prefere reduzir movimento (ADR 0017).
+- 2d63f1b: Adiciona o `Field` e o `Input`.
+  
+  - `Field` é composto (`Field.Root`, `Field.Label`, `Field.Description`, `Field.Error`) e liga sozinho rótulo, texto de ajuda e mensagem de erro ao controle, sem `id` manual. `required`, `invalid` e `disabled` são marcados uma vez no `Field.Root` e chegam ao controle, ao rótulo (indicador de obrigatório, trocável pela prop `requiredIndicator`) e ao leitor de tela.
+  - `Input` tem os tamanhos `sm`, `md` e `lg`, com as mesmas alturas do `Button`, adornos antes e depois (`startAdornment` e `endAdornment`, ícone ou texto) e os estados hover, foco, inválido, desabilitado e somente leitura. Funciona controlado e não controlado e envia o valor num `form` nativo.
+  - Os estados visuais do `Input` ficam numa definição compartilhada, que os próximos controles de formulário vão reaproveitar.
+  - Novos tokens semânticos de cor `color.border.hover` (borda de controle no hover) e `color.border.danger` (borda de controle inválido), com valor claro e escuro e contraste de 3:1 verificado. Utilities: `border-border-hover` e `border-border-danger`.
+- 7ad8b36: Adiciona o `IconButton`, para ações só com ícone.
+  
+  - O rótulo acessível é obrigatório no tipo: a prop `label` (texto) é exigida pelo TypeScript e vira o nome anunciado pelo leitor de tela, para que nenhum botão só com ícone fique mudo. Um `aria-label` não substitui o `label`.
+  - Reaproveita o `Button`: mesmas variantes (`primary`, `secondary`, `ghost`, `danger`) e tamanhos (`sm`, `md`, `lg`), em formato quadrado, com a largura igual à altura do `Button` de cada tamanho.
+  - Aceita `loading` (com `loadingLabel`), `disabled` e `focusableWhenDisabled` como o `Button`.
+  - O ícone vai em `children` ou na prop `icon`. Funciona com o `lucide-react`, com outra biblioteca ou com um `<svg>` qualquer, com o tamanho ajustado ao `size` e escondido do leitor de tela.
+- cf60bba: Adiciona o `Link`, para navegação. Em todas as variantes ele é anunciado como link (para ações, use o `Button`).
+  
+  - Variantes `inline` (dentro do texto corrido, sublinhado, para não depender só da cor), `standalone` (sozinho, sublinhado no hover) e `button`, com a cara do `Button`. Na variante `button`, as props `buttonVariant` e `size` aceitam os mesmos valores do `Button`.
+  - `render` troca o `<a>` pelo link de um framework (por exemplo, `<Link render={<NextLink href="/docs" />}>`), mantendo o papel de link, o estilo e o `href`.
+  - `external` abre o link em nova aba (`target="_blank"` com `rel="noopener noreferrer"`, que se mantém mesmo quando o projeto passa outro `rel`), mostra o ícone `ExternalLink` do `lucide-react` e anuncia `"(opens in a new tab)"` para o leitor de tela. Esse texto pode ser trocado pela prop `externalLabel`.
+  - Foco visível com o anel de foco do sistema, acionado com Enter.
+- 029c414: Adiciona o `Radio`, para escolhas exclusivas, sempre dentro de um grupo.
+  
+  - É composto: `Radio.Group` (o grupo, com papel `radiogroup`), `Radio.GroupLabel` (o rótulo visível, que dá nome ao grupo) e `Radio.Item` (uma opção, nomeada pelo próprio texto). Clicar no texto da opção a seleciona.
+  - Tab entra no grupo, na opção selecionada, e as setas movem a seleção entre as opções, pulando as desabilitadas.
+  - Integra-se ao `Field`: dentro de um `Field.Root`, o grupo é descrito por `Field.Description` e `Field.Error` e recebe `required` (com o indicador no `Radio.GroupLabel`), `invalid` e `disabled`. Fora de um `Field`, nomeie o grupo com `aria-label`.
+  - Funciona controlado (`value` + `onValueChange`) e não controlado (`defaultValue`), e envia o `value` da opção selecionada sob `name` num `form` nativo.
+  - Desabilita o grupo inteiro (`disabled` no `Radio.Group` ou no `Field.Root`) ou só uma opção (`disabled` no `Radio.Item`). Os estados hover, foco, inválido e desabilitado seguem a definição compartilhada dos controles de formulário.
+- 1395b83: Adiciona o `Select`, para escolher uma opção de uma lista.
+  
+  - Componente composto: `Select.Root`, `Select.Trigger` (com o visual do `Input`, nos tamanhos `sm`, `md` e `lg`, e um ícone de seta escondido do leitor de tela), `Select.Value` (o texto padrão "Select an option" pode ser trocado por `placeholder`), `Select.Content`, `Select.Item` (com um check na opção escolhida), `Select.Group`, `Select.GroupLabel` e `Select.Separator`.
+  - Passe `items` no `Select.Root` para o gatilho mostrar o rótulo da opção escolhida em vez do valor.
+  - Teclado: Enter, Espaço ou as setas abrem a lista, as setas navegam, digitar a inicial salta para a opção, Enter escolhe e Esc fecha, devolvendo o foco ao gatilho. Opções desabilitadas continuam alcançáveis pelas setas, mas não podem ser escolhidas.
+  - Dentro de um `Field.Root`, é anunciado com o rótulo, a descrição e o erro, e reflete `required`, `invalid` e `disabled`.
+  - Funciona controlado (`value` e `onValueChange`) e não controlado (`defaultValue`), e envia o valor num `form` nativo pelo `name`.
+  - Segue o padrão de overlay (ADR 0017): abre ao lado do gatilho e troca de lado quando não cabe na viewport (`alignItemWithTrigger` fica desligado por padrão), fica na camada do token `--mz-z-index-popover` (acima de um `Dialog`) e anima só com CSS, sem animação quando o usuário prefere reduzir movimento.
+- 47c2561: Adiciona o `Skeleton`, que mostra o layout enquanto o conteúdo carrega.
+  
+  - Formas `text` (uma linha de texto, na largura toda), `rect` (bloco, como imagem ou cartão) e `circle` (avatar), pela prop `shape`. As dimensões se ajustam por `className` (por exemplo `w-1/2`, `h-8` ou `size-12`), que vence os tamanhos padrão da forma.
+  - Pulsa devagar, no ritmo dos tokens de motion, e fica parado quando o usuário pede "reduzir movimento".
+  - Fica sempre oculto para leitores de tela (`aria-hidden`). Para anunciar o carregamento, marque a região com `aria-busy="true"` e coloque nela um texto visualmente oculto, como `<span className="sr-only">Carregando…</span>`.
+- f4a713d: Adiciona o componente `Spinner`, que indica carregamento indeterminado. Tem os tamanhos `sm`, `md` e `lg` (alinhados aos do Button), é anunciado pelo leitor de tela como `status` com o rótulo padrão "Loading…" (sobrescrevível pela prop `label`), herda a cor do texto via `currentColor` e para de girar quando "reduzir movimento" está ativo.
+- 5d878da: Adiciona o `Switch`, para ligar e desligar uma configuração com efeito imediato (para escolhas que só valem ao enviar o formulário, use o `Checkbox`).
+  
+  - Anunciado como switch e alternado com Espaço.
+  - Integra-se ao `Field` como o `Checkbox`: envolvido por `Field.Label`, recebe nome, descrição, `required`, `invalid` e `disabled`.
+  - Funciona controlado (`checked` + `onCheckedChange`) e não controlado (`defaultChecked`), e envia `value` (padrão `"on"`) sob `name` num `form` nativo quando ligado.
+  - O movimento do botão usa os tokens de motion e respeita `prefers-reduced-motion`.
+- 78fbf31: Adiciona as `Tabs`, compostas por `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Indicator` e `Tabs.Panel`, sobre a Base UI.
+  
+  - Só na orientação horizontal. As setas esquerda e direita movem o foco entre as abas (voltando ao início no fim), Home e End vão para a primeira e a última, Enter ou Espaço ativam a aba focada e Tab leva ao painel ativo.
+  - Abas desabilitadas (`disabled`) não podem ser ativadas e são puladas pelas setas, mas continuam visíveis para o leitor de tela (com `aria-disabled`).
+  - Os papéis `tablist`, `tab` e `tabpanel` e o estado selecionado são anunciados, e cada painel recebe o nome da sua aba. Dê um `aria-label` ao `Tabs.List` quando houver mais de um conjunto de abas na página.
+  - Funciona controlado (`value` + `onValueChange`) e não controlado (`defaultValue`).
+  - O `Tabs.Indicator`, opcional, fica dentro do `Tabs.List` e desliza até a aba ativa com uma transição curta, que é desligada com "reduzir movimento".
+- 8c1be52: Adiciona o `Textarea`, para textos longos.
+  
+  - Tem o mesmo visual e os mesmos estados do `Input` (hover, foco, inválido, desabilitado e somente leitura), reaproveitando a definição compartilhada dos controles de formulário.
+  - Dentro de um `Field.Root`, é anunciado com rótulo, descrição e erro, e herda `required`, `invalid` e `disabled`.
+  - Tamanhos `sm`, `md` e `lg`, que mudam o texto e o espaçamento interno. A altura inicial vem de `rows` (3 por padrão) e o usuário pode redimensionar na vertical.
+  - Funciona controlado (`value` e `onValueChange`) e não controlado (`defaultValue`) e envia o valor num `form` nativo.
+- ad01e62: Adiciona o `Toast`, para mensagens curtas que aparecem e somem sozinhas.
+  
+  - API imperativa, que funciona fora de componentes React: `toast.add({ tone, title, description, action, timeout })` devolve o id, `toast.update(id, …)` muda um toast aberto e `toast.dismiss(id?)` fecha um ou todos. O `toast` é o gerenciador padrão; `createToastManager()` cria outro, para um `Toaster` separado.
+  - O `<Toaster />` é montado uma vez perto da raiz do app e renderiza a pilha no canto inferior direito, na camada de z-index de toast, com a animação de fade do padrão de overlay (desligada com `prefers-reduced-motion`).
+  - Os mesmos tons e ícones do `Alert` (`info`, `success`, `warning`, `danger`). A região é uma região viva educada; `warning` e `danger` são anunciados de forma assertiva (a opção `priority` sobrescreve).
+  - Cada toast fecha sozinho depois do `timeout` (padrão 5000 ms, `0` desliga), e os timers pausam com o ponteiro em cima ou o foco do teclado dentro dos toasts. F6 leva o foco aos toasts e o devolve.
+  - Ação opcional (um `Button`, que fecha o toast depois do `onClick`) e botão de fechar (`IconButton`), ambos alcançáveis pelo teclado. Os textos padrão `"Close"` e `"Notifications"` são sobrescritos por `closeLabel` e `aria-label`.
+  - `className` estiliza a região que guarda os toasts, e `toastClassName` estiliza cada toast.
+- 0e37db4: Adiciona o `Tooltip`, o primeiro overlay do sistema.
+  
+  - Componente composto: `Tooltip.Provider` (atrasos compartilhados entre os tooltips), `Tooltip.Root`, `Tooltip.Trigger` (use `render` para envolver um `Button`) e `Tooltip.Content` (aceita `side`, `align`, `sideOffset` e as opções de colisão).
+  - Abre com hover e com foco, fecha com Esc, ao perder o foco e quando o ponteiro sai. Enquanto aberto, o conteúdo descreve o gatilho (`role="tooltip"` e `aria-describedby`).
+  - Troca de lado quando não cabe na viewport, fica na camada do token `--mz-z-index-tooltip` e anima a entrada e a saída só com CSS, sem animação quando o usuário prefere reduzir movimento.
+  - Com `focusableWhenDisabled`, um `Button` desabilitado pode explicar pelo `Tooltip` por que está desabilitado.
+  - O padrão de overlay (camada, animação e posicionamento) fica num módulo compartilhado, que Dialog, DropdownMenu, Select e Toast vão reaproveitar (ADR 0017).
+
+### Patch Changes
+
+- 546f7e6: Corrige o anel de foco invisível do `Button` e dos controles de formulário (`Input`, `Textarea`, `Checkbox`, `Switch`). No Tailwind 4, o `outline-none` também zera o estilo do contorno, então o foco só definia a largura e nenhum anel aparecia. Agora o foco define o contorno como sólido.
+- Updated dependencies [2d63f1b]
+- Updated dependencies [0bd648a]
+  - @matzarpellon/tokens@0.1.0
