@@ -47,6 +47,20 @@ const pairs: Array<[string, string, number]> = [
   ]),
 ];
 
+/**
+ * Badge: every tone × variant pair, as `[text, background]`. Listed on its own so the
+ * Badge contrast requirement stays tested even if the generic pairs above change.
+ */
+const badgeStatusTones = ["info", "success", "warning", "danger"];
+const badgePairs: Array<[string, string, string, number]> = [
+  ["neutral solid", "fg-inverse", "bg-inverse", TEXT],
+  ["neutral subtle", "fg-default", "bg-muted", TEXT],
+  ...badgeStatusTones.flatMap((tone): Array<[string, string, string, number]> => [
+    [`${tone} solid`, `${tone}-fg`, `${tone}-default`, TEXT],
+    [`${tone} subtle`, `${tone}-text`, `${tone}-subtle`, TEXT],
+  ]),
+];
+
 describe.each(["light", "dark"] as const)("%s mode contrast (WCAG 2.2 AA)", (mode) => {
   const color = (name: string) => {
     const value = tokens[mode][`mz-color-${name}`];
@@ -55,6 +69,10 @@ describe.each(["light", "dark"] as const)("%s mode contrast (WCAG 2.2 AA)", (mod
   };
 
   it.each(pairs)("%s on %s ≥ %d:1", (fg, bg, min) => {
+    expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(min);
+  });
+
+  it.each(badgePairs)("badge %s: %s on %s ≥ %d:1", (_badge, fg, bg, min) => {
     expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(min);
   });
 });
