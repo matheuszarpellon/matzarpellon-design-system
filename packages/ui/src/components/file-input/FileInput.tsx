@@ -38,7 +38,9 @@ const fileInputVariants = tv({
     size: {
       sm: { fileName: "text-sm" },
       md: { fileName: "text-sm" },
+      touch: { fileName: "text-sm" },
       lg: { fileName: "text-base" },
+      xl: { fileName: "text-base" },
     },
     hideFileName: {
       true: { fileName: "sr-only" },
@@ -53,7 +55,7 @@ const fileInputVariants = tv({
 type InputChangeEvent = Parameters<NonNullable<BaseInput.Props["onChange"]>>[0];
 
 /** The clear button is a notch smaller than the trigger, so it reads as secondary. */
-const clearButtonSize = { sm: "sm", md: "sm", lg: "md" } as const;
+const clearButtonSize = { sm: "sm", md: "sm", touch: "sm", lg: "md", xl: "md" } as const;
 
 function defaultFormatFiles(files: File[]): ReactNode {
   return files.length === 1 ? files[0]!.name : `${files.length} files`;

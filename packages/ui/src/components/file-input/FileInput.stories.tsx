@@ -7,7 +7,7 @@ import { Field } from "../field/Field";
 import { FileInput, type FileInputProps } from "./FileInput";
 
 const variants = ["primary", "secondary", "ghost", "danger"] as const satisfies FileInputProps["variant"][];
-const sizes = ["sm", "md", "lg"] as const satisfies FileInputProps["size"][];
+const sizes = ["sm", "md", "touch", "lg", "xl"] as const satisfies FileInputProps["size"][];
 
 const csv = (name: string) => new File(["date,description,amount\n"], name, { type: "text/csv" });
 
