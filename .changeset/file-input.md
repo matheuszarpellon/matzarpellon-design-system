@@ -1,0 +1,5 @@
+---
+"@matzarpellon/ui": minor
+---
+
+Adiciona o **FileInput** ([ADR 0024](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0024-scope-extension-native-select-input-adornments-file-input.md)): escolha de arquivo com um gatilho que tem a cara do `Button` (mesmas `variant` e `size`, padrão `secondary`) e o nome do arquivo escolhido ao lado. O `<input type="file">` nativo fica invisível, esticado por cima do gatilho: recebe o foco (com o anel de foco no gatilho), abre o seletor do sistema com clique, toque, Enter e Espaço, e envia o arquivo num formulário nativo pelo `name`. Aceita `accept`, `multiple` e os demais atributos do input, repassa a `ref` para o input nativo e se integra ao `Field` (rótulo, descrição, erro, `required` e `aria-invalid`). `onFilesChange` entrega a lista de arquivos (vazia quando a seleção é limpa), sem tirar o `onChange` nativo. `hideFileName` esconde o nome só da tela, `clearable` mostra um botão que limpa a seleção, e o reset do formulário também limpa. Todos os textos ("Choose file", "No file chosen", "Clear selection") podem ser trocados por prop.
