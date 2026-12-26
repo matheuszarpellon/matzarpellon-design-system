@@ -1,6 +1,6 @@
 # 0012. Ícones com lucide-react
 
-- Status: Aceito
+- Status: Substituído por [0018](0018-lucide-dependency.md)
 - Data: 2026-12-26
 
 ## Decisão
