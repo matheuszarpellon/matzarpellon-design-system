@@ -1,5 +1,44 @@
 # @matzarpellon/ui
 
+## 0.5.0
+
+### Minor Changes
+
+- 592e3bb: Badge: novo tamanho `xs` (texto de 11px semibold, padding de 3px × 8px, altura dada pela linha do texto) e a prop `inline`, que alinha o badge na linha de base do texto ao redor, para usar no meio de uma frase ou de uma célula de tabela. Sem `inline`, o badge continua centralizado na linha, como antes.
+  
+  Tokens: novo tamanho `2xs` na escala tipográfica (`--mz-font-size-2xs`, 11px, com `--mz-font-line-height-2xs`, 12px), exposto como a utility `text-2xs`.
+- c9d4451: `Button`: novas variantes `primary-outline` (borda e texto na cor primária) e `danger-outline` (borda e texto na cor de perigo), com fundo da superfície e hover tingido com `primary-subtle` / `danger-subtle`. Os pares passam no contraste WCAG AA nos modos claro e escuro.
+  
+  `Button`: novos tamanhos `touch` (44px, o `md` com a altura mínima de área de toque) e `xl` (52px). O `lg` continua com 48px. O `IconButton` e o `Link` com `variant="button"` ganham as mesmas variantes e tamanhos.
+  
+  `@matzarpellon/tokens`: primeiro token de componente, `--mz-button-font-weight` (padrão `var(--mz-font-weight-medium)`, sem mudança visual). Para deixar todos os botões em semibold, sobrescreva no CSS do projeto: `:root { --mz-button-font-weight: var(--mz-font-weight-semibold); }`. Os tokens de componente ficam em `packages/tokens/src/component/`.
+- 655b869: `Card`: nova prop `padding` (`none`, `sm`, `md` ou `lg`; o padrão `md` é o espaçamento de antes). `padding="none"` tira o padding e o espaço entre as partes, para conteúdo que vai até a borda (uma tabela, uma lista) ou para espaçamentos que mudam por tamanho de tela, definidos por `className`.
+  
+  Novo token de componente `--mz-card-border-color`, a cor da borda do `Card` com contorno. O padrão é `var(--mz-color-border-default)`, então nada muda visualmente; um tema pode sobrescrevê-lo para dar aos cards uma borda mais forte que as divisórias de dentro. Os tokens de componente são declarados de novo em cada bloco de modo do `tokens.css` e não viram utility do Tailwind (ADR 0025).
+- efbaf92: Adiciona o **FileInput** ([ADR 0024](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0024-scope-extension-native-select-input-adornments-file-input.md)): escolha de arquivo com um gatilho que tem a cara do `Button` (mesmas `variant` e `size`, padrão `secondary`) e o nome do arquivo escolhido ao lado. O `<input type="file">` nativo fica invisível, esticado por cima do gatilho: recebe o foco (com o anel de foco no gatilho), abre o seletor do sistema com clique, toque, Enter e Espaço, e envia o arquivo num formulário nativo pelo `name`. Aceita `accept`, `multiple` e os demais atributos do input, repassa a `ref` para o input nativo e se integra ao `Field` (rótulo, descrição, erro, `required` e `aria-invalid`). `onFilesChange` entrega a lista de arquivos (vazia quando a seleção é limpa), sem tirar o `onChange` nativo. `hideFileName` esconde o nome só da tela, `clearable` mostra um botão que limpa a seleção, e o reset do formulário também limpa. Todos os textos ("Choose file", "No file chosen", "Clear selection") podem ser trocados por prop.
+- 941e549: `Input` ganha a opção `autoWidth` ([ADR 0024](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0024-scope-extension-native-select-input-adornments-file-input.md)): a caixa abraça o conteúdo e o campo cresce com o valor digitado (`field-sizing: content`), a partir de uma largura mínima, o que serve para um valor em destaque com fonte grande, como um campo de valor em reais. Navegadores sem `field-sizing` mostram uma largura fixa de cerca de dez caracteres.
+  
+  Os adornos (`startAdornment` e `endAdornment`) agora levam `aria-disabled` quando o campo está desabilitado, para que o texto esmaecido de um adorno como "R$" não seja apontado como falta de contraste pelo axe. A documentação explica como ligar um adorno que dá sentido ao valor a leitores de tela: com a unidade no rótulo ou com `aria-describedby` apontando para o adorno. Quem usa o `Input` sem as props novas não vê mudança.
+- 4480c42: Adiciona o **NativeSelect** ([ADR 0024](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0024-scope-extension-native-select-input-adornments-file-input.md)): um select sobre o `<select>` do navegador, que abre o seletor do sistema (mais fácil de usar no celular). Tem a aparência, os tamanhos (`sm`, `md`, `lg`) e os estados do `Input` (foco, inválido, desabilitado), com uma seta que não recebe cliques e pode ser trocada pela prop `icon`. Dentro de um `Field.Root`, o rótulo, a descrição, o erro e o `aria-invalid` se ligam sozinhos. Aceita `<option>` e `<optgroup>` como filhos e os atributos do `<select>` nativo, funciona controlado (`value` + `onValueChange`) ou não controlado (`defaultValue`) e, no modo escuro, a lista nativa acompanha o tema. Não substitui o `Select`, que continua sendo o controle com lista própria.
+- 8bacc1e: O `Switch` ganha a prop `size` (`"md"` | `"lg"`). O `md` é o tamanho de antes e continua sendo o padrão, sem mudança visual. O `lg` tem trilho de 26×44px e polegar de 20px, para telas de toque, e dispensa ajustes com seletores como `[&>span]` no `className`.
+  
+  Os dois tamanhos ganham uma área de toque invisível, centrada no trilho, sem mudar o tamanho visível nem o layout: 44px de altura no `lg` e 24px no `md` (mínimo do critério 2.5.8 da WCAG 2.2). A transição do polegar agora some também quando o usuário prefere movimento reduzido.
+- ab0f868: ToggleGroup ganha duas variantes novas (issues #42 e #43):
+  
+  - `variant="segmented"`: controle segmentado, com os itens de mesma largura sobre um trilho neutro (`bg-muted`) e o item escolhido em superfície elevada com sombra (`shadow-sm`). Para duas a quatro opções exclusivas; com `className="w-full"` o trilho ocupa a largura do contêiner.
+  - `variant="chip"`: pílulas que quebram em várias linhas, com o item escolhido em fundo e borda na cor primária (`primary-subtle` e `primary-text`). Funciona com seleção única e com `multiple`.
+  
+  A variante padrão continua `outline`, sem mudança visual.
+
+### Patch Changes
+
+- a59691c: As alturas de linha `--mz-font-line-height-*` agora são proporções sem unidade (as mesmas do Tailwind) em vez de `rem` fixo. Com `text-xs` a `text-3xl` o resultado é o mesmo, mas a altura de linha passa a acompanhar a fonte num texto com tamanho arbitrário (`text-[15px]`) ou dentro de um elemento com outro tamanho. Quem sobrescreve esses tokens num tema deve usar números sem unidade.
+- Updated dependencies [592e3bb]
+- Updated dependencies [c9d4451]
+- Updated dependencies [655b869]
+- Updated dependencies [a59691c]
+  - @matzarpellon/tokens@0.2.0
+
 ## 0.4.0
 
 ### Minor Changes
