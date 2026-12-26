@@ -6,19 +6,23 @@ import { createContext, useContext } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { focusRing } from "../control/focusRing";
 
+/** Hover and pressed colors shared by the `outline` and `ghost` variants. */
+const tintedItem = [
+  "not-data-disabled:hover:bg-muted not-data-disabled:hover:text-fg",
+  "data-pressed:bg-primary-subtle data-pressed:text-primary-text",
+  "not-data-disabled:data-pressed:hover:bg-primary-subtle not-data-disabled:data-pressed:hover:text-primary-text",
+];
+
 const toggleGroupVariants = tv({
   slots: {
     root: "inline-flex items-stretch",
     item: [
       "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 font-medium whitespace-nowrap select-none",
       "text-fg-muted transition-colors",
-      "not-data-disabled:hover:bg-muted not-data-disabled:hover:text-fg",
-      "data-pressed:bg-primary-subtle data-pressed:text-primary-text",
-      "not-data-disabled:data-pressed:hover:bg-primary-subtle not-data-disabled:data-pressed:hover:text-primary-text",
       "data-disabled:cursor-not-allowed data-disabled:opacity-50",
       // Any icon library works: every <svg> inside the item gets the size for its `size`.
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-      // Keeps the focus ring above the neighbouring items of the segmented control.
+      // Keeps the focus ring above the neighbouring items.
       "focus-visible:z-10",
       focusRing,
     ],
@@ -28,12 +32,37 @@ const toggleGroupVariants = tv({
       // Items joined in one bordered control, split by a line.
       outline: {
         root: "rounded-md border border-border-strong bg-surface",
-        item: "rounded-none first:rounded-l-md last:rounded-r-md not-first:border-l not-first:border-border-strong",
+        item: [
+          "rounded-none first:rounded-l-md last:rounded-r-md not-first:border-l not-first:border-border-strong",
+          ...tintedItem,
+        ],
       },
       // Separate borderless buttons with a small gap.
       ghost: {
         root: "gap-1",
-        item: "rounded-md bg-transparent",
+        item: ["rounded-md bg-transparent", ...tintedItem],
+      },
+      // A muted track with equal-width items; the pressed one is a raised surface.
+      segmented: {
+        // A grid of equal columns: every item is as wide as the widest one, and they
+        // share the whole track when the root is stretched (`className="w-full"`).
+        root: "inline-grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-muted p-1",
+        item: [
+          "min-w-0 rounded-md bg-transparent",
+          "transition-[color,background-color,box-shadow] duration-(--mz-motion-duration-fast) ease-standard motion-reduce:transition-none",
+          "not-data-disabled:hover:text-fg",
+          "data-pressed:bg-surface data-pressed:text-fg data-pressed:shadow-sm",
+        ],
+      },
+      // Separate pills that wrap onto more lines; the pressed ones are tinted primary.
+      chip: {
+        root: "flex flex-wrap gap-2",
+        item: [
+          "rounded-full border border-border-strong bg-surface text-fg",
+          "not-data-disabled:hover:bg-muted",
+          "data-pressed:border-primary-text data-pressed:bg-primary-subtle data-pressed:text-primary-text",
+          "not-data-disabled:data-pressed:hover:bg-primary-subtle",
+        ],
       },
     },
     size: {
@@ -50,10 +79,14 @@ const toggleGroupVariants = tv({
     { variant: "outline", size: "sm", class: { root: "h-8" } },
     { variant: "outline", size: "md", class: { root: "h-10" } },
     { variant: "outline", size: "lg", class: { root: "h-12" } },
-    // Ghost: each item has the Button height.
-    { variant: "ghost", size: "sm", class: { item: "h-8" } },
-    { variant: "ghost", size: "md", class: { item: "h-10" } },
-    { variant: "ghost", size: "lg", class: { item: "h-12" } },
+    // Ghost and chip: each item has the Button height.
+    { variant: ["ghost", "chip"], size: "sm", class: { item: "h-8" } },
+    { variant: ["ghost", "chip"], size: "md", class: { item: "h-10" } },
+    { variant: ["ghost", "chip"], size: "lg", class: { item: "h-12" } },
+    // Segmented: the track has the Button height, the items fill it inside its padding.
+    { variant: "segmented", size: "sm", class: { root: "h-8" } },
+    { variant: "segmented", size: "md", class: { root: "h-10" } },
+    { variant: "segmented", size: "lg", class: { root: "h-12" } },
     // Icon-only items are as wide as the Button height.
     { iconOnly: true, size: "sm", class: { item: "w-8" } },
     { iconOnly: true, size: "md", class: { item: "w-10" } },
@@ -107,8 +140,14 @@ export interface ToggleGroupRootProps
    */
   size?: ToggleGroupSize;
   /**
-   * Visual style: `"outline"` joins the items in one bordered segmented control,
-   * `"ghost"` shows them as separate borderless buttons.
+   * Visual style:
+   * - `"outline"` joins the items in one bordered control.
+   * - `"ghost"` shows them as separate borderless buttons.
+   * - `"segmented"` puts equal-width items on a muted track, the pressed one raised
+   *   with a shadow. Best for two to four mutually exclusive options; add
+   *   `className="w-full"` to stretch it.
+   * - `"chip"` shows rounded pills that wrap onto more lines, the pressed ones tinted
+   *   primary. Works with single and `multiple` selection, for longer lists of options.
    * @default "outline"
    */
   variant?: ToggleGroupVariant;
