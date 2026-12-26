@@ -21,7 +21,7 @@ Os tokens do MatZarpellon têm duas camadas:
 - sobrescrever um primitivo numa área não tem efeito, porque os tokens semânticos já foram resolvidos no elemento onde o modo de cor é declarado;
 - os componentes nunca leem primitivos, então um tema feito com eles fica pela metade.
 
-Um tema sobrescreve **só tokens semânticos**. Todo token semântico de cor tem um valor para o modo claro e outro para o escuro, então um tema que mexe em cores precisa definir os dois modos.
+Um tema sobrescreve **só tokens semânticos** (e, quando preciso, os [tokens de componente](#tokens-de-componente)). Todo token semântico de cor tem um valor para o modo claro e outro para o escuro, então um tema que mexe em cores precisa definir os dois modos.
 
 ## Tema global
 
@@ -64,6 +64,32 @@ Coloque o tema no CSS principal, depois do `styles.css`. Tokens que não depende
 As cores precisam de seletores por modo porque o MatZarpellon redefine os tokens de cor em todo elemento com `data-theme`. Uma cor sobrescrita só no `:root` valeria nos dois modos no `<html>` e seria desfeita em qualquer área aninhada com `data-theme`. Com os seletores acima, o tema vale também nas áreas aninhadas.
 
 Se trocar a fonte, carregue o arquivo dela no projeto (por exemplo com `@font-face` ou pelo framework).
+
+## Tokens de componente
+
+Alguns componentes têm um token próprio, para o tema mudar só aquele componente sem mexer no token semântico que ele usa. Por padrão, cada um aponta para um token semântico, então nada muda enquanto o tema não o sobrescreve.
+
+| Token | Padrão | Para que serve |
+|---|---|---|
+| `--mz-card-border-color` | `var(--mz-color-border-default)` | Borda do `Card` com contorno. Deixa os cards com uma borda mais forte que as divisórias de dentro (linhas de tabela, de lista). |
+
+São cores, então seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-card-border-color: var(--mz-color-border-strong);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --mz-card-border-color: var(--mz-color-border-strong);
+  }
+}
+```
+
+Apontar para outro token semântico, como acima, já acompanha o modo de cor. Com um valor próprio (um hex), defina um valor para o claro e outro para o escuro, como nas cores do tema global.
 
 ## Tema só numa área
 

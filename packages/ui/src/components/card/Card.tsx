@@ -6,9 +6,9 @@ import { createPart, type PartProps } from "../../utils/createPart";
 
 const cardVariants = tv({
   slots: {
-    // The root owns the padding and the gap between parts, so any part can be
-    // omitted or reordered without leaving uneven spacing behind.
-    root: "flex flex-col gap-4 rounded-lg p-6 text-fg",
+    // The root owns the padding and the gap between parts (see the `padding` variant), so
+    // any part can be omitted or reordered without leaving uneven spacing behind.
+    root: "flex flex-col rounded-lg text-fg",
     header: "flex flex-col gap-1.5",
     title: "text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",
@@ -17,18 +17,30 @@ const cardVariants = tv({
   },
   variants: {
     variant: {
-      outlined: { root: "border border-border bg-surface" },
+      // The border color is a component token, so a theme can make cards stand out more
+      // than the dividers inside them. It defaults to the semantic `border` color.
+      outlined: { root: "border border-(--mz-card-border-color) bg-surface" },
       elevated: { root: "bg-surface-raised shadow-md" },
+    },
+    // The gap grows with the padding, so the spacing between parts stays in proportion.
+    // `none` drops both: the card is only the surface, and its content sets the spacing.
+    padding: {
+      none: { root: "" },
+      sm: { root: "gap-3 p-4" },
+      md: { root: "gap-4 p-6" },
+      lg: { root: "gap-6 p-8" },
     },
   },
   defaultVariants: {
     variant: "outlined",
+    padding: "md",
   },
 });
 
 const styles = cardVariants();
 
 type CardVariant = NonNullable<VariantProps<typeof cardVariants>["variant"]>;
+type CardPadding = NonNullable<VariantProps<typeof cardVariants>["padding"]>;
 
 export interface CardRootProps extends PartProps<"div"> {
   /**
@@ -37,6 +49,15 @@ export interface CardRootProps extends PartProps<"div"> {
    * @default "outlined"
    */
   variant?: CardVariant;
+  /**
+   * Space around the content and between the parts. `none` removes both, so the card is
+   * only the surface (background, border or shadow, radius): use it when the content
+   * reaches the edges, like a table or a list, or when the spacing changes by screen
+   * size (`padding="none" className="gap-3 p-4 md:p-6"`). The root stays a flex column,
+   * so a `gap-*` class is enough to space the parts again.
+   * @default "md"
+   */
+  padding?: CardPadding;
   /**
    * Replaces the rendered element, keeping the card's styles and props. For example,
    * `render={<article />}` or `render={<section />}` for a card that is a landmark or a
@@ -47,11 +68,11 @@ export interface CardRootProps extends PartProps<"div"> {
 }
 
 /** The card container. Groups related content on a surface, with a border or a shadow. */
-function CardRoot({ variant, className, render, ...props }: CardRootProps) {
+function CardRoot({ variant, padding, className, render, ...props }: CardRootProps) {
   return useRender({
     render,
     defaultTagName: "div",
-    props: { ...props, className: cardVariants({ variant }).root({ className }) },
+    props: { ...props, className: cardVariants({ variant, padding }).root({ className }) },
   });
 }
 
@@ -99,7 +120,8 @@ const CardFooter = createPart("div", styles.footer, "Card.Footer");
 
 /**
  * Card parts. Every part is optional and they can appear in any order; the root sets
- * the padding and the spacing between them.
+ * the padding and the spacing between them (`padding`). The parts have no padding of
+ * their own, so with `padding="none"` give the parts that need it a `className`.
  *
  * ```tsx
  * <Card.Root variant="elevated">
