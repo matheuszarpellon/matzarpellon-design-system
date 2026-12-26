@@ -6,20 +6,16 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 Design system genérico e tematizável para projetos React. Ele entrega componentes prontos e acessíveis, que cada projeto veste com a própria marca.
 
-## Como usar num projeto
+## Começando
 
 ```bash
 pnpm add @matzarpellon/ui
 ```
 
-No CSS principal do projeto, importe o MatZarpellon depois do Tailwind:
-
 ```css
 @import "tailwindcss";
 @import "@matzarpellon/ui/styles.css";
 ```
-
-Depois é só usar os componentes:
 
 ```tsx
 import { Button } from "@matzarpellon/ui";
@@ -27,28 +23,17 @@ import { Button } from "@matzarpellon/ui";
 <Button variant="primary">Save</Button>;
 ```
 
-## Modo escuro
+Os detalhes estão nos guias:
 
-O modo claro é o padrão. Para ativar o escuro, use o atributo `data-theme` em qualquer elemento, geralmente no `<html>`:
+- [Instalação](?path=/docs/guias-instalação--docs): requisitos, peer dependencies e a ordem do CSS.
+- [Tema](?path=/docs/guias-tema--docs): aplique a marca do projeto sobrescrevendo tokens semânticos, na página toda ou só numa área.
+- [Modo escuro](?path=/docs/guias-modo-escuro--docs): o atributo `data-theme` com `light`, `dark` e `system`, em qualquer elemento.
 
-- `data-theme="dark"`: força o modo escuro
-- `data-theme="system"`: segue a preferência do sistema operacional
-- `data-theme="light"`: força o modo claro (útil dentro de uma área escura)
+## Tokens
 
-Use o botão **Theme** na barra do Storybook para ver cada componente nos dois modos.
+As páginas de **Tokens** mostram cores, tipografia, espaçamento, raio, sombra, motion e z-index, com o nome de cada variável `--mz-*` e da utility do Tailwind. Elas são geradas a partir dos tokens compilados.
 
-## Tema do projeto
-
-Os componentes só usam **tokens semânticos**. Para aplicar a marca de um projeto, sobrescreva as variáveis `--mz-*` semânticas:
-
-```css
-:root {
-  --mz-color-primary-default: #7c3aed;
-  --mz-color-primary-hover: #6d28d9;
-  --mz-radius-md: 0.75rem;
-  --mz-font-family-sans: "Inter", system-ui, sans-serif;
-}
-```
+Use o botão **Theme** na barra do Storybook para ver os componentes, os tokens e estas páginas nos modos claro e escuro.
 
 ## Decisões
 

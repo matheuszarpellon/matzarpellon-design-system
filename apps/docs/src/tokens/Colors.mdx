@@ -1,0 +1,32 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { ColorTokens } from "./TokenTables";
+
+<Meta title="Tokens/Cores" />
+
+# Cores
+
+Os tokens semânticos de cor são o contrato público do MatZarpellon: os componentes só usam esses tokens, e os temas só sobrescrevem esses tokens. Cada um tem um valor no modo claro e outro no modo escuro.
+
+A **amostra** de cada linha é pintada com a própria variável `--mz-*`, então ela acompanha o botão **Theme** da barra do Storybook. As colunas **Claro** e **Escuro** mostram os valores resolvidos de cada modo.
+
+As tabelas são geradas a partir do pacote compilado `@matzarpellon/tokens` (`tokens.json` para os valores e `theme.css` para as utilities). Nenhum valor desta página foi copiado à mão.
+
+## Como usar
+
+Qualquer utility de cor do Tailwind aceita o nome curto do token. A tabela mostra a utility mais comum para cada um, mas todas funcionam:
+
+```html
+<div class="bg-surface text-fg border border-border">…</div>
+<p class="text-danger-text">…</p>
+<button class="bg-primary text-primary-fg hover:bg-primary-hover">…</button>
+```
+
+Fora do Tailwind, use a variável direto: `color: var(--mz-color-fg-muted)`.
+
+Os pares de texto e fundo (por exemplo `fg-muted` sobre `surface`, ou `primary-fg` sobre `primary`) passam no contraste do WCAG 2.2 AA nos dois modos. Isso é verificado nos testes do pacote de tokens.
+
+<ColorTokens />
+
+## E os primitivos?
+
+Os tokens primitivos (a paleta crua, como `--mz-color-blue-600`) existem no CSS gerado porque os semânticos apontam para eles, mas **não fazem parte do contrato público**. Eles não têm utility, podem mudar de nome ou de valor a qualquer versão e não devem ser usados por componentes nem sobrescritos por temas. Por isso não aparecem aqui. Veja o guia de [Tema](?path=/docs/guias-tema--docs).
