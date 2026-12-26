@@ -61,6 +61,24 @@ const badgePairs: Array<[string, string, string, number]> = [
   ]),
 ];
 
+/**
+ * Button outline variants (`primary-outline`, `danger-outline`): text and border use
+ * `*-text` on the surface fill, and the hover fill is `*-subtle`. Listed on their own so
+ * the Button contrast requirement stays tested even if the generic pairs above change.
+ * Surfaces include the raised ones, where a button sits inside a Dialog or a Popover.
+ */
+const buttonOutlineTones = ["primary", "danger"];
+const buttonPairs: Array<[string, string, string, number]> = buttonOutlineTones.flatMap(
+  (tone): Array<[string, string, string, number]> => [
+    ...surfaces.flatMap((bg): Array<[string, string, string, number]> => [
+      [`${tone}-outline text`, `${tone}-text`, bg, TEXT],
+      [`${tone}-outline border`, `${tone}-text`, bg, NON_TEXT],
+    ]),
+    [`${tone}-outline hover text`, `${tone}-text`, `${tone}-subtle`, TEXT],
+    [`${tone}-outline hover border`, `${tone}-text`, `${tone}-subtle`, NON_TEXT],
+  ],
+);
+
 describe.each(["light", "dark"] as const)("%s mode contrast (WCAG 2.2 AA)", (mode) => {
   const color = (name: string) => {
     const value = tokens[mode][`mz-color-${name}`];
@@ -73,6 +91,10 @@ describe.each(["light", "dark"] as const)("%s mode contrast (WCAG 2.2 AA)", (mod
   });
 
   it.each(badgePairs)("badge %s: %s on %s ≥ %d:1", (_badge, fg, bg, min) => {
+    expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(min);
+  });
+
+  it.each(buttonPairs)("button %s: %s on %s ≥ %d:1", (_button, fg, bg, min) => {
     expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(min);
   });
 });

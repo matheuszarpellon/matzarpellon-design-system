@@ -1,0 +1,9 @@
+{
+  "button": {
+    "font-weight": {
+      "$type": "fontWeight",
+      "$value": "{font.weight.medium}",
+      "$description": "Label weight of Button, IconButton and the button-styled Link. Override it to change the weight of every button at once (for example, to var(--mz-font-weight-semibold))."
+    }
+  }
+}

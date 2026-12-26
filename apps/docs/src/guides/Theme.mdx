@@ -10,10 +10,11 @@ Um tema dá ao MatZarpellon a marca de um projeto: cores, raio, fonte. Ele é s�
 
 ## O contrato público: tokens semânticos
 
-Os tokens do MatZarpellon têm duas camadas:
+Os tokens do MatZarpellon têm três camadas:
 
 - **Primitivos**: a paleta crua, sem significado (`--mz-color-blue-600`, `--mz-color-gray-900`).
 - **Semânticos**: a intenção de uso (`--mz-color-bg-surface`, `--mz-color-primary-default`, `--mz-radius-md`). São os que aparecem nas páginas de [Tokens](?path=/docs/tokens-cores--docs).
+- **De componente**: um ajuste restrito a um componente, que aponta para um token semântico. Hoje existe um: `--mz-button-font-weight`, o peso do texto do `Button`, do `IconButton` e do `Link` com cara de botão (padrão: `var(--mz-font-weight-medium)`). Eles também fazem parte do contrato público e podem ser sobrescritos num tema.
 
 **Os primitivos não fazem parte do contrato público.** Não sobrescreva nem use os primitivos no seu projeto:
 
@@ -21,7 +22,7 @@ Os tokens do MatZarpellon têm duas camadas:
 - sobrescrever um primitivo numa área não tem efeito, porque os tokens semânticos já foram resolvidos no elemento onde o modo de cor é declarado;
 - os componentes nunca leem primitivos, então um tema feito com eles fica pela metade.
 
-Um tema sobrescreve **só tokens semânticos**. Todo token semântico de cor tem um valor para o modo claro e outro para o escuro, então um tema que mexe em cores precisa definir os dois modos.
+Um tema sobrescreve **só tokens semânticos** (e, se precisar, tokens de componente). Todo token semântico de cor tem um valor para o modo claro e outro para o escuro, então um tema que mexe em cores precisa definir os dois modos.
 
 ## Tema global
 

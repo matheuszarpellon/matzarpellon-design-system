@@ -14,7 +14,7 @@ import StyleDictionary from "style-dictionary";
 import type { TransformedToken } from "style-dictionary/types";
 
 type Mode = "light" | "dark";
-type Layer = "primitive" | "foundation" | "mode";
+type Layer = "primitive" | "foundation" | "component" | "mode";
 
 interface BuiltToken {
   name: string;
@@ -39,6 +39,8 @@ async function loadMode(mode: Mode): Promise<BuiltToken[]> {
     source: [
       glob("src/primitive/**/*.json"),
       glob("src/semantic/**/*.json"),
+      // Component tokens (layer 3): scoped to one component, aliasing semantic tokens.
+      glob("src/component/**/*.json"),
       glob(`src/modes/${mode}.json`),
     ],
     platforms: {
@@ -60,6 +62,7 @@ function layerOf(filePath: string): Layer {
   const normalized = filePath.replaceAll("\\", "/");
   if (normalized.includes("/src/primitive/")) return "primitive";
   if (normalized.includes("/src/modes/")) return "mode";
+  if (normalized.includes("/src/component/")) return "component";
   return "foundation";
 }
 
