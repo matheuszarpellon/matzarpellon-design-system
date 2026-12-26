@@ -1,0 +1,35 @@
+# Registros de Decisão de Arquitetura (ADRs)
+
+Cada ADR registra uma decisão estrutural do design system MatZarpellon: o contexto, a decisão e as consequências. Um ADR aceito não é reescrito. Para mudar uma decisão, escreve-se um novo ADR que substitui o antigo, e o status do antigo é atualizado.
+
+| # | Título | Status |
+|---|---|---|
+| [0001](0001-purpose-and-scope.md) | Propósito e escopo | Aceito |
+| [0002](0002-code-first.md) | O código é a fonte da verdade | Aceito |
+| [0003](0003-design-tokens.md) | Design tokens: JSON DTCG, três camadas, prefixo `--mz-` | Aceito |
+| [0004](0004-tech-stack.md) | Stack e matriz de suporte | Aceito |
+| [0005](0005-headless-base-ui.md) | Base UI como camada headless | Aceito |
+| [0006](0006-component-api.md) | Convenções de API dos componentes | Aceito |
+| [0007](0007-distribution.md) | Distribuição como pacotes públicos no npm | Aceito |
+| [0008](0008-monorepo.md) | Estrutura do monorepo pnpm | Aceito |
+| [0009](0009-versioning.md) | Versionamento e política de depreciação | Aceito |
+| [0010](0010-accessibility-and-testing.md) | Meta de acessibilidade e estratégia de testes | Aceito |
+| [0011](0011-language-policy.md) | Inglês no código, português na documentação | Aceito |
+| [0012](0012-icons.md) | Ícones com lucide-react | Aceito |
+| [0013](0013-motion.md) | Animações só com CSS | Aceito |
+| [0014](0014-typography-and-scale.md) | Tipografia neutra e escala de espaçamento | Aceito |
+| [0015](0015-v1-scope.md) | Escopo de componentes da v1 | Aceito |
+| [0016](0016-repository-ci-docs.md) | Repositório, CI e documentação publicada | Aceito |
+
+## Modelo
+
+```md
+# NNNN. Título
+
+- Status: Proposto | Aceito | Substituído por NNNN
+- Data: AAAA-MM-DD
+
+## Contexto
+## Decisão
+## Consequências
+```

@@ -1,0 +1,58 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": { "$value": "{color.gray.50}", "$description": "Page background." },
+      "surface": { "$value": "{color.white}", "$description": "Cards, inputs, panels." },
+      "surface-raised": { "$value": "{color.white}", "$description": "Popovers, menus, dialogs." },
+      "muted": { "$value": "{color.gray.100}", "$description": "Subtle fills: hover rows, skeletons." },
+      "inverse": { "$value": "{color.gray.900}", "$description": "Tooltips and inverted areas." }
+    },
+    "fg": {
+      "default": { "$value": "{color.gray.900}", "$description": "Primary text." },
+      "muted": { "$value": "{color.gray.600}", "$description": "Secondary text, help text, placeholders." },
+      "disabled": { "$value": "{color.gray.400}", "$description": "Disabled text (exempt from contrast)." },
+      "inverse": { "$value": "{color.gray.50}", "$description": "Text on bg.inverse." }
+    },
+    "border": {
+      "default": { "$value": "{color.gray.200}", "$description": "Decorative dividers and card borders." },
+      "strong": { "$value": "{color.gray.500}", "$description": "Form control borders (3:1 non-text contrast)." },
+      "focus": { "$value": "{color.blue.600}", "$description": "Focus ring." }
+    },
+    "primary": {
+      "default": { "$value": "{color.blue.600}" },
+      "hover": { "$value": "{color.blue.700}" },
+      "fg": { "$value": "{color.white}", "$description": "Text on primary.default / primary.hover." },
+      "subtle": { "$value": "{color.blue.50}" },
+      "text": { "$value": "{color.blue.700}", "$description": "Primary-colored text on surfaces (links)." }
+    },
+    "danger": {
+      "default": { "$value": "{color.red.600}" },
+      "hover": { "$value": "{color.red.700}" },
+      "fg": { "$value": "{color.white}" },
+      "subtle": { "$value": "{color.red.50}" },
+      "text": { "$value": "{color.red.700}" }
+    },
+    "success": {
+      "default": { "$value": "{color.green.700}" },
+      "hover": { "$value": "{color.green.800}" },
+      "fg": { "$value": "{color.white}" },
+      "subtle": { "$value": "{color.green.50}" },
+      "text": { "$value": "{color.green.800}" }
+    },
+    "warning": {
+      "default": { "$value": "{color.amber.500}" },
+      "hover": { "$value": "{color.amber.400}" },
+      "fg": { "$value": "{color.gray.950}" },
+      "subtle": { "$value": "{color.amber.50}" },
+      "text": { "$value": "{color.amber.800}" }
+    },
+    "info": {
+      "default": { "$value": "{color.blue.700}" },
+      "hover": { "$value": "{color.blue.800}" },
+      "fg": { "$value": "{color.white}" },
+      "subtle": { "$value": "{color.blue.50}" },
+      "text": { "$value": "{color.blue.700}" }
+    }
+  }
+}

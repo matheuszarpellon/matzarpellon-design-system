@@ -1,0 +1,11 @@
+/*
+ * MatZarpellon styles. Import after Tailwind in the host project's CSS:
+ *
+ *   @import "tailwindcss";
+ *   @import "@matzarpellon/ui/styles.css";
+ */
+@import "@matzarpellon/tokens/tokens.css";
+@import "@matzarpellon/tokens/theme.css";
+
+/* Lets the host's Tailwind generate the classes used by the compiled components. */
+@source "./";

@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "@matzarpellon/tokens/tokens.css";
+@import "@matzarpellon/tokens/theme.css";
+
+/* Components are read from source in the docs (see main.ts). */
+@source "../../../packages/ui/src";
+
+body {
+  background-color: var(--mz-color-bg-canvas);
+  color: var(--mz-color-fg-default);
+  font-family: var(--mz-font-family-sans);
+}

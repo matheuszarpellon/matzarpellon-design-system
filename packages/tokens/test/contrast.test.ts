@@ -1,0 +1,58 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+type ModeTokens = Record<string, string | number>;
+const tokens = JSON.parse(
+  readFileSync(new URL("../dist/tokens.json", import.meta.url), "utf8"),
+) as Record<"light" | "dark", ModeTokens>;
+
+/** WCAG 2.x relative luminance of a #rrggbb color. */
+function luminance(hex: string): number {
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = channels.map((c) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+  ) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const TEXT = 4.5; // WCAG 1.4.3 — normal text, AA
+const NON_TEXT = 3; // WCAG 1.4.11 — UI components and focus indicators
+
+const surfaces = ["bg-canvas", "bg-surface", "bg-surface-raised"];
+const statuses = ["primary", "danger", "success", "warning", "info"];
+
+/** [foreground, background, minimum ratio] using token names without the `mz-color-` prefix. */
+const pairs: Array<[string, string, number]> = [
+  ...surfaces.flatMap((bg): Array<[string, string, number]> => [
+    ["fg-default", bg, TEXT],
+    ["fg-muted", bg, TEXT],
+    ["border-strong", bg, NON_TEXT],
+    ["border-focus", bg, NON_TEXT],
+    ...statuses.map((s): [string, string, number] => [`${s}-text`, bg, TEXT]),
+  ]),
+  ["fg-default", "bg-muted", TEXT],
+  ["fg-inverse", "bg-inverse", TEXT],
+  ...statuses.flatMap((s): Array<[string, string, number]> => [
+    [`${s}-fg`, `${s}-default`, TEXT],
+    [`${s}-fg`, `${s}-hover`, TEXT],
+    [`${s}-text`, `${s}-subtle`, TEXT],
+    ["fg-default", `${s}-subtle`, TEXT],
+  ]),
+];
+
+describe.each(["light", "dark"] as const)("%s mode contrast (WCAG 2.2 AA)", (mode) => {
+  const color = (name: string) => {
+    const value = tokens[mode][`mz-color-${name}`];
+    if (typeof value !== "string") throw new Error(`Missing color token: ${name}`);
+    return value;
+  };
+
+  it.each(pairs)("%s on %s ≥ %d:1", (fg, bg, min) => {
+    expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(min);
+  });
+});

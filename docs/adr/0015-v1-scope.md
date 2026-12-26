@@ -1,0 +1,21 @@
+# 0015. Escopo de componentes da v1
+
+- Status: Aceito
+- Data: 2026-12-26
+
+## Decisão
+
+A v1 entrega a fundação e um conjunto enxuto de componentes:
+
+- **Fundação:** tokens (cor, tipografia, espaçamento, raio, sombra, z-index, motion), temas claro e escuro.
+- **Ações:** Button, IconButton, Link
+- **Formulário:** Input, Textarea, Select, Checkbox, Radio, Switch, Field (rótulo, texto de ajuda, erro)
+- **Feedback:** Alert, Toast, Badge, Spinner, Skeleton
+- **Overlay:** Dialog, Tooltip, DropdownMenu
+- **Estrutura:** Card, Tabs
+
+**Ficam para a v2:** Table, DatePicker, Combobox, Sidebar.
+
+## Consequências
+
+- O catálogo cresce a partir do uso real, e não de suposições ([0001](0001-purpose-and-scope.md)).
