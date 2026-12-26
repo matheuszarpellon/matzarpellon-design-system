@@ -49,3 +49,17 @@ pnpm workspace. Só ESM, build com `tsdown`.
 ## Escopo
 
 Os componentes da v1 estão listados no [ADR 0015](docs/adr/0015-v1-scope.md). Não adicione componentes fora dessa lista sem o acordo do autor.
+
+## Agent skills
+
+### Issue tracker
+
+As issues e os specs ficam no GitHub Issues deste repositório, via `gh`. Veja `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Os cinco labels padrão: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. Veja `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Contexto único: `GLOSSARY.md` e `docs/adr/` na raiz. Veja `docs/agents/domain.md`.
