@@ -32,6 +32,8 @@ const pairs: Array<[string, string, number]> = [
     ["fg-default", bg, TEXT],
     ["fg-muted", bg, TEXT],
     ["border-strong", bg, NON_TEXT],
+    ["border-hover", bg, NON_TEXT],
+    ["border-danger", bg, NON_TEXT],
     ["border-focus", bg, NON_TEXT],
     ...statuses.map((s): [string, string, number] => [`${s}-text`, bg, TEXT]),
   ]),
