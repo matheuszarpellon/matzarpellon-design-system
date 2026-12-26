@@ -18,13 +18,14 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0012](0012-icons.md) | Ícones com lucide-react | Substituído por 0018 |
 | [0013](0013-motion.md) | Animações só com CSS | Aceito |
 | [0014](0014-typography-and-scale.md) | Tipografia neutra e escala de espaçamento | Aceito |
-| [0015](0015-v1-scope.md) | Escopo de componentes da v1 | Aceito, ampliado por 0019, 0020 e 0021 |
+| [0015](0015-v1-scope.md) | Escopo de componentes da v1 | Aceito, ampliado por 0019, 0020, 0021 e 0023 |
 | [0016](0016-repository-ci-docs.md) | Repositório, CI e documentação publicada | Aceito |
 | [0017](0017-overlay-pattern.md) | Padrão de overlay: camada, animação e posicionamento | Aceito |
 | [0018](0018-lucide-dependency.md) | lucide-react como dependência do ui | Aceito |
 | [0019](0019-scope-extension.md) | Ampliação do escopo: navegação, exibição e Popover | Aceito, ampliado por 0020 |
 | [0020](0020-scope-extension-forms-overlays.md) | Ampliação do escopo: AlertDialog, Drawer, ToggleGroup, Fieldset e CheckboxGroup | Aceito |
 | [0021](0021-carousel.md) | Carousel | Aceito |
+| [0023](0023-combobox.md) | Combobox | Aceito |
 
 ## Modelo
 
