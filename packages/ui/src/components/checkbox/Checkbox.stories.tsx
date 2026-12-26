@@ -93,7 +93,9 @@ export const Hover: Story = {
 export const Focus: Story = {
   play: async ({ canvas }) => {
     await userEvent.tab();
-    await expect(canvas.getByRole("checkbox", { name: "Subscribe to the newsletter" })).toHaveFocus();
+    const checkbox = canvas.getByRole("checkbox", { name: "Subscribe to the newsletter" });
+    await expect(checkbox).toHaveFocus();
+    await expect(getComputedStyle(checkbox).outlineStyle).toBe("solid");
   },
 };
 

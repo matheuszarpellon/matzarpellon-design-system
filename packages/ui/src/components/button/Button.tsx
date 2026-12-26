@@ -14,7 +14,8 @@ export const buttonVariants = tv({
     root: [
       "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap select-none",
       "transition-colors",
-      "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus",
+      // `outline-none` also resets Tailwind's outline style, so focus sets it back to solid.
+      "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-border-focus",
       "data-disabled:cursor-not-allowed data-disabled:opacity-50",
       // Any icon library works: every <svg> inside the button gets the size for its `size`.
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
