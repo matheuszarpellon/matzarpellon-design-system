@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type FormEvent } from "react";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
+import { reducedMotionDeclarations } from "../../test/reducedMotion";
 import { Field } from "../field/Field";
 import { Switch, type SwitchProps } from "./Switch";
 
@@ -110,6 +111,71 @@ export const Disabled: Story = {
     await expect(args.onCheckedChange).not.toHaveBeenCalled();
     await userEvent.tab();
     await expect(toggle).not.toHaveFocus();
+  },
+};
+
+/** Measures the track, its thumb and the invisible touch target, in pixels. */
+function measure(toggle: HTMLElement) {
+  const track = toggle.getBoundingClientRect();
+  const thumb = toggle.firstElementChild!.getBoundingClientRect();
+  return {
+    width: track.width,
+    height: track.height,
+    thumb: thumb.width,
+    // Distance from the track's left edge to the thumb's: 3 (border + padding) when off.
+    thumbOffset: thumb.left - track.left,
+    touchHeight: Number.parseFloat(getComputedStyle(toggle, "::before").height),
+  };
+}
+
+/**
+ * `md` (default) has a 20×36 track; `lg` has a 26×44 track for touch screens. Both keep
+ * the visible size and get a taller invisible touch target: 24px and 44px high.
+ */
+export const Sizes: Story = {
+  render: (args) => (
+    <div className="flex flex-col items-start gap-4">
+      <Switch {...args} size="md" aria-label="Medium" />
+      <Switch {...args} size="lg" aria-label="Large" />
+      <Switch {...args} size="lg" defaultChecked aria-label="Large, on" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const medium = canvas.getByRole("switch", { name: "Medium" });
+    await expect(measure(medium)).toEqual({ width: 36, height: 20, thumb: 14, thumbOffset: 3, touchHeight: 24 });
+
+    const large = canvas.getByRole("switch", { name: "Large" });
+    await expect(large).not.toBeChecked();
+    await expect(measure(large)).toEqual({ width: 44, height: 26, thumb: 20, thumbOffset: 3, touchHeight: 44 });
+
+    // On, the thumb sits against the far edge: 44 - 3 - 20 = 21.
+    const largeOn = canvas.getByRole("switch", { name: "Large, on" });
+    await expect(largeOn).toBeChecked();
+    await expect(measure(largeOn)).toEqual({ width: 44, height: 26, thumb: 20, thumbOffset: 21, touchHeight: 44 });
+  },
+};
+
+/** The large switch toggles with the keyboard like the default one. */
+export const LargeKeyboard: Story = {
+  args: { size: "lg" },
+  play: async ({ args, canvas }) => {
+    const toggle = canvas.getByRole("switch", { name: "Notifications" });
+    await userEvent.tab();
+    await expect(toggle).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(toggle).toBeChecked();
+    await expect(args.onCheckedChange).toHaveBeenLastCalledWith(true, expect.anything());
+    // The thumb slides to the far edge once the transition ends.
+    await waitFor(() => expect(measure(toggle).thumbOffset).toBe(21));
+  },
+};
+
+/** The thumb slides between the ends, but not under reduced motion. */
+export const ReducedMotion: Story = {
+  play: async ({ canvas }) => {
+    const thumb = canvas.getByRole("switch", { name: "Notifications" }).firstElementChild!;
+    await expect(getComputedStyle(thumb).transitionProperty).not.toBe("none");
+    await expect(reducedMotionDeclarations(thumb)["transition-property"]).toBe("none");
   },
 };
 
