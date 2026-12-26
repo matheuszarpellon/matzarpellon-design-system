@@ -1,4 +1,4 @@
-# 0024. Tokens de componente: quando existem e como os temas os usam
+# 0025. Tokens de componente: quando existem e como os temas os usam
 
 - Status: Proposto
 - Data: 2026-12-26
