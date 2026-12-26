@@ -8,7 +8,11 @@ import { FieldContext, useFieldContext } from "./FieldContext";
 const fieldVariants = tv({
   slots: {
     root: "flex flex-col gap-1.5",
-    label: "inline-flex items-center gap-1 text-sm font-medium text-fg data-disabled:opacity-50",
+    label: [
+      "inline-flex items-center gap-1 text-sm font-medium text-fg data-disabled:opacity-50",
+      // A label that wraps its control (Checkbox, Switch) puts more room between control and text.
+      "has-[[role=checkbox]]:gap-2 has-[[role=switch]]:gap-2",
+    ],
     requiredIndicator: "text-danger-text",
     description: "text-sm text-fg-muted",
     error: "text-sm text-danger-text",
