@@ -2,10 +2,8 @@
 
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { tv } from "tailwind-variants";
+import { focusRing } from "../control/focusRing";
 
-/** The same focus ring as the Button and the form controls. */
-const focusRing =
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
 
 const tabsVariants = tv({
   slots: {
