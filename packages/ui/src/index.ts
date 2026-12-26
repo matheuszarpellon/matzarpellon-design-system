@@ -8,3 +8,4 @@ export {
 } from "./components/field/Field";
 export { Input, type InputProps } from "./components/input/Input";
 export { Spinner, type SpinnerProps } from "./components/spinner/Spinner";
+export { Textarea, type TextareaProps } from "./components/textarea/Textarea";
