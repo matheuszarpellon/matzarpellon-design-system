@@ -2,7 +2,8 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { withoutUndefined } from "../../utils/withoutUndefined";
 
 /**
- * Shared building blocks for every overlay (Tooltip, Popover, Dialog, DropdownMenu, Select, Toast).
+ * Shared building blocks for every overlay (Tooltip, Popover, Dialog, AlertDialog, Drawer,
+ * DropdownMenu, Select, Toast).
  * Each overlay wraps the Base UI `Portal` + `Positioner` + `Popup` parts and takes
  * three things from here, so they look and behave the same way (ADR 0017):
  *
@@ -51,8 +52,9 @@ export const overlayLayer = {
  * - `pop` (default): fades and scales from the trigger, using the `--transform-origin`
  *   Base UI sets on anchored popups. For Tooltip, Popover, DropdownMenu and Select.
  * - `zoom`: fades and scales from the popup's center. For popups that are not anchored
- *   to a trigger but appear in place (Dialog).
- * - `fade`: fades only. For backdrops and for popups that should not grow (Toast).
+ *   to a trigger but appear in place (Dialog, AlertDialog).
+ * - `fade`: fades only. For backdrops and for popups that should not grow (Toast). Drawer
+ *   panels add their own slide from the edge on top of it.
  *
  * `speed` picks the motion duration token. The animation is turned off when the user
  * prefers reduced motion, and when Base UI marks the change as instant (`data-instant`,

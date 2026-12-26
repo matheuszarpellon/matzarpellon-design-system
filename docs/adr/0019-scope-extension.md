@@ -1,6 +1,6 @@
 # 0019. Ampliação do escopo: navegação, exibição e Popover
 
-- Status: Aceito
+- Status: Aceito, ampliado por [0020](0020-scope-extension-forms-overlays.md)
 - Data: 2026-12-26
 - Amplia: [0015](0015-v1-scope.md)
 
