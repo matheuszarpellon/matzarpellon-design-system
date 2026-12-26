@@ -1,0 +1,12 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { SpacingTokens } from "./TokenTables";
+
+<Meta title="Tokens/Espaçamento" />
+
+# Espaçamento
+
+O espaçamento segue uma grade com base de 4px. Existe um único token, `--mz-spacing-base`, e o Tailwind multiplica esse valor em todas as utilities de espaçamento e tamanho: `p-4` é 4 × base, `gap-2` é 2 × base, `w-12` é 12 × base.
+
+Para deixar a interface mais compacta ou mais folgada num projeto, basta sobrescrever a base.
+
+<SpacingTokens />

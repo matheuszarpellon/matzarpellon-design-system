@@ -1,0 +1,94 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { InstallExample } from "./GuideExamples";
+
+<Meta title="Guias/Instalação" />
+
+# Instalação
+
+O MatZarpellon é distribuído em dois pacotes, só ESM:
+
+- **`@matzarpellon/ui`**: os componentes React e o `styles.css`.
+- **`@matzarpellon/tokens`**: os design tokens compilados. Ele vem como dependência do `ui`, então você só instala direto se quiser usar os tokens sem os componentes.
+
+## Requisitos
+
+O projeto precisa ter estas dependências, que o `ui` declara como peer dependencies:
+
+- `react` `^19.0.0`: obrigatório.
+- `react-dom` `^19.0.0`: obrigatório.
+- `tailwindcss` `^4.0.0`: obrigatório. É o Tailwind do projeto que gera as classes dos componentes.
+- `lucide-react` `>=0.400.0`: opcional. Só se você quiser os ícones do Lucide.
+
+O Tailwind precisa estar configurado no projeto (por exemplo com `@tailwindcss/vite` ou `@tailwindcss/postcss`). O MatZarpellon só funciona em navegadores modernos.
+
+## 1. Instale o pacote
+
+```bash
+pnpm add @matzarpellon/ui
+```
+
+Se ainda não tiver as peer dependencies:
+
+```bash
+pnpm add react react-dom tailwindcss
+pnpm add lucide-react # opcional
+```
+
+## 2. Importe o CSS depois do Tailwind
+
+No CSS principal do projeto, importe o `styles.css` **depois** do Tailwind:
+
+```css
+@import "tailwindcss";
+@import "@matzarpellon/ui/styles.css";
+
+/* O tema do seu projeto vem por último (veja o guia de Tema). */
+```
+
+A ordem importa. O `styles.css` traz três coisas:
+
+1. as variáveis `--mz-*` de todos os tokens, nos modos claro e escuro;
+2. o bloco `@theme` que cria as utilities semânticas do Tailwind (`bg-surface`, `text-fg-muted`, `rounded-md`...);
+3. um `@source` que faz o Tailwind do seu projeto gerar as classes usadas pelos componentes.
+
+Por isso ele precisa ser processado pelo Tailwind do projeto, depois do `@import "tailwindcss"`. Não importe o `styles.css` pelo JavaScript.
+
+## 3. Use os componentes
+
+```tsx
+import { Button, Field, Input } from "@matzarpellon/ui";
+
+export function Newsletter() {
+  return (
+    <form>
+      <Field.Root>
+        <Field.Label>E-mail</Field.Label>
+        <Input type="email" placeholder="voce@exemplo.com" />
+      </Field.Root>
+      <Button type="submit">Salvar</Button>
+    </form>
+  );
+}
+```
+
+O resultado, com os componentes de verdade:
+
+<InstallExample />
+
+Os componentes interativos já declaram `"use client"`, então funcionam em frameworks com React Server Components (como o Next.js) sem nenhum ajuste.
+
+## Ícones
+
+Os componentes aceitam qualquer ícone (um componente do `lucide-react`, de outra biblioteca ou um `<svg>`), e o tamanho é ajustado pelo componente:
+
+```tsx
+import { Plus } from "lucide-react";
+
+<Button startIcon={<Plus />}>Adicionar</Button>;
+```
+
+## Próximos passos
+
+- [Tema](?path=/docs/guias-tema--docs): aplique a marca do projeto.
+- [Modo escuro](?path=/docs/guias-modo-escuro--docs): ative o modo escuro na página toda ou numa área.
+- [Tokens](?path=/docs/tokens-cores--docs): veja todos os tokens e as utilities.

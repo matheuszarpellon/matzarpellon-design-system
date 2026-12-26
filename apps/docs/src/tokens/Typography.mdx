@@ -1,0 +1,16 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { FontFamilyTokens, FontSizeTokens, FontWeightTokens } from "./TokenTables";
+
+<Meta title="Tokens/Tipografia" />
+
+# Tipografia
+
+A fonte padrão é a pilha `system-ui`, sem nenhum arquivo para carregar. Cada projeto troca a fonte pelo token `--mz-font-family-sans` (veja o guia de [Tema](?path=/docs/guias-tema--docs)).
+
+A escala tem sete tamanhos, de `xs` a `3xl`. Cada tamanho já traz a altura de linha: a utility `text-sm` aplica `--mz-font-size-sm` e `--mz-font-line-height-sm` juntos.
+
+<FontFamilyTokens />
+
+<FontWeightTokens />
+
+<FontSizeTokens />

@@ -1,0 +1,25 @@
+/* Example theme: only semantic tokens, only inside elements with the .brand-violet class. */
+.brand-violet {
+  --mz-color-primary-default: #7c3aed;
+  --mz-color-primary-hover: #6d28d9;
+  --mz-color-primary-fg: #ffffff;
+  --mz-color-primary-subtle: #f5f3ff;
+  --mz-color-primary-text: #6d28d9;
+  --mz-color-border-focus: #7c3aed;
+  --mz-radius-md: 0.75rem;
+}
+
+/* Every semantic color has a dark value: override the ones that change. */
+[data-theme="dark"] .brand-violet {
+  --mz-color-primary-subtle: #2e1065;
+  --mz-color-primary-text: #c4b5fd;
+  --mz-color-border-focus: #a78bfa;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .brand-violet {
+    --mz-color-primary-subtle: #2e1065;
+    --mz-color-primary-text: #c4b5fd;
+    --mz-color-border-focus: #a78bfa;
+  }
+}

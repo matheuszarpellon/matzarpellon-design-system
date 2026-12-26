@@ -1,0 +1,67 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { ColorModeExample, NestedModeExample } from "./GuideExamples";
+
+<Meta title="Guias/Modo escuro" />
+
+# Modo escuro
+
+O modo claro é o padrão. O modo de cor é escolhido pelo atributo `data-theme`, que funciona em **qualquer elemento**: no `<html>` para a página toda, ou numa área só.
+
+- `data-theme="light"`: força o modo claro.
+- `data-theme="dark"`: força o modo escuro.
+- `data-theme="system"`: segue a preferência do sistema operacional (`prefers-color-scheme`).
+- Sem o atributo: modo claro.
+
+O atributo também define o `color-scheme` do elemento, então barras de rolagem e controles nativos do navegador acompanham o modo.
+
+<ColorModeExample />
+
+A área `system` acima muda junto com o modo do seu sistema operacional, não com o botão **Theme** do Storybook.
+
+## Na página toda
+
+Coloque o atributo no `<html>`:
+
+```html
+<html lang="pt-BR" data-theme="system">
+```
+
+Para deixar a pessoa escolher, troque o valor pelo JavaScript e guarde a escolha:
+
+```ts
+type ColorMode = "light" | "dark" | "system";
+
+function setColorMode(mode: ColorMode) {
+  document.documentElement.dataset.theme = mode;
+  localStorage.setItem("color-mode", mode);
+}
+```
+
+Para não piscar o modo errado no carregamento, aplique o valor salvo antes da página renderizar, num `<script>` curto no `<head>`:
+
+```html
+<script>
+  document.documentElement.dataset.theme = localStorage.getItem("color-mode") ?? "system";
+</script>
+```
+
+## Áreas aninhadas
+
+Os modos podem ser aninhados: vale o `data-theme` mais próximo. Uma página escura pode ter um cartão claro, e vice-versa:
+
+```tsx
+<aside data-theme="dark">
+  <p>Barra lateral escura</p>
+  <div data-theme="light">
+    <Button>Salvar</Button>
+  </div>
+</aside>
+```
+
+<NestedModeExample />
+
+Uma área com `data-theme` não muda o fundo sozinha: os tokens mudam, mas o elemento só fica escuro se usar um token de fundo. Use `bg-canvas` ou `bg-surface` com `text-fg` na área, como nos exemplos acima.
+
+## No Storybook
+
+O botão **Theme** da barra do Storybook troca o `data-theme` do `<html>` da visualização. Ele vale para as stories e para as páginas de documentação, inclusive as de [Tokens](?path=/docs/tokens-cores--docs).

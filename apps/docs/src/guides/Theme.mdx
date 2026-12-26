@@ -1,0 +1,88 @@
+import { Meta, Source } from "@storybook/addon-docs/blocks";
+import { BrandExample } from "./GuideExamples";
+import brandCss from "./brand-violet.css?raw";
+
+<Meta title="Guias/Tema" />
+
+# Tema
+
+Um tema dá ao MatZarpellon a marca de um projeto: cores, raio, fonte. Ele é só CSS: um conjunto de variáveis `--mz-*` **semânticas** sobrescritas. Você não muda o código de nenhum componente.
+
+## O contrato público: tokens semânticos
+
+Os tokens do MatZarpellon têm duas camadas:
+
+- **Primitivos**: a paleta crua, sem significado (`--mz-color-blue-600`, `--mz-color-gray-900`).
+- **Semânticos**: a intenção de uso (`--mz-color-bg-surface`, `--mz-color-primary-default`, `--mz-radius-md`). São os que aparecem nas páginas de [Tokens](?path=/docs/tokens-cores--docs).
+
+**Os primitivos não fazem parte do contrato público.** Não sobrescreva nem use os primitivos no seu projeto:
+
+- eles podem mudar de nome ou de valor em qualquer versão, sem aviso;
+- sobrescrever um primitivo numa área não tem efeito, porque os tokens semânticos já foram resolvidos no elemento onde o modo de cor é declarado;
+- os componentes nunca leem primitivos, então um tema feito com eles fica pela metade.
+
+Um tema sobrescreve **só tokens semânticos**. Todo token semântico de cor tem um valor para o modo claro e outro para o escuro, então um tema que mexe em cores precisa definir os dois modos.
+
+## Tema global
+
+Coloque o tema no CSS principal, depois do `styles.css`. Tokens que não dependem do modo (raio, fonte, espaçamento) vão no `:root`. As cores vão em cada modo, nos mesmos seletores que o MatZarpellon usa:
+
+```css
+@import "tailwindcss";
+@import "@matzarpellon/ui/styles.css";
+
+/* Tokens sem modo: valem para tudo. */
+:root {
+  --mz-radius-md: 0.75rem;
+  --mz-font-family-sans: "Inter", system-ui, sans-serif;
+}
+
+/* Cores do modo claro (o padrão). */
+:root,
+[data-theme="light"] {
+  --mz-color-primary-default: #7c3aed;
+  --mz-color-primary-hover: #6d28d9;
+  --mz-color-primary-text: #6d28d9;
+}
+
+/* Cores do modo escuro. */
+[data-theme="dark"] {
+  --mz-color-primary-default: #7c3aed;
+  --mz-color-primary-hover: #6d28d9;
+  --mz-color-primary-text: #c4b5fd;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --mz-color-primary-default: #7c3aed;
+    --mz-color-primary-hover: #6d28d9;
+    --mz-color-primary-text: #c4b5fd;
+  }
+}
+```
+
+As cores precisam de seletores por modo porque o MatZarpellon redefine os tokens de cor em todo elemento com `data-theme`. Uma cor sobrescrita só no `:root` valeria nos dois modos no `<html>` e seria desfeita em qualquer área aninhada com `data-theme`. Com os seletores acima, o tema vale também nas áreas aninhadas.
+
+Se trocar a fonte, carregue o arquivo dela no projeto (por exemplo com `@font-face` ou pelo framework).
+
+## Tema só numa área
+
+Para aplicar um tema só numa parte da página (uma seção de marca parceira, um produto dentro de outro), sobrescreva os tokens numa classe. Tudo o que estiver dentro do elemento com a classe usa o tema:
+
+<Source code={brandCss} language="css" />
+
+```tsx
+<section className="brand-violet">
+  <Button>Salvar</Button>
+</section>
+```
+
+Abaixo, o CSS acima aplicado aos componentes de verdade, nos dois modos. Os botões de cima usam o tema padrão e os de baixo estão dentro de `.brand-violet`:
+
+<BrandExample />
+
+Algumas regras:
+
+- Coloque a classe do tema **dentro** do elemento com `data-theme` (ou num elemento sem `data-theme`), nunca no mesmo elemento nem fora dele. O `data-theme` redefine as cores e desfaria o tema.
+- Ajuste no modo escuro os tokens cujo valor claro não funciona sobre um fundo escuro, como `primary-text` acima.
+- Confira o contraste dos pares que você mudou (texto sobre fundo, `primary-fg` sobre `primary`) nos dois modos. A meta do MatZarpellon é WCAG 2.2 AA.

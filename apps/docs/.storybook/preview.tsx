@@ -1,5 +1,7 @@
 import type { Preview } from "@storybook/react-vite";
 import { useEffect } from "react";
+import { applyColorMode } from "./colorMode";
+import { ThemedDocsContainer } from "./ThemedDocsContainer";
 import "./preview.css";
 
 const preview: Preview = {
@@ -24,7 +26,7 @@ const preview: Preview = {
     (Story, context) => {
       const theme = String(context.globals.theme ?? "light");
       useEffect(() => {
-        document.documentElement.dataset.theme = theme;
+        applyColorMode(theme);
       }, [theme]);
       return <Story />;
     },
@@ -36,6 +38,7 @@ const preview: Preview = {
     },
     // Accessibility violations fail the story tests (ADR 0010).
     a11y: { test: "error" },
+    docs: { container: ThemedDocsContainer },
   },
 };
 

@@ -1,0 +1,16 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { DurationTokens, EasingTokens } from "./TokenTables";
+
+<Meta title="Tokens/Motion" />
+
+# Motion
+
+As animações do MatZarpellon são só CSS, com durações e curvas vindas destes tokens. A utility `transition` do Tailwind já usa `--mz-motion-duration-normal` e `--mz-motion-easing-standard` como padrão.
+
+Quando o sistema operacional pede menos movimento (`prefers-reduced-motion: reduce`), todas as durações caem para quase zero. Quem usa os tokens ganha esse comportamento sem fazer nada.
+
+Durações não têm um namespace no Tailwind, então a utility usa a variável direto: `duration-(--mz-motion-duration-fast)`.
+
+<DurationTokens />
+
+<EasingTokens />
