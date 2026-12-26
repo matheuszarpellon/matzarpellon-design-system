@@ -24,19 +24,51 @@ const inputVariants = tv({
       md: { root: "gap-2 px-3" },
       lg: { root: "gap-2 px-4", adornment: "[&_svg]:size-5" },
     },
+    /**
+     * The box hugs its content instead of filling the row. The input grows with the
+     * value (`field-sizing: content`, falling back to the placeholder when empty), never
+     * narrower than room for a couple of characters. Browsers without `field-sizing`
+     * get a fixed width of about ten characters, and the value scrolls past it.
+     */
+    autoWidth: {
+      true: {
+        root: "w-auto max-w-full",
+        input: [
+          "flex-none field-sizing-content min-w-[2ch]",
+          "not-supports-[field-sizing:content]:w-[10ch]",
+        ],
+      },
+    },
   },
   defaultVariants: {
     size: "md",
+    autoWidth: false,
   },
 });
 
 export interface InputProps
   extends Omit<BaseInput.Props, "className" | "render" | "size">,
     VariantProps<typeof inputVariants> {
-  /** Icon or text shown before the value, inside the control (e.g. a search icon or "$"). */
+  /**
+   * Icon or text shown before the value, inside the control (e.g. a search icon or "R$").
+   * It is not part of the value nor of the accessible name: when it gives meaning to the
+   * value, say it in the label (e.g. "Amount (R$)") or give it an `id` and point
+   * `aria-describedby` at it.
+   */
   startAdornment?: ReactNode;
-  /** Icon or text shown after the value, inside the control (e.g. a unit such as "kg"). */
+  /**
+   * Icon or text shown after the value, inside the control (e.g. a unit such as "kg").
+   * Like `startAdornment`, it is not read as part of the value.
+   */
   endAdornment?: ReactNode;
+  /**
+   * Whether the control hugs its content instead of filling the row: the input grows
+   * with the value (`field-sizing: content`) from a small minimum width. Useful for a
+   * prominent value in large text. Browsers without `field-sizing` show a fixed width
+   * of about ten characters.
+   * @default false
+   */
+  autoWidth?: boolean;
   /**
    * Whether the value must be filled before the form is submitted.
    * Defaults to `required` on the surrounding `Field.Root`.
@@ -65,20 +97,22 @@ function focusInputOnAdornmentPress(event: MouseEvent<HTMLDivElement>) {
  * Works controlled (`value` + `onValueChange`) or uncontrolled (`defaultValue`), and
  * submits its value with a native `form` through `name`.
  *
- * `ref` and native props go to the `<input>` element; `className` goes to the visible
- * control box that wraps the input and its adornments.
+ * The visible box wraps the input and its adornments, so the border, the focus ring
+ * and the invalid, disabled and read-only states apply to the whole group. `ref` and
+ * native props go to the `<input>` element; `className` goes to the visible box.
  */
 export function Input({
   size,
   startAdornment,
   endAdornment,
+  autoWidth,
   required,
   readOnly,
   className,
   ...props
 }: InputProps) {
   const field = useFieldContext();
-  const styles = inputVariants({ size });
+  const styles = inputVariants({ size, autoWidth });
 
   return (
     <BaseInput
@@ -94,9 +128,22 @@ export function Input({
           data-readonly={readOnly ? "" : undefined}
           onMouseDown={focusInputOnAdornmentPress}
         >
-          {startAdornment != null && <span className={styles.adornment()}>{startAdornment}</span>}
+          {/*
+            While the input is disabled the adornments carry `aria-disabled` too: they are
+            part of an inactive control, so their dimmed text is exempt from the contrast
+            minimum (WCAG 1.4.3), and checkers such as axe skip it.
+          */}
+          {startAdornment != null && (
+            <span className={styles.adornment()} aria-disabled={state.disabled || undefined}>
+              {startAdornment}
+            </span>
+          )}
           <input {...inputProps} />
-          {endAdornment != null && <span className={styles.adornment()}>{endAdornment}</span>}
+          {endAdornment != null && (
+            <span className={styles.adornment()} aria-disabled={state.disabled || undefined}>
+              {endAdornment}
+            </span>
+          )}
         </div>
       )}
     />

@@ -25,6 +25,7 @@ Vocabulário comum do design system MatZarpellon. Use estes termos exatamente as
 - **Prop `render`**: o mecanismo de polimorfismo. Troca o elemento renderizado pelo componente, mantendo o comportamento, a semântica e o estilo (`<Dialog.Trigger render={<Button>Open</Button>} />`).
 - **Data attribute state** (estado em data attribute): atributos `data-*` (`data-open`, `data-disabled`) que a Base UI aplica para expor o estado, usados em estilo e animação.
 - **Overlay**: um componente que aparece por cima da página, num portal (Tooltip, Popover, Dialog, AlertDialog, Drawer, DropdownMenu, Select, Combobox, Toast). Todos seguem o mesmo padrão de camada, animação e posicionamento, definido em `components/overlay/overlay.ts` ([ADR 0017](docs/adr/0017-overlay-pattern.md)).
+- **Adornment** (adorno): ícone ou texto curto dentro da caixa de um campo, antes ou depois do valor (`startAdornment` e `endAdornment` do `Input`), como uma lupa, "R$" ou "kg". Não faz parte do valor nem do nome acessível; quando dá sentido ao valor, a unidade vai no rótulo ou o adorno é ligado ao campo por `aria-describedby`.
 - **Host project** (projeto consumidor): qualquer aplicação que instala e usa os pacotes do MatZarpellon.
 
 ## Processo
