@@ -3,7 +3,7 @@ import { withoutUndefined } from "../../utils/withoutUndefined";
 
 /**
  * Shared building blocks for every overlay (Tooltip, Popover, Dialog, AlertDialog, Drawer,
- * DropdownMenu, Select, Toast).
+ * DropdownMenu, Select, Combobox, Toast).
  * Each overlay wraps the Base UI `Portal` + `Positioner` + `Popup` parts and takes
  * three things from here, so they look and behave the same way (ADR 0017):
  *
@@ -15,7 +15,7 @@ import { withoutUndefined } from "../../utils/withoutUndefined";
  *   and the collision handling that flips the side when it does not fit
  *   (`overlayPositionerProps`, `splitOverlayPositionProps`).
  *
- * Lists of choices inside an overlay (DropdownMenu, Select) also share their panel,
+ * Lists of choices inside an overlay (DropdownMenu, Select, Combobox) also share their panel,
  * item, group label and separator styles (`overlayList`).
  */
 
