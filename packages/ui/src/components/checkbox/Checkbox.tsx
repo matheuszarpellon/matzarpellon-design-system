@@ -1,6 +1,7 @@
 "use client";
 
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
+import { Check, Minus } from "lucide-react";
 import { tv } from "tailwind-variants";
 import { controlVariants } from "../control/controlVariants";
 import { useFieldContext } from "../field/FieldContext";
@@ -21,28 +22,6 @@ const checkboxVariants = tv({
 });
 
 const styles = checkboxVariants();
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path
-        d="M20 6 9 17l-5-5"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function MinusIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path d="M5 12h14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 export interface CheckboxProps extends Omit<BaseCheckbox.Root.Props, "className" | "children"> {
   /**
@@ -90,7 +69,11 @@ export function Checkbox({ required, className, ...props }: CheckboxProps) {
       <BaseCheckbox.Indicator
         className={styles.indicator()}
         render={(indicatorProps, state) => (
-          <span {...indicatorProps}>{state.indeterminate ? <MinusIcon /> : <CheckIcon />}</span>
+          <span {...indicatorProps}>{state.indeterminate ? (
+            <Minus strokeWidth={3} aria-hidden="true" focusable="false" />
+          ) : (
+            <Check strokeWidth={3} aria-hidden="true" focusable="false" />
+          )}</span>
         )}
       />
     </BaseCheckbox.Root>
