@@ -20,6 +20,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0014](0014-typography-and-scale.md) | Tipografia neutra e escala de espaçamento | Aceito |
 | [0015](0015-v1-scope.md) | Escopo de componentes da v1 | Aceito |
 | [0016](0016-repository-ci-docs.md) | Repositório, CI e documentação publicada | Aceito |
+| [0017](0017-overlay-pattern.md) | Padrão de overlay: camada, animação e posicionamento | Aceito |
 
 ## Modelo
 
