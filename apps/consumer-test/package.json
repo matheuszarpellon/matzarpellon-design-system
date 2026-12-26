@@ -1,0 +1,21 @@
+{
+  "name": "consumer-test",
+  "private": true,
+  "type": "module",
+  "description": "Fake host project: compiles the published CSS entry of @matzarpellon/ui with Tailwind and checks the output.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "pnpm --filter \"@matzarpellon/ui...\" build && vitest run"
+  },
+  "dependencies": {
+    "@matzarpellon/tokens": "workspace:^",
+    "@matzarpellon/ui": "workspace:^"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
