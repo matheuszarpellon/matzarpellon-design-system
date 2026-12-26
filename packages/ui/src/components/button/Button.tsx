@@ -1,27 +1,40 @@
 "use client";
 
 import { Button as BaseButton } from "@base-ui/react/button";
+import type { ReactNode } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
+import { Spinner } from "../spinner/Spinner";
 
 const buttonVariants = tv({
-  base: [
-    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap select-none",
-    "transition-colors",
-    "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus",
-    "data-disabled:cursor-not-allowed data-disabled:opacity-50",
-    "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  ],
+  slots: {
+    root: [
+      "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap select-none",
+      "transition-colors",
+      "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus",
+      "data-disabled:cursor-not-allowed data-disabled:opacity-50",
+      // Any icon library works: every <svg> inside the button gets the size for its `size`.
+      "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+    ],
+    // Wraps the icons and the label, so `loading` can hide them without changing the width.
+    content: "inline-flex items-center justify-center",
+    icon: "inline-flex shrink-0 items-center",
+    // The spinner sits on top of the (invisible) content, centered.
+    spinner: "absolute inset-0 flex items-center justify-center",
+  },
   variants: {
     variant: {
-      primary: "bg-primary text-primary-fg not-data-disabled:hover:bg-primary-hover",
-      secondary: "border border-border-strong bg-surface text-fg not-data-disabled:hover:bg-muted",
-      ghost: "bg-transparent text-fg not-data-disabled:hover:bg-muted",
-      danger: "bg-danger text-danger-fg not-data-disabled:hover:bg-danger-hover",
+      primary: { root: "bg-primary text-primary-fg not-data-disabled:hover:bg-primary-hover" },
+      secondary: { root: "border border-border-strong bg-surface text-fg not-data-disabled:hover:bg-muted" },
+      ghost: { root: "bg-transparent text-fg not-data-disabled:hover:bg-muted" },
+      danger: { root: "bg-danger text-danger-fg not-data-disabled:hover:bg-danger-hover" },
     },
     size: {
-      sm: "h-8 px-3 text-sm",
-      md: "h-10 px-4 text-sm",
-      lg: "h-12 px-6 text-base",
+      sm: { root: "h-8 px-3 text-sm [&_svg]:size-4", content: "gap-1.5" },
+      md: { root: "h-10 px-4 text-sm [&_svg]:size-4", content: "gap-2" },
+      lg: { root: "h-12 px-6 text-base [&_svg]:size-5", content: "gap-2" },
+    },
+    loading: {
+      true: { root: "data-disabled:cursor-progress data-disabled:opacity-100", content: "opacity-0" },
     },
   },
   defaultVariants: {
@@ -30,9 +43,51 @@ const buttonVariants = tv({
   },
 });
 
+/** The Spinner size that matches the icon size of each button size. */
+const spinnerSize = { sm: "sm", md: "sm", lg: "md" } as const;
+
 export interface ButtonProps
   extends Omit<BaseButton.Props, "className">,
-    VariantProps<typeof buttonVariants> {
+    Omit<VariantProps<typeof buttonVariants>, "loading"> {
+  /**
+   * Visual style.
+   * @default "primary"
+   */
+  variant?: VariantProps<typeof buttonVariants>["variant"];
+  /**
+   * Height, padding, text and icon size.
+   * @default "md"
+   */
+  size?: VariantProps<typeof buttonVariants>["size"];
+  /**
+   * Shows a spinner in place of the content and blocks activation, while keeping the
+   * button width and its place in the Tab order (focus is not lost when loading starts).
+   * Exposed to assistive technology through `aria-busy` and `loadingLabel`.
+   * @default false
+   */
+  loading?: boolean;
+  /**
+   * Text read by screen readers while `loading`, appended to the button's name.
+   * Override it to localize the text.
+   * @default "Loading…"
+   */
+  loadingLabel?: string;
+  /**
+   * Icon shown before the label. Any icon component works (lucide-react, another
+   * library or a plain `<svg>`); it is sized to match `size` and hidden from screen readers.
+   */
+  startIcon?: ReactNode;
+  /**
+   * Icon shown after the label. Any icon component works (lucide-react, another
+   * library or a plain `<svg>`); it is sized to match `size` and hidden from screen readers.
+   */
+  endIcon?: ReactNode;
+  /**
+   * Keeps a `disabled` button in the Tab order (with `aria-disabled`) so it can be
+   * focused and explain why it is disabled, while still blocking activation.
+   * @default false
+   */
+  focusableWhenDisabled?: boolean;
   /** Extra classes, merged with the variant classes (consumer wins on conflicts). */
   className?: string;
 }
@@ -42,6 +97,49 @@ export interface ButtonProps
  * `render` swaps the element, so do not use it for navigation: links styled as
  * buttons belong to the Link component.
  */
-export function Button({ variant, size, className, ...props }: ButtonProps) {
-  return <BaseButton className={buttonVariants({ variant, size, className })} {...props} />;
+export function Button({
+  variant,
+  size,
+  loading = false,
+  loadingLabel = "Loading…",
+  startIcon,
+  endIcon,
+  disabled,
+  focusableWhenDisabled,
+  className,
+  children,
+  ...props
+}: ButtonProps) {
+  const styles = buttonVariants({ variant, size, loading });
+
+  return (
+    <BaseButton
+      className={styles.root({ className })}
+      disabled={disabled || loading}
+      // While loading, stay focusable: a keyboard user who just pressed it keeps their place.
+      focusableWhenDisabled={focusableWhenDisabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
+      <span className={styles.content()}>
+        {startIcon != null && (
+          <span className={styles.icon()} aria-hidden="true">
+            {startIcon}
+          </span>
+        )}
+        {children}
+        {endIcon != null && (
+          <span className={styles.icon()} aria-hidden="true">
+            {endIcon}
+          </span>
+        )}
+      </span>
+      {loading && (
+        <span className={styles.spinner()}>
+          <Spinner size={spinnerSize[size ?? "md"]} label={loadingLabel} aria-hidden="true" />
+          <span className="sr-only">{loadingLabel}</span>
+        </span>
+      )}
+    </BaseButton>
+  );
 }
