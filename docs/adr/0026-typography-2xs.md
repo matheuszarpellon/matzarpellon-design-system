@@ -1,4 +1,4 @@
-# 0024. Tamanho `2xs` na escala tipográfica
+# 0026. Tamanho `2xs` na escala tipográfica
 
 - Status: Proposto
 - Data: 2026-12-26
