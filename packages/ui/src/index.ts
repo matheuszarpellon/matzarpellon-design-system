@@ -150,6 +150,19 @@ export { Skeleton, type SkeletonProps } from "./components/skeleton/Skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner/Spinner";
 export { Switch, type SwitchProps } from "./components/switch/Switch";
 export {
+  Table,
+  type TableBodyProps,
+  type TableCaptionProps,
+  type TableCellAlign,
+  type TableCellProps,
+  type TableDensity,
+  type TableFooterProps,
+  type TableHeaderCellProps,
+  type TableHeaderProps,
+  type TableRootProps,
+  type TableRowProps,
+} from "./components/table/Table";
+export {
   Tabs,
   type TabsIndicatorProps,
   type TabsListProps,
