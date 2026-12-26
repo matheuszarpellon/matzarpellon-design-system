@@ -64,6 +64,22 @@ export {
   type CheckboxGroupRootProps,
 } from "./components/checkbox-group/CheckboxGroup";
 export {
+  Combobox,
+  type ComboboxCollectionProps,
+  type ComboboxContentProps,
+  type ComboboxEmptyProps,
+  type ComboboxGroupLabelProps,
+  type ComboboxGroupProps,
+  type ComboboxInputProps,
+  type ComboboxItemDescriptionProps,
+  type ComboboxItemProps,
+  type ComboboxItemTextProps,
+  type ComboboxListProps,
+  type ComboboxRootProps,
+  type ComboboxSeparatorProps,
+  type ComboboxStatusProps,
+} from "./components/combobox/Combobox";
+export {
   Dialog,
   type DialogCloseProps,
   type DialogContentProps,
