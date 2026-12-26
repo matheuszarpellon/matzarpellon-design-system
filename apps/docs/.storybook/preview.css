@@ -4,6 +4,8 @@
 
 /* Components are read from source in the docs (see main.ts). */
 @source "../../../packages/ui/src";
+/* The docs pages and their helper components. */
+@source "../src";
 
 body {
   background-color: var(--mz-color-bg-canvas);

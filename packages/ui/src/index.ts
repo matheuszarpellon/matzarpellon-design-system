@@ -8,6 +8,15 @@ export {
 export type { AlertTone } from "./components/alert/alertTones";
 export { Badge, badgeTones, type BadgeProps, type BadgeTone } from "./components/badge/Badge";
 export { Button, type ButtonProps } from "./components/button/Button";
+export {
+  Card,
+  type CardBodyProps,
+  type CardDescriptionProps,
+  type CardFooterProps,
+  type CardHeaderProps,
+  type CardRootProps,
+  type CardTitleProps,
+} from "./components/card/Card";
 export { Checkbox, type CheckboxProps } from "./components/checkbox/Checkbox";
 export {
   Field,
@@ -25,6 +34,22 @@ export {
   type RadioGroupProps,
   type RadioItemProps,
 } from "./components/radio/Radio";
+export { Skeleton, type SkeletonProps } from "./components/skeleton/Skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner/Spinner";
 export { Switch, type SwitchProps } from "./components/switch/Switch";
+export {
+  Tabs,
+  type TabsIndicatorProps,
+  type TabsListProps,
+  type TabsPanelProps,
+  type TabsRootProps,
+  type TabsTabProps,
+} from "./components/tabs/Tabs";
 export { Textarea, type TextareaProps } from "./components/textarea/Textarea";
+export {
+  Tooltip,
+  type TooltipContentProps,
+  type TooltipProviderProps,
+  type TooltipRootProps,
+  type TooltipTriggerProps,
+} from "./components/tooltip/Tooltip";

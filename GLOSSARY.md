@@ -24,6 +24,7 @@ Vocabulário comum do design system MatZarpellon. Use estes termos exatamente as
 - **Compound component** (componente composto): um componente exposto como partes com namespace, montadas por quem usa (`Dialog.Root`, `Dialog.Trigger`, `Dialog.Content`).
 - **Prop `render`**: o mecanismo de polimorfismo. Troca o elemento renderizado pelo componente, mantendo o comportamento, a semântica e o estilo (`<Dialog.Trigger render={<Button>Open</Button>} />`).
 - **Data attribute state** (estado em data attribute): atributos `data-*` (`data-open`, `data-disabled`) que a Base UI aplica para expor o estado, usados em estilo e animação.
+- **Overlay**: um componente que aparece por cima da página, num portal (Tooltip, Dialog, DropdownMenu, Select, Toast). Todos seguem o mesmo padrão de camada, animação e posicionamento, definido em `components/overlay/overlay.ts` ([ADR 0017](docs/adr/0017-overlay-pattern.md)).
 - **Host project** (projeto consumidor): qualquer aplicação que instala e usa os pacotes do MatZarpellon.
 
 ## Processo
