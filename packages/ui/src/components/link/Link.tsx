@@ -4,13 +4,13 @@ import { useRender } from "@base-ui/react/use-render";
 import { ExternalLink } from "lucide-react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { buttonVariants } from "../button/Button";
+import { focusRing } from "../control/focusRing";
 
 const linkVariants = tv({
   slots: {
     root: [
       "cursor-pointer",
-      // `outline-none` also resets Tailwind's outline style, so focus sets it back to solid.
-      "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-border-focus",
+      focusRing,
     ],
     // In the button-styled variant, Button's own classes size the icon.
     externalIcon: "inline-block size-4 shrink-0 align-text-bottom",
@@ -60,7 +60,8 @@ export interface LinkProps extends Omit<useRender.ComponentProps<"a">, "classNam
   /**
    * Marks a link to another site: opens it in a new tab (`target="_blank"` with
    * `rel="noopener noreferrer"`), shows an icon after the text and appends
-   * `externalLabel` for screen readers. Explicit `target` and `rel` props win.
+   * `externalLabel` for screen readers. An explicit `target` wins; an explicit `rel` is
+   * added to `noopener noreferrer`, which always stays.
    * @default false
    */
   external?: boolean;
@@ -88,6 +89,7 @@ export function Link({
   className,
   render,
   ref,
+  rel,
   children,
   ...props
 }: LinkProps) {
@@ -110,8 +112,9 @@ export function Link({
     render,
     ref,
     props: {
-      ...(external && { target: "_blank", rel: "noopener noreferrer" }),
+      ...(external && { target: "_blank" }),
       ...props,
+      rel: external ? ["noopener noreferrer", rel].filter(Boolean).join(" ") : rel,
       className: isButton
         ? button.root({ className: [styles.root(), className] })
         : styles.root({ className }),

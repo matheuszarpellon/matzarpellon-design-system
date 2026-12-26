@@ -1,11 +1,12 @@
 import type { ComponentPropsWithRef } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
+import { alertTones } from "../alert/alertTones";
 
 /**
- * The tones shared by the feedback components: a neutral one plus the four statuses.
- * Alert and Toast use the same names, so a status maps to the same color everywhere.
+ * The badge tones: a neutral one plus the four statuses of Alert (and Toast), taken from
+ * the same list so a status has the same name and color everywhere.
  */
-export const badgeTones = ["neutral", "info", "success", "warning", "danger"] as const;
+export const badgeTones = ["neutral", ...alertTones] as const;
 
 /** A feedback tone: `neutral` or one of the statuses. */
 export type BadgeTone = (typeof badgeTones)[number];

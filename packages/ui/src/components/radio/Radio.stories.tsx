@@ -147,6 +147,16 @@ export const Invalid: Story = {
   },
 };
 
+/** The same stories in dark mode, so axe also checks the dark colors. */
+export const InvalidDark: Story = {
+  ...Invalid,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await Invalid.play?.(context);
+  },
+};
+
 export const Required: Story = {
   render: (args: RadioGroupProps) => (
     <Field.Root required>

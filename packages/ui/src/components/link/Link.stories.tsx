@@ -135,6 +135,15 @@ export const External: Story = {
   },
 };
 
+/** A `rel` passed by the project is added to `noopener noreferrer`, never in place of it. */
+export const ExternalWithRel: Story = {
+  args: { external: true, rel: "nofollow", href: "https://example.com", children: "Example site" },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: "Example site (opens in a new tab)" });
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer nofollow");
+  },
+};
+
 /** The screen reader text of an external link can be replaced, for example to localize it. */
 export const ExternalCustomLabel: Story = {
   args: {

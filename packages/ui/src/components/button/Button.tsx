@@ -3,6 +3,7 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ReactNode } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
+import { focusRing } from "../control/focusRing";
 import { Spinner } from "../spinner/Spinner";
 
 /**
@@ -14,8 +15,7 @@ export const buttonVariants = tv({
     root: [
       "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap select-none",
       "transition-colors",
-      // `outline-none` also resets Tailwind's outline style, so focus sets it back to solid.
-      "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-border-focus",
+      focusRing,
       "data-disabled:cursor-not-allowed data-disabled:opacity-50",
       // Any icon library works: every <svg> inside the button gets the size for its `size`.
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -49,7 +49,7 @@ export const buttonVariants = tv({
 });
 
 /** The Spinner size that matches the icon size of each button size. */
-export const spinnerSize = { sm: "sm", md: "sm", lg: "md" } as const;
+const spinnerSize = { sm: "sm", md: "sm", lg: "md" } as const;
 
 export interface ButtonProps
   extends Omit<BaseButton.Props, "className">,

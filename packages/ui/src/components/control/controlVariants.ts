@@ -1,4 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
+import { focusRing } from "./focusRing";
 
 /**
  * Shared visual states for form controls (Input, Textarea, Select trigger, Checkbox,
@@ -16,8 +17,7 @@ export const controlVariants = tv({
     "border border-border-strong bg-surface text-fg transition-colors",
     // Checked boxes (Checkbox, Switch) keep their own border on hover.
     "not-data-disabled:not-data-readonly:not-data-invalid:not-data-checked:not-data-indeterminate:hover:border-border-hover",
-    // `outline-none` also resets Tailwind's outline style, so focus sets it back to solid.
-    "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-border-focus",
+    focusRing,
     "has-focus-visible:outline-2 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-border-focus",
     "data-invalid:border-border-danger",
     "data-readonly:bg-muted",

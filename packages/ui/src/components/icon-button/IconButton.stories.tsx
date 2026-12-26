@@ -110,6 +110,16 @@ export const VariantsBySize: Story = {
   },
 };
 
+/** The same stories in dark mode, so axe also checks the dark colors. */
+export const VariantsBySizeDark: Story = {
+  ...VariantsBySize,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await VariantsBySize.play?.(context);
+  },
+};
+
 /** Any icon works, not only lucide-react: a plain `<svg>` gets the same size and is hidden too. */
 export const WithCustomIcon: Story = {
   args: {

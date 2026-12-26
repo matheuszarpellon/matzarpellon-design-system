@@ -110,6 +110,16 @@ export const AllCombinations: Story = {
   },
 };
 
+/** The same stories in dark mode, so axe also checks the dark colors. */
+export const AllCombinationsDark: Story = {
+  ...AllCombinations,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await AllCombinations.play?.(context);
+  },
+};
+
 /**
  * A badge with a count. When the number alone is unclear, add visually hidden text
  * (`aria-label` is not allowed on a `<span>` without a role).
