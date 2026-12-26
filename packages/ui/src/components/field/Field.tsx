@@ -50,7 +50,7 @@ export interface FieldRootProps extends Omit<BaseField.Root.Props, "className"> 
  */
 function FieldRoot({ required = false, invalid, className, ...props }: FieldRootProps) {
   return (
-    <FieldContext.Provider value={{ required, invalid: invalid ?? false }}>
+    <FieldContext.Provider value={{ inField: true, required, invalid: invalid ?? false }}>
       <BaseField.Root className={styles.root({ className })} invalid={invalid} {...props} />
     </FieldContext.Provider>
   );
