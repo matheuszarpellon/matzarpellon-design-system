@@ -1,0 +1,27 @@
+# 0024. Tokens de componente: quando existem e como os temas os usam
+
+- Status: Proposto
+- Data: 2026-12-26
+
+## Contexto
+
+O [ADR 0003](0003-design-tokens.md) prevê uma terceira camada de tokens, a de componente, mas nenhum token dessa camada existia até agora, e o mesmo ADR diz que os temas sobrescrevem só tokens semânticos.
+
+A issue #47 pede que a borda do `Card` com contorno possa ser mais forte que as linhas internas (divisórias de tabela, de lista), sem mudar o token semântico `color.border.default`, que pinta as duas coisas. Isso só é possível com um token restrito ao `Card` que o tema possa sobrescrever.
+
+Um token de componente aponta para um semântico (`var(--mz-color-border-default)`). Uma custom property com `var()` é resolvida no elemento que a declara, e os descendentes herdam o valor já resolvido. Declarado só no `:root`, o token ficaria com a cor do modo claro dentro de uma área aninhada com `data-theme="dark"`.
+
+## Decisão
+
+1. **Um token de componente só é criado quando um tema precisa mudar um componente sem mudar o token semântico que ele usa.** Ele fica em `packages/tokens/src/component/<componente>.json` e, por padrão, aponta para um token semântico, então criá-lo não muda nada visualmente.
+2. **Os temas podem sobrescrever tokens de componente**, além dos semânticos. Primitivos continuam fora do contrato. Um token de componente de cor segue a mesma regra das cores semânticas: o tema define o valor em cada modo.
+3. **Os tokens de componente são declarados de novo em cada bloco de modo** (`[data-theme="light"]`, `[data-theme="dark"]`, `[data-theme="system"]`) do `tokens.css`, para serem resolvidos de novo onde um modo é declarado.
+4. **Tokens de componente não viram utility do Tailwind.** O componente lê a variável direto (`border-(--mz-card-border-color)`), e o `@theme` continua só com tokens semânticos.
+5. Nome: `--mz-<componente>-<propriedade>`, por exemplo `--mz-card-border-color`.
+
+## Consequências
+
+- O primeiro token é `--mz-card-border-color`, com padrão `var(--mz-color-border-default)`.
+- O teste `packages/tokens/test/component.test.ts` garante que todo token de componente aponta para um semântico, tem o mesmo valor dele nos dois modos e aparece em todos os blocos de modo.
+- O ponto 4 do ADR 0003 ("temas sobrescrevem apenas tokens semânticos") passa a valer com a exceção do item 2 acima.
+- A lista de tokens de componente cresce aos poucos, a pedido de um tema real, em vez de cada componente ganhar tokens próprios por padrão.

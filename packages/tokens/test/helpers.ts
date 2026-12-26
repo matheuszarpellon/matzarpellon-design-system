@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const primitiveDir = fileURLToPath(new URL("../src/primitive/", import.meta.url));
 
 /** Collects the names of every DTCG token (a node with `$value`) as `mz-<path>`. */
 function tokenNames(node: unknown, path: string[], out: Set<string>): Set<string> {
@@ -14,14 +13,23 @@ function tokenNames(node: unknown, path: string[], out: Set<string>): Set<string
   return out;
 }
 
+/** Names of the tokens defined in the DTCG files of `src/<folder>/`. */
+function tokenNamesIn(folder: string): ReadonlySet<string> {
+  const dir = fileURLToPath(new URL(`../src/${folder}/`, import.meta.url));
+  return readdirSync(dir, { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".json"))
+    .reduce(
+      (names, file) => tokenNames(JSON.parse(readFileSync(join(dir, file), "utf8")), [], names),
+      new Set<string>(),
+    );
+}
+
 /** Names of the primitive tokens (`mz-color-gray-500`...), read from the DTCG source. */
-export const primitiveNames: ReadonlySet<string> = readdirSync(primitiveDir, { recursive: true })
-  .map(String)
-  .filter((file) => file.endsWith(".json"))
-  .reduce(
-    (names, file) => tokenNames(JSON.parse(readFileSync(join(primitiveDir, file), "utf8")), [], names),
-    new Set<string>(),
-  );
+export const primitiveNames = tokenNamesIn("primitive");
+
+/** Names of the component tokens (`mz-card-border-color`...), read from the DTCG source. */
+export const componentNames = tokenNamesIn("component");
 
 /** Custom property names declared inside the first `selector { ... }` block of `css`. */
 export function declaredIn(css: string, selector: string): Set<string> {
