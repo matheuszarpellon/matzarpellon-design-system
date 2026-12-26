@@ -24,7 +24,7 @@ As decisões estão em [docs/adr/](docs/adr/README.md) e o vocabulário em [GLOS
 - Variantes com **`tailwind-variants`** (slots para componentes com várias partes). Todos aceitam `className`.
 - Componentes complexos são **compostos** (`Dialog.Root` / `Dialog.Trigger` …). Os simples usam props planas.
 - Polimorfismo pela **prop `render`**, nunca `as` nem `asChild`.
-- Ícones: `lucide-react`, como peer dependency opcional. Os componentes aceitam qualquer ícone.
+- Ícones: `lucide-react`, como dependência do `@matzarpellon/ui` ([ADR 0018](docs/adr/0018-lucide-dependency.md)). Os componentes aceitam qualquer ícone.
 - Animação: só CSS, com tokens de motion, sempre respeitando `prefers-reduced-motion`. Nenhuma biblioteca de animação.
 - Componentes interativos declaram `"use client"`.
 

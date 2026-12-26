@@ -17,7 +17,6 @@ O projeto precisa ter estas dependências, que o `ui` declara como peer dependen
 - `react` `^19.0.0`: obrigatório.
 - `react-dom` `^19.0.0`: obrigatório.
 - `tailwindcss` `^4.0.0`: obrigatório. É o Tailwind do projeto que gera as classes dos componentes.
-- `lucide-react` `>=0.400.0`: opcional. Só se você quiser os ícones do Lucide.
 
 O Tailwind precisa estar configurado no projeto (por exemplo com `@tailwindcss/vite` ou `@tailwindcss/postcss`). O MatZarpellon só funciona em navegadores modernos.
 
@@ -31,7 +30,6 @@ Se ainda não tiver as peer dependencies:
 
 ```bash
 pnpm add react react-dom tailwindcss
-pnpm add lucide-react # opcional
 ```
 
 ## 2. Importe o CSS depois do Tailwind
@@ -79,7 +77,11 @@ Os componentes interativos já declaram `"use client"`, então funcionam em fram
 
 ## Ícones
 
-Os componentes aceitam qualquer ícone (um componente do `lucide-react`, de outra biblioteca ou um `<svg>`), e o tamanho é ajustado pelo componente:
+Os componentes aceitam qualquer ícone (um componente do `lucide-react`, de outra biblioteca ou um `<svg>`), e o tamanho é ajustado pelo componente. O `lucide-react` já vem como dependência do `ui`, que usa alguns ícones dele por dentro (o "x" do Dialog, o "check" do Checkbox). Para usar outros ícones do Lucide no seu código, adicione-o às dependências do projeto:
+
+```bash
+pnpm add lucide-react
+```
 
 ```tsx
 import { Plus } from "lucide-react";
