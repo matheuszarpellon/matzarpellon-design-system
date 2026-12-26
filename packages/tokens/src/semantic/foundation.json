@@ -18,6 +18,7 @@
     },
     "size": {
       "$type": "dimension",
+      "2xs": { "$value": "0.6875rem", "$description": "11px. Compact labels such as the xs Badge." },
       "xs": { "$value": "0.75rem" },
       "sm": { "$value": "0.875rem" },
       "base": { "$value": "1rem" },
@@ -28,6 +29,7 @@
     },
     "line-height": {
       "$type": "dimension",
+      "2xs": { "$value": "0.75rem" },
       "xs": { "$value": "1rem" },
       "sm": { "$value": "1.25rem" },
       "base": { "$value": "1.5rem" },

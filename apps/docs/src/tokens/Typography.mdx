@@ -7,7 +7,9 @@ import { FontFamilyTokens, FontSizeTokens, FontWeightTokens } from "./TokenTable
 
 A fonte padrão é a pilha `system-ui`, sem nenhum arquivo para carregar. Cada projeto troca a fonte pelo token `--mz-font-family-sans` (veja o guia de [Tema](?path=/docs/guias-tema--docs)).
 
-A escala tem sete tamanhos, de `xs` a `3xl`. Cada tamanho já traz a altura de linha: a utility `text-sm` aplica `--mz-font-size-sm` e `--mz-font-line-height-sm` juntos.
+A escala tem oito tamanhos, de `2xs` a `3xl`. Cada tamanho já traz a altura de linha: a utility `text-sm` aplica `--mz-font-size-sm` e `--mz-font-line-height-sm` juntos.
+
+O `2xs` (11px) é para etiquetas compactas, como o tamanho `xs` do Badge, e não para texto corrido: abaixo de 12px a leitura de parágrafos fica difícil (ADR 0024).
 
 <FontFamilyTokens />
 
