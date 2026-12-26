@@ -1,6 +1,6 @@
 # 0026. Tamanho `2xs` na escala tipográfica
 
-- Status: Proposto
+- Status: Aceito
 - Data: 2026-12-26
 - Amplia: [0014](0014-typography-and-scale.md)
 

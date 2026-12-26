@@ -6,7 +6,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 |---|---|---|
 | [0001](0001-purpose-and-scope.md) | Propósito e escopo | Aceito |
 | [0002](0002-code-first.md) | O código é a fonte da verdade | Aceito |
-| [0003](0003-design-tokens.md) | Design tokens: JSON DTCG, três camadas, prefixo `--mz-` | Aceito |
+| [0003](0003-design-tokens.md) | Design tokens: JSON DTCG, três camadas, prefixo `--mz-` | Aceito, ampliado por 0025 |
 | [0004](0004-tech-stack.md) | Stack e matriz de suporte | Aceito |
 | [0005](0005-headless-base-ui.md) | Base UI como camada headless | Aceito |
 | [0006](0006-component-api.md) | Convenções de API dos componentes | Aceito |
@@ -28,8 +28,8 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0022](0022-table.md) | Table | Aceito |
 | [0023](0023-combobox.md) | Combobox | Aceito |
 | [0024](0024-scope-extension-native-select-input-adornments-file-input.md) | NativeSelect, largura automática do Input e FileInput | Aceito |
-| [0025](0025-component-tokens.md) | Tokens de componente: quando existem e como os temas os usam | Proposto |
-| [0026](0026-typography-2xs.md) | Tamanho `2xs` na escala tipográfica | Proposto |
+| [0025](0025-component-tokens.md) | Tokens de componente: quando existem e como os temas os usam | Aceito |
+| [0026](0026-typography-2xs.md) | Tamanho `2xs` na escala tipográfica | Aceito |
 
 ## Modelo
 
