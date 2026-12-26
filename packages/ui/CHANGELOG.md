@@ -1,5 +1,11 @@
 # @matzarpellon/ui
 
+## 0.1.1
+
+### Patch Changes
+
+- 35ee085: O `lucide-react` passa a ser dependência do `@matzarpellon/ui`, e não mais peer dependency opcional. Antes, o build de um projeto sem o `lucide-react` instalado falhava, porque os componentes usam ícones dele por dentro.
+
 ## 0.1.0
 
 ### Minor Changes
