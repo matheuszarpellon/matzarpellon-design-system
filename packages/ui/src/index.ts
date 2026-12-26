@@ -130,9 +130,11 @@ export {
   type FieldsetLegendProps,
   type FieldsetRootProps,
 } from "./components/fieldset/Fieldset";
+export { FileInput, type FileInputProps } from "./components/file-input/FileInput";
 export { IconButton, type IconButtonProps } from "./components/icon-button/IconButton";
 export { Input, type InputProps } from "./components/input/Input";
 export { Link, type LinkProps } from "./components/link/Link";
+export { NativeSelect, type NativeSelectProps } from "./components/native-select/NativeSelect";
 export { Pagination, type PaginationProps } from "./components/pagination/Pagination";
 export {
   Popover,

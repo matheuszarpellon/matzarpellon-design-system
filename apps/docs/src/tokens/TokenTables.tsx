@@ -171,6 +171,12 @@ export function FontWeightTokens() {
   );
 }
 
+/** Line heights are unitless ratios (`1.4285714285714286`): shown rounded for reading. */
+function formatRatio(value: string) {
+  const ratio = Number(value);
+  return Number.isFinite(ratio) ? String(Number(ratio.toFixed(3))) : value;
+}
+
 /** Each font size comes with its line height: `text-sm` sets both. */
 export function FontSizeTokens() {
   const lineHeights = new Map(
@@ -196,7 +202,7 @@ export function FontSizeTokens() {
             <Utilities token={token} />,
             <Code>
               {token.light}
-              {lineHeight ? ` / ${lineHeight.light}` : ""}
+              {lineHeight ? ` / ${formatRatio(lineHeight.light)}` : ""}
             </Code>,
             <span style={{ fontSize: token.cssVar, lineHeight: lineHeight?.cssVar }}>{sample}</span>,
           ],

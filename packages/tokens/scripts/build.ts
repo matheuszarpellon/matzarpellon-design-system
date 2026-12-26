@@ -3,6 +3,8 @@
 // Outputs (dist/):
 //   tokens.css  - every token as a `--mz-*` custom property, light by default,
 //                 dark under [data-theme="dark"] (or [data-theme="system"] + OS preference).
+//                 Component tokens (src/component/) are repeated in every mode block, so
+//                 the semantic token they point to is resolved again wherever a mode is set.
 //   theme.css   - Tailwind 4 `@theme inline` block mapping semantic tokens to utilities
 //                 (bg-surface, text-fg-muted, rounded-md...). Primitives are NOT mapped,
 //                 so utilities can only reach semantic tokens.
@@ -14,7 +16,7 @@ import StyleDictionary from "style-dictionary";
 import type { TransformedToken } from "style-dictionary/types";
 
 type Mode = "light" | "dark";
-type Layer = "primitive" | "foundation" | "mode";
+type Layer = "primitive" | "foundation" | "mode" | "component";
 
 interface BuiltToken {
   name: string;
@@ -40,6 +42,7 @@ async function loadMode(mode: Mode): Promise<BuiltToken[]> {
       glob("src/primitive/**/*.json"),
       glob("src/semantic/**/*.json"),
       glob(`src/modes/${mode}.json`),
+      glob("src/component/**/*.json"),
     ],
     platforms: {
       css: { transformGroup: "css", prefix: PREFIX },
@@ -60,6 +63,7 @@ function layerOf(filePath: string): Layer {
   const normalized = filePath.replaceAll("\\", "/");
   if (normalized.includes("/src/primitive/")) return "primitive";
   if (normalized.includes("/src/modes/")) return "mode";
+  if (normalized.includes("/src/component/")) return "component";
   return "foundation";
 }
 
@@ -106,8 +110,13 @@ function tailwindVariable(path: string[]): string | null {
 }
 
 function buildTokensCss(light: BuiltToken[], dark: BuiltToken[]): string {
-  const darkModeTokens = dark.filter((t) => t.layer === "mode");
-  const lightModeTokens = light.filter((t) => t.layer === "mode");
+  // A custom property that holds `var()` is resolved on the element that declares it, and
+  // its descendants inherit the result. Component tokens point to semantic colors, so they
+  // are declared again next to the mode tokens: otherwise a nested `data-theme` would keep
+  // the colors resolved on `:root`.
+  const perMode = (t: BuiltToken) => t.layer === "mode" || t.layer === "component";
+  const darkModeTokens = dark.filter(perMode);
+  const lightModeTokens = light.filter(perMode);
   const durations = light.filter((t) => t.path[0] === "motion" && t.path[1] === "duration");
 
   return `${header}

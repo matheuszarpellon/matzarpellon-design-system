@@ -18,6 +18,7 @@
     },
     "size": {
       "$type": "dimension",
+      "2xs": { "$value": "0.6875rem", "$description": "11px. Compact labels such as the xs Badge." },
       "xs": { "$value": "0.75rem" },
       "sm": { "$value": "0.875rem" },
       "base": { "$value": "1rem" },
@@ -27,14 +28,16 @@
       "3xl": { "$value": "1.875rem" }
     },
     "line-height": {
-      "$type": "dimension",
-      "xs": { "$value": "1rem" },
-      "sm": { "$value": "1.25rem" },
-      "base": { "$value": "1.5rem" },
-      "lg": { "$value": "1.75rem" },
-      "xl": { "$value": "1.75rem" },
-      "2xl": { "$value": "2rem" },
-      "3xl": { "$value": "2.25rem" }
+      "$type": "number",
+      "$description": "Unitless ratio to the font size of the same step, so the line height follows the text size (same ratios as Tailwind).",
+      "2xs": { "$value": 1.0909090909090908, "$description": "0.75rem at 0.6875rem." },
+      "xs": { "$value": 1.3333333333333333, "$description": "1rem at 0.75rem." },
+      "sm": { "$value": 1.4285714285714286, "$description": "1.25rem at 0.875rem." },
+      "base": { "$value": 1.5, "$description": "1.5rem at 1rem." },
+      "lg": { "$value": 1.5555555555555556, "$description": "1.75rem at 1.125rem." },
+      "xl": { "$value": 1.4, "$description": "1.75rem at 1.25rem." },
+      "2xl": { "$value": 1.3333333333333333, "$description": "2rem at 1.5rem." },
+      "3xl": { "$value": 1.2, "$description": "2.25rem at 1.875rem." }
     }
   },
   "spacing": {

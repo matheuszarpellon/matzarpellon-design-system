@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Check } from "lucide-react";
 import { createRef } from "react";
 import { expect } from "storybook/test";
+import { Table } from "../table/Table";
 import { Badge, badgeTones, type BadgeProps } from "./Badge";
 
 const variants = ["solid", "subtle"] as const satisfies BadgeProps["variant"][];
-const sizes = ["sm", "md"] as const satisfies BadgeProps["size"][];
+const sizes = ["xs", "sm", "md"] as const satisfies BadgeProps["size"][];
 
 const meta = {
   title: "Feedback/Badge",
@@ -16,6 +18,7 @@ const meta = {
     tone: { control: "inline-radio", options: badgeTones },
     variant: { control: "inline-radio", options: variants },
     size: { control: "inline-radio", options: sizes },
+    inline: { control: "boolean" },
   },
 } satisfies Meta<typeof Badge>;
 
@@ -76,11 +79,32 @@ export const Sizes: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
+    const xs = canvas.getByText("Size xs").getBoundingClientRect().height;
     const sm = canvas.getByText("Size sm").getBoundingClientRect().height;
     const md = canvas.getByText("Size md").getBoundingClientRect().height;
+    await expect(xs).toBeLessThan(sm);
     await expect(sm).toBeLessThan(md);
   },
 };
+
+/**
+ * The compact size for status labels: 11px semibold text and 3px × 8px padding. It has no
+ * fixed height: the line height of the text plus the padding sets it.
+ */
+export const ExtraSmall: Story = {
+  args: { size: "xs", tone: "info", children: "Open" },
+  play: async ({ canvas }) => {
+    const style = getComputedStyle(canvas.getByText("Open"));
+    await expect(style.fontSize).toBe("11px");
+    await expect(style.fontWeight).toBe("600");
+    await expect(style.paddingTop).toBe("3px");
+    await expect(style.paddingBottom).toBe("3px");
+    await expect(style.paddingLeft).toBe("8px");
+    await expect(style.paddingRight).toBe("8px");
+    await expect(style.height).toBe(`${parseFloat(style.lineHeight) + 6}px`);
+  },
+};
+
 
 /** Every tone in every variant and size, to compare them side by side in light and dark mode. */
 export const AllCombinations: Story = {
@@ -135,6 +159,115 @@ export const Count: Story = {
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByTestId("count")).toHaveTextContent("3 unread messages");
+  },
+};
+
+/** Distance from the top of the viewport to the baseline of the line `marker` sits on. */
+function baselineOf(marker: HTMLElement) {
+  // An empty inline-block sits with its bottom edge on the baseline.
+  return marker.getBoundingClientRect().bottom;
+}
+
+/**
+ * `inline` puts the badge on the baseline of the surrounding text, for a badge in the
+ * middle of a sentence. Without it the badge is centered on the line (`vertical-align: middle`),
+ * which is what you want next to an icon or a heading.
+ */
+export const InSentence: Story = {
+  render: (args) => (
+    <p className="max-w-md text-sm text-fg">
+      The March invoice is{" "}
+      <Badge {...args} tone="warning" size="xs" inline>
+        Open
+      </Badge>{" "}
+      and the purchase at the bookstore is in{" "}
+      <Badge {...args} tone="info" size="xs" inline>
+        Installment 2/6
+      </Badge>
+      . The refund shows as{" "}
+      <Badge {...args} tone="success" size="xs" inline>
+        Refund
+      </Badge>{" "}
+      on the next invoice.
+    </p>
+  ),
+  play: async ({ canvas }) => {
+    for (const label of ["Open", "Installment 2/6", "Refund"]) {
+      await expect(getComputedStyle(canvas.getByText(label)).verticalAlign).toBe("baseline");
+    }
+  },
+};
+
+/** A badge with `inline` inside a table cell, next to the cell text. */
+export const InTableCell: Story = {
+  render: (args) => (
+    <Table.Root>
+      <Table.Header>
+        <Table.Row>
+          <Table.HeaderCell>Description</Table.HeaderCell>
+          <Table.HeaderCell numeric>Amount</Table.HeaderCell>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        <Table.Row>
+          <Table.Cell>
+            Bookstore{" "}
+            <Badge {...args} tone="info" size="xs" inline>
+              Installment 2/6
+            </Badge>
+          </Table.Cell>
+          <Table.Cell numeric>$42.90</Table.Cell>
+        </Table.Row>
+        <Table.Row>
+          <Table.Cell>
+            Pharmacy{" "}
+            <Badge {...args} tone="success" size="xs" inline>
+              Refund
+            </Badge>
+          </Table.Cell>
+          <Table.Cell numeric>-$18.00</Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table.Root>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("cell", { name: "Bookstore Installment 2/6" })).toBeVisible();
+    await expect(canvas.getByRole("cell", { name: "Pharmacy Refund" })).toBeVisible();
+  },
+};
+
+/**
+ * Test: with `inline` the text of the badge, with or without an icon first, shares the
+ * baseline of the surrounding text in every size. Without it the badge keeps
+ * `vertical-align: middle`, as before.
+ */
+export const InlineBaseline: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-4 text-base text-fg">
+      {sizes.map((size) => (
+        <p key={size}>
+          Text
+          <span data-testid={`outside-${size}`} className="inline-block" />{" "}
+          <Badge {...args} size={size} inline data-testid={`badge-${size}`}>
+            <Check aria-hidden />
+            Paid
+            <span data-testid={`inside-${size}`} className="inline-block" />
+          </Badge>
+        </p>
+      ))}
+      <p>
+        Text <Badge {...args} data-testid="centered">Centered</Badge>
+      </p>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const size of sizes) {
+      const outside = baselineOf(canvas.getByTestId(`outside-${size}`));
+      const inside = baselineOf(canvas.getByTestId(`inside-${size}`));
+      await expect(Math.abs(outside - inside)).toBeLessThanOrEqual(1);
+      await expect(getComputedStyle(canvas.getByTestId(`badge-${size}`)).verticalAlign).toBe("baseline");
+    }
+    await expect(getComputedStyle(canvas.getByTestId("centered")).verticalAlign).toBe("middle");
   },
 };
 

@@ -30,8 +30,17 @@ const badgeVariants = tv({
       subtle: "",
     },
     size: {
+      // No fixed height: the line height of `text-2xs` plus the vertical padding sets it.
+      xs: "px-2 py-0.75 text-2xs font-semibold [&_svg]:size-2.5",
       sm: "h-5 px-2 text-xs [&_svg]:size-3",
       md: "h-6 px-2.5 text-sm [&_svg]:size-3.5",
+    },
+    inline: {
+      // The badge text sits on the baseline of the surrounding text. An inline-flex box
+      // takes its baseline from its items, so `items-baseline` keeps that baseline on the
+      // text even when an icon comes first, and `gap` still spaces icon and text.
+      true: "items-baseline align-baseline",
+      false: "",
     },
   },
   compoundVariants: [
@@ -50,6 +59,7 @@ const badgeVariants = tv({
     tone: "neutral",
     variant: "subtle",
     size: "md",
+    inline: false,
   },
 });
 
@@ -68,10 +78,18 @@ export interface BadgeProps
    */
   variant?: VariantProps<typeof badgeVariants>["variant"];
   /**
-   * Height, padding, text and icon size.
+   * Height, padding, text and icon size. `xs` is a compact label (11px semibold text)
+   * whose height comes from its line height instead of a fixed value.
    * @default "md"
    */
   size?: VariantProps<typeof badgeVariants>["size"];
+  /**
+   * Aligns the badge with the baseline of the surrounding text, for a badge inside a
+   * sentence or a table cell. Off by default: the badge is centered on the line
+   * (`vertical-align: middle`). Has no effect when the parent is a flex or grid container.
+   * @default false
+   */
+  inline?: boolean;
   /** Extra classes, merged with the variant classes (consumer wins on conflicts). */
   className?: string;
 }
@@ -82,6 +100,6 @@ export interface BadgeProps
  * (a bare number), add visually hidden text (`sr-only`) inside it or nearby: `aria-label`
  * is not allowed on an element without a role.
  */
-export function Badge({ tone, variant, size, className, ...props }: BadgeProps) {
-  return <span className={badgeVariants({ tone, variant, size, className })} {...props} />;
+export function Badge({ tone, variant, size, inline, className, ...props }: BadgeProps) {
+  return <span className={badgeVariants({ tone, variant, size, inline, className })} {...props} />;
 }

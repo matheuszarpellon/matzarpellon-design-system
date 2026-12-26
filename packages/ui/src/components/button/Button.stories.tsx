@@ -1,14 +1,33 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { Button, type ButtonProps } from "./Button";
 
-const variants = ["primary", "secondary", "ghost", "danger"] as const satisfies ButtonProps["variant"][];
-const sizes = ["sm", "md", "lg"] as const satisfies ButtonProps["size"][];
+const variants = [
+  "primary",
+  "secondary",
+  "ghost",
+  "danger",
+  "primary-outline",
+  "danger-outline",
+] as const satisfies ButtonProps["variant"][];
+const sizes = ["sm", "md", "touch", "lg", "xl"] as const satisfies ButtonProps["size"][];
 
+/** The height of each button size, in rem (`h-8`, `h-10`, `h-11`, `h-12`, `h-13`). */
+const heightRem = { sm: 2, md: 2.5, touch: 2.75, lg: 3, xl: 3.25 } as const;
 /** The size Tailwind gives each icon, per button size (`size-4` = 1rem, `size-5` = 1.25rem). */
-const iconRem = { sm: 1, md: 1, lg: 1.25 } as const;
+const iconRem = { sm: 1, md: 1, touch: 1, lg: 1.25, xl: 1.25 } as const;
+
+/** The color an element with the given utility classes gets, to compare with a button state. */
+function colorOf(classes: string, property: "backgroundColor" | "color") {
+  const probe = document.createElement("div");
+  probe.className = classes;
+  document.body.append(probe);
+  const value = getComputedStyle(probe)[property];
+  probe.remove();
+  return value;
+}
 
 function rootFontSize() {
   return Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -24,6 +43,40 @@ const meta = {
   argTypes: {
     variant: { control: "inline-radio", options: variants },
     size: { control: "inline-radio", options: sizes },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `
+Dispara uma ação. Para navegar, use o \`Link\` com \`variant="button"\`, que aceita as mesmas variantes e tamanhos.
+
+**Variantes**
+
+- \`primary\`: a ação principal da tela. Use no máximo uma por área.
+- \`secondary\`: contorno neutro, para as demais ações.
+- \`ghost\`: sem borda nem fundo até o hover, para ações discretas (barras de ferramentas, listas).
+- \`danger\`: ação destrutiva, preenchida. Use na confirmação ("Excluir" dentro do AlertDialog).
+- \`primary-outline\`: contorno na cor primária. Use quando uma ação precisa se destacar das \`secondary\` sem competir com a \`primary\` preenchida.
+- \`danger-outline\`: contorno na cor de perigo. Use para a ação destrutiva **antes** da confirmação; a confirmação usa \`danger\`.
+
+As variantes de contorno usam o token \`*-text\` na borda e no texto, e o \`*-subtle\` no fundo do hover: os pares passam no contraste WCAG AA nos dois modos, e um tema que troca a cor primária as ajusta sozinho.
+
+**Tamanhos**
+
+\`sm\` 32px, \`md\` 40px, \`touch\` 44px, \`lg\` 48px e \`xl\` 52px. O \`touch\` é o \`md\` com a altura mínima de área de toque: prefira-o em telas de celular.
+
+**Peso do texto**
+
+O peso vem do token de componente \`--mz-button-font-weight\` (padrão: \`medium\`). Para mudar o peso de todos os botões do projeto (incluindo o \`IconButton\` e o \`Link\` com cara de botão), sobrescreva o token no CSS:
+
+\`\`\`css
+:root { --mz-button-font-weight: var(--mz-font-weight-semibold); }
+\`\`\`
+
+Evite \`className="font-semibold"\` em cada botão: funciona, mas espalha a decisão pelo projeto.
+`,
+      },
+    },
   },
 } satisfies Meta<typeof Button>;
 
@@ -49,6 +102,7 @@ export const Variants: Story = {
   ),
 };
 
+/** Every size, with its height: `touch` is `md` at the 44px minimum touch target. */
 export const Sizes: Story = {
   render: (args) => (
     <div className="flex items-center gap-3">
@@ -59,6 +113,13 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
+  play: async ({ canvas }) => {
+    const rem = rootFontSize();
+    for (const size of sizes) {
+      const button = canvas.getByRole("button", { name: `Size ${size}` });
+      await expect(button.getBoundingClientRect().height).toBeCloseTo(heightRem[size] * rem, 0);
+    }
+  },
 };
 
 /** Every variant in every size, to compare them side by side in light and dark mode. */
@@ -82,6 +143,110 @@ export const VariantsBySize: Story = {
         await expect(canvas.getByRole("button", { name: `${variant} ${size}` })).toBeVisible();
       }
     }
+  },
+};
+
+/** The same stories in dark mode, so axe also checks the dark colors. */
+export const VariantsBySizeDark: Story = {
+  ...VariantsBySize,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await VariantsBySize.play?.(context);
+  },
+};
+
+/**
+ * Outlined in the status color: border and text use `primary-text` / `danger-text`, the
+ * fill is the surface, and the hover tints it with `primary-subtle` / `danger-subtle`.
+ */
+export const Outline: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args} variant="primary-outline">
+        Export
+      </Button>
+      <Button {...args} variant="danger-outline" startIcon={<Trash2 />}>
+        Delete
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // Full class names (not built from parts), so Tailwind generates them for the probes.
+    const cases = [
+      { name: "Export", text: "text-primary-text", hover: "bg-primary-subtle" },
+      { name: "Delete", text: "text-danger-text", hover: "bg-danger-subtle" },
+    ] as const;
+    for (const { name, text, hover } of cases) {
+      const button = canvas.getByRole("button", { name });
+      const style = getComputedStyle(button);
+      await expect(style.borderTopStyle).toBe("solid");
+      await expect(style.borderTopColor).toBe(colorOf(text, "color"));
+      await expect(style.color).toBe(colorOf(text, "color"));
+      await expect(style.backgroundColor).toBe(colorOf("bg-surface", "backgroundColor"));
+      // Synthetic events do not trigger CSS `:hover`, so check the class; the hover
+      // contrast is tested with the tokens (packages/tokens/test/contrast.test.ts).
+      await expect(button).toHaveClass(`not-data-disabled:hover:${hover}`);
+    }
+  },
+};
+
+/** Outline variants in dark mode: `*-text` switches to its lighter dark value. */
+export const OutlineDark: Story = {
+  ...Outline,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await Outline.play?.(context);
+  },
+};
+
+/** The outline variants keep the keyboard behavior and the visible focus ring. */
+export const OutlineKeyboard: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args} variant="primary-outline">
+        Export
+      </Button>
+      <Button {...args} variant="danger-outline">
+        Delete
+      </Button>
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    await userEvent.tab();
+    const exportButton = canvas.getByRole("button", { name: "Export" });
+    await expect(exportButton).toHaveFocus();
+    await expect(getComputedStyle(exportButton).outlineStyle).toBe("solid");
+    await userEvent.keyboard("{Enter}");
+    await userEvent.tab();
+    const deleteButton = canvas.getByRole("button", { name: "Delete" });
+    await expect(deleteButton).toHaveFocus();
+    await expect(getComputedStyle(deleteButton).outlineStyle).toBe("solid");
+    await userEvent.keyboard(" ");
+    await expect(args.onClick).toHaveBeenCalledTimes(2);
+  },
+};
+
+/** The label weight comes from `--mz-button-font-weight`, which defaults to `medium`. */
+export const FontWeightToken: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args}>Default weight</Button>
+      <div
+        className="contents"
+        style={{ "--mz-button-font-weight": "var(--mz-font-weight-semibold)" } as CSSProperties}
+      >
+        <Button {...args} variant="primary-outline">
+          Semibold from the token
+        </Button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const weight = (name: string) => getComputedStyle(canvas.getByRole("button", { name })).fontWeight;
+    await expect(weight("Default weight")).toBe("500");
+    await expect(weight("Semibold from the token")).toBe("600");
   },
 };
 
@@ -250,10 +415,14 @@ export const KeyboardActivation: Story = {
 
 /** The consumer's `className` wins over the variant classes. */
 export const CustomClassName: Story = {
-  args: { className: "rounded-full", children: "Rounded" },
+  args: { className: "rounded-full font-semibold", children: "Rounded" },
   play: async ({ canvas }) => {
     const button = canvas.getByRole("button", { name: "Rounded" });
     await expect(button).toHaveClass("rounded-full");
     await expect(button).not.toHaveClass("rounded-md");
+    // A font weight utility replaces the token-based weight class.
+    await expect(button).toHaveClass("font-semibold");
+    await expect(button).not.toHaveClass("font-(--mz-button-font-weight)");
+    await expect(getComputedStyle(button).fontWeight).toBe("600");
   },
 };

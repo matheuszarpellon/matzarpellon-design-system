@@ -1,6 +1,6 @@
 # 0014. Tipografia neutra e escala de espaçamento
 
-- Status: Aceito
+- Status: Aceito, ampliado por [0026](0026-typography-2xs.md)
 - Data: 2026-12-26
 
 ## Decisão
