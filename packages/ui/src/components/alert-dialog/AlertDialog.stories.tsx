@@ -1,0 +1,393 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
+import { Button } from "../button/Button";
+import { reducedMotionDeclarations } from "../../test/reducedMotion";
+import { AlertDialog, type AlertDialogRootProps } from "./AlertDialog";
+
+const title = "Delete project?";
+const description = "The project and its files are deleted for good.";
+const onDelete = fn();
+
+/** The alert dialog most stories share: confirm deleting a project. */
+function DeleteProjectDialog(props: AlertDialogRootProps) {
+  return (
+    <AlertDialog.Root {...props}>
+      <AlertDialog.Trigger render={<Button variant="danger">Delete project</Button>} />
+      <AlertDialog.Content>
+        <AlertDialog.Header>
+          <AlertDialog.Title>{title}</AlertDialog.Title>
+          <AlertDialog.Description>{description}</AlertDialog.Description>
+        </AlertDialog.Header>
+        <AlertDialog.Footer>
+          <AlertDialog.Cancel />
+          <AlertDialog.Action onClick={onDelete}>Delete</AlertDialog.Action>
+        </AlertDialog.Footer>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
+  );
+}
+
+const meta = {
+  title: "Overlay/AlertDialog",
+  component: AlertDialog.Root,
+  args: {
+    onOpenChange: fn(),
+  },
+  render: (args) => <DeleteProjectDialog {...args} />,
+} satisfies Meta<typeof AlertDialog.Root>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The alert dialog renders in a portal, outside the story canvas. */
+function queryAlertDialog() {
+  return screen.queryByRole("alertdialog");
+}
+
+/** The backdrop has no role of its own: Base UI marks it `role="presentation"`. */
+function getBackdrop() {
+  const backdrop = document.querySelector<HTMLElement>('[role="presentation"][data-open]');
+  if (backdrop == null) throw new Error("Backdrop not found");
+  return backdrop;
+}
+
+function zIndexToken(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(`--mz-z-index-${name}`).trim();
+}
+
+/** Gives an (unexpected) close a chance to happen before asserting it did not. */
+function settle() {
+  return new Promise((resolve) => setTimeout(resolve, 100));
+}
+
+/**
+ * The trigger opens an `alertdialog` named by its title and described by its description.
+ * Focus lands on Cancel, the safe choice, so pressing Enter right away never confirms.
+ */
+export const Default: Story = {
+  play: async ({ args, canvas }) => {
+    await expect(queryAlertDialog()).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Delete project" }));
+
+    const dialog = await screen.findByRole("alertdialog");
+    await expect(dialog).toHaveAccessibleName(title);
+    await expect(dialog).toHaveAccessibleDescription(description);
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(
+      true,
+      expect.objectContaining({ reason: "trigger-press" }),
+    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus());
+  },
+};
+
+/** The panel sits on the modal layer and the backdrop just below it, on the overlay layer. */
+export const Layers: Story = {
+  args: { defaultOpen: true },
+  play: async () => {
+    const dialog = await screen.findByRole("alertdialog");
+    await expect(getComputedStyle(dialog).zIndex).toBe(zIndexToken("modal"));
+    await expect(getComputedStyle(getBackdrop()).zIndex).toBe(zIndexToken("overlay"));
+  },
+};
+
+/** Escape cancels and focus returns to the trigger. */
+export const Escape: Story = {
+  play: async ({ args, canvas }) => {
+    onDelete.mockClear();
+    const trigger = canvas.getByRole("button", { name: "Delete project" });
+    await userEvent.click(trigger);
+    await screen.findByRole("alertdialog");
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(queryAlertDialog()).toBeNull());
+    await expect(trigger).toHaveFocus();
+    await expect(onDelete).not.toHaveBeenCalled();
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(
+      false,
+      expect.objectContaining({ reason: "escape-key" }),
+    );
+  },
+};
+
+/** Clicking the backdrop does not close the alert dialog: it requires an explicit answer. */
+export const OutsidePress: Story = {
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Delete project" }));
+    await screen.findByRole("alertdialog");
+
+    await userEvent.click(getBackdrop());
+    await settle();
+    await expect(queryAlertDialog()).not.toBeNull();
+    await expect(args.onOpenChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** Cancel closes the alert dialog without running the action, and focus returns to the trigger. */
+export const Cancel: Story = {
+  play: async ({ args, canvas }) => {
+    onDelete.mockClear();
+    const trigger = canvas.getByRole("button", { name: "Delete project" });
+    await userEvent.click(trigger);
+    await screen.findByRole("alertdialog");
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(queryAlertDialog()).toBeNull());
+    await expect(trigger).toHaveFocus();
+    await expect(onDelete).not.toHaveBeenCalled();
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(
+      false,
+      expect.objectContaining({ reason: "close-press" }),
+    );
+  },
+};
+
+/** The action runs its handler, then closes the alert dialog. */
+export const Action: Story = {
+  play: async ({ args, canvas }) => {
+    onDelete.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Delete project" }));
+    await screen.findByRole("alertdialog");
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(queryAlertDialog()).toBeNull());
+    await expect(onDelete).toHaveBeenCalledOnce();
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(
+      false,
+      expect.objectContaining({ reason: "close-press" }),
+    );
+  },
+};
+
+const onArchive = fn();
+
+/** `event.preventDefault()` in the action's `onClick` keeps the alert dialog open. */
+export const ActionPreventClose: Story = {
+  render: (args) => (
+    <AlertDialog.Root {...args}>
+      <AlertDialog.Trigger render={<Button>Archive</Button>} />
+      <AlertDialog.Content>
+        <AlertDialog.Header>
+          <AlertDialog.Title>Archive project?</AlertDialog.Title>
+          <AlertDialog.Description>You can restore it later.</AlertDialog.Description>
+        </AlertDialog.Header>
+        <AlertDialog.Footer>
+          <AlertDialog.Cancel />
+          <AlertDialog.Action
+            variant="primary"
+            onClick={(event) => {
+              event.preventDefault();
+              onArchive();
+            }}
+          >
+            Confirm archive
+          </AlertDialog.Action>
+        </AlertDialog.Footer>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
+  ),
+  play: async ({ args, canvas }) => {
+    onArchive.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Archive" }));
+    await screen.findByRole("alertdialog", { name: "Archive project?" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Confirm archive" }));
+    await settle();
+    await expect(onArchive).toHaveBeenCalledOnce();
+    await expect(queryAlertDialog()).not.toBeNull();
+    await expect(args.onOpenChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** While open, Tab and Shift+Tab cycle through the alert dialog only. */
+export const FocusTrap: Story = {
+  render: (args) => (
+    <div className="flex gap-2">
+      <DeleteProjectDialog {...args} />
+      <Button variant="secondary">Outside</Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Delete project" }));
+    await screen.findByRole("alertdialog");
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    const action = screen.getByRole("button", { name: "Delete" });
+    await waitFor(() => expect(cancel).toHaveFocus());
+
+    await userEvent.tab();
+    await expect(action).toHaveFocus();
+    await userEvent.tab();
+    await expect(cancel).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(action).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Outside", hidden: true })).not.toHaveFocus();
+  },
+};
+
+/** Opened from the keyboard and cancelled with Enter, the alert dialog gives focus back to the trigger. */
+export const FocusReturn: Story = {
+  play: async ({ canvas }) => {
+    onDelete.mockClear();
+    const trigger = canvas.getByRole("button", { name: "Delete project" });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("alertdialog");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus());
+
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(queryAlertDialog()).toBeNull());
+    await expect(trigger).toHaveFocus();
+    await expect(onDelete).not.toHaveBeenCalled();
+  },
+};
+
+function ControlledAlertDialog(props: AlertDialogRootProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <AlertDialog.Root
+        {...props}
+        open={open}
+        onOpenChange={(nextOpen, details) => {
+          setOpen(nextOpen);
+          props.onOpenChange?.(nextOpen, details);
+        }}
+      >
+        <AlertDialog.Trigger render={<Button variant="danger">Delete project</Button>} />
+        <AlertDialog.Content>
+          <AlertDialog.Header>
+            <AlertDialog.Title>{title}</AlertDialog.Title>
+            <AlertDialog.Description>{description}</AlertDialog.Description>
+          </AlertDialog.Header>
+          <AlertDialog.Footer>
+            <AlertDialog.Cancel />
+            <AlertDialog.Action
+              onClick={(event) => {
+                // Keep it open, then close it from the parent, as after an async request.
+                event.preventDefault();
+                setOpen(false);
+              }}
+            >
+              Delete
+            </AlertDialog.Action>
+          </AlertDialog.Footer>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
+      <p className="text-sm text-fg">The alert dialog is {open ? "open" : "closed"}.</p>
+    </div>
+  );
+}
+
+/**
+ * The parent owns the open state through `open` and `onOpenChange`. Here the action
+ * prevents the automatic close and closes the alert dialog itself.
+ */
+export const Controlled: Story = {
+  render: (args) => <ControlledAlertDialog {...args} />,
+  play: async ({ args, canvas }) => {
+    await expect(canvas.getByText("The alert dialog is closed.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Delete project" }));
+    await screen.findByRole("alertdialog", { name: title });
+    await expect(canvas.getByText("The alert dialog is open.")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(queryAlertDialog()).toBeNull());
+    await expect(canvas.getByText("The alert dialog is closed.")).toBeVisible();
+    // Only the open went through `onOpenChange`: the parent closed it directly.
+    await expect(args.onOpenChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+const onDeleteLocalized = fn();
+
+/** Every text can be replaced, for example to localize the alert dialog. */
+export const Localized: Story = {
+  render: (args) => (
+    <AlertDialog.Root {...args}>
+      <AlertDialog.Trigger render={<Button variant="danger">Excluir projeto</Button>} />
+      <AlertDialog.Content>
+        <AlertDialog.Header>
+          <AlertDialog.Title>Excluir projeto?</AlertDialog.Title>
+          <AlertDialog.Description>O projeto e os arquivos são excluídos para sempre.</AlertDialog.Description>
+        </AlertDialog.Header>
+        <AlertDialog.Footer>
+          <AlertDialog.Cancel>Cancelar</AlertDialog.Cancel>
+          <AlertDialog.Action onClick={onDeleteLocalized}>Excluir</AlertDialog.Action>
+        </AlertDialog.Footer>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
+  ),
+  play: async ({ canvas }) => {
+    onDeleteLocalized.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Excluir projeto" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Excluir projeto?" });
+    await expect(dialog).toHaveAccessibleDescription("O projeto e os arquivos são excluídos para sempre.");
+    await expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus());
+
+    await userEvent.click(screen.getByRole("button", { name: "Excluir" }));
+    await waitFor(() => expect(queryAlertDialog()).toBeNull());
+    await expect(onDeleteLocalized).toHaveBeenCalledOnce();
+  },
+};
+
+/** `size` sets the maximum width of the panel: `sm` (default) and `md`. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div className="flex gap-2">
+      {(["sm", "md"] as const).map((size) => (
+        <AlertDialog.Root key={size} {...args}>
+          <AlertDialog.Trigger render={<Button variant="secondary">{size}</Button>} />
+          <AlertDialog.Content size={size}>
+            <AlertDialog.Header>
+              <AlertDialog.Title>Size {size}</AlertDialog.Title>
+              <AlertDialog.Description>The panel is at most this wide.</AlertDialog.Description>
+            </AlertDialog.Header>
+            <AlertDialog.Footer>
+              <AlertDialog.Cancel />
+            </AlertDialog.Footer>
+          </AlertDialog.Content>
+        </AlertDialog.Root>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // Tailwind's container scale: 24rem and 32rem.
+    const widths = { sm: "384px", md: "512px" };
+    for (const [size, width] of Object.entries(widths)) {
+      await userEvent.click(canvas.getByRole("button", { name: size }));
+      const dialog = await screen.findByRole("alertdialog", { name: `Size ${size}` });
+      await expect(getComputedStyle(dialog).maxWidth).toBe(width);
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(queryAlertDialog()).toBeNull());
+    }
+  },
+};
+
+/**
+ * The panel and the backdrop fade in and out with CSS transitions, which are turned off
+ * when the user prefers reduced motion.
+ */
+export const ReducedMotion: Story = {
+  args: { defaultOpen: true },
+  play: async () => {
+    const dialog = await screen.findByRole("alertdialog");
+    for (const element of [dialog, getBackdrop()]) {
+      await expect(getComputedStyle(element).transitionProperty).not.toBe("none");
+      await expect(reducedMotionDeclarations(element)).toMatchObject({ "transition-property": "none" });
+    }
+  },
+};
+
+/** In dark mode the panel and its text use the dark values of the same semantic tokens. */
+export const DarkMode: Story = {
+  globals: { theme: "dark" },
+  args: { defaultOpen: true },
+  play: async () => {
+    await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    const dialog = await screen.findByRole("alertdialog");
+    await expect(dialog).toHaveAccessibleName(title);
+    await waitFor(() => expect(dialog).toBeVisible());
+  },
+};

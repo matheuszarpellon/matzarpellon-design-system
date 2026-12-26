@@ -6,6 +6,19 @@ export {
   type AccordionTriggerProps,
 } from "./components/accordion/Accordion";
 export {
+  AlertDialog,
+  type AlertDialogActionProps,
+  type AlertDialogCancelProps,
+  type AlertDialogContentProps,
+  type AlertDialogDescriptionProps,
+  type AlertDialogFooterProps,
+  type AlertDialogHeaderProps,
+  type AlertDialogRootProps,
+  type AlertDialogSize,
+  type AlertDialogTitleProps,
+  type AlertDialogTriggerProps,
+} from "./components/alert-dialog/AlertDialog";
+export {
   Alert,
   type AlertActionProps,
   type AlertDescriptionProps,
@@ -36,6 +49,12 @@ export {
 } from "./components/card/Card";
 export { Checkbox, type CheckboxProps } from "./components/checkbox/Checkbox";
 export {
+  CheckboxGroup,
+  type CheckboxGroupItemProps,
+  type CheckboxGroupLabelProps,
+  type CheckboxGroupRootProps,
+} from "./components/checkbox-group/CheckboxGroup";
+export {
   Dialog,
   type DialogCloseProps,
   type DialogContentProps,
@@ -47,6 +66,20 @@ export {
   type DialogTitleProps,
   type DialogTriggerProps,
 } from "./components/dialog/Dialog";
+export {
+  Drawer,
+  type DrawerBodyProps,
+  type DrawerCloseProps,
+  type DrawerContentProps,
+  type DrawerDescriptionProps,
+  type DrawerFooterProps,
+  type DrawerHeaderProps,
+  type DrawerRootProps,
+  type DrawerSide,
+  type DrawerSize,
+  type DrawerTitleProps,
+  type DrawerTriggerProps,
+} from "./components/drawer/Drawer";
 export {
   DropdownMenu,
   type DropdownMenuContentProps,
@@ -66,6 +99,12 @@ export {
   type FieldLabelProps,
   type FieldRootProps,
 } from "./components/field/Field";
+export {
+  Fieldset,
+  type FieldsetDescriptionProps,
+  type FieldsetLegendProps,
+  type FieldsetRootProps,
+} from "./components/fieldset/Fieldset";
 export { IconButton, type IconButtonProps } from "./components/icon-button/IconButton";
 export { Input, type InputProps } from "./components/input/Input";
 export { Link, type LinkProps } from "./components/link/Link";
@@ -119,6 +158,11 @@ export {
   type ToastOptions,
   type ToastUpdateOptions,
 } from "./components/toast/toastManager";
+export {
+  ToggleGroup,
+  type ToggleGroupItemProps,
+  type ToggleGroupRootProps,
+} from "./components/toggle-group/ToggleGroup";
 export {
   Tooltip,
   type TooltipContentProps,
