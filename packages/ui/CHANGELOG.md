@@ -1,5 +1,18 @@
 # @matzarpellon/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 710a5d4: Adiciona cinco componentes ([ADR 0020](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0020-scope-extension-forms-overlays.md)):
+  
+  - **AlertDialog**: confirmação que exige resposta, para ações destrutivas.
+  - **Drawer**: painel modal que desliza de uma borda da tela.
+  - **ToggleGroup**: grupo de botões de alternância, com seleção única ou múltipla.
+  - **Fieldset**: agrupa campos de formulário sob uma legenda.
+  - **CheckboxGroup**: grupo de Checkbox com valor compartilhado.
+- 19f1bd1: Adiciona o **Carousel** ([ADR 0021](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0021-carousel.md)): mostra um slide por vez, no padrão de carrossel do WAI-ARIA. Tem troca automática opcional, que pausa com o mouse, o foco ou o dedo e respeita a preferência por movimento reduzido, além de botões de anterior e próximo, indicadores e deslize no celular. Todos os textos podem ser sobrescritos por prop.
+
 ## 0.2.0
 
 ### Minor Changes
