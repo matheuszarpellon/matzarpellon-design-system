@@ -4,29 +4,30 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { useRender } from "@base-ui/react/use-render";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { overlayLayer, overlayMotion, overlayPositionerProps } from "../overlay/overlay";
+import {
+  overlayLayer,
+  overlayList,
+  overlayMotion,
+  overlayPositionerProps,
+  splitOverlayPositionProps,
+  type OverlayPositionKey,
+} from "../overlay/overlay";
 
 const dropdownMenuVariants = tv({
+  extend: overlayList,
   slots: {
-    positioner: overlayLayer.dropdown,
+    // Above a `Dialog` (modal layer), so a menu opened from inside one shows on top (ADR 0017).
+    positioner: overlayLayer.popover,
     popup: [
-      "max-h-(--available-height) min-w-48 overflow-y-auto rounded-md border border-border bg-surface-raised p-1",
-      "text-sm text-fg shadow-md outline-none",
+      "max-h-(--available-height) min-w-48 overflow-y-auto p-1",
       overlayMotion({ kind: "pop", speed: "fast" }),
     ],
-    item: [
-      "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 outline-none select-none",
-      "data-disabled:cursor-not-allowed data-disabled:text-fg-disabled",
-    ],
-    // Any icon library works: every <svg> inside gets the same size.
-    icon: "inline-flex shrink-0 items-center [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-    groupLabel: "px-2 py-1.5 text-xs font-medium text-fg-muted",
-    separator: "-mx-1 my-1 h-px bg-border",
+    item: "cursor-default",
     shortcut: "ms-auto ps-4 text-xs tracking-wide text-fg-muted",
   },
   variants: {
     tone: {
-      default: { item: "data-highlighted:bg-muted" },
+      default: {},
       danger: { item: "text-danger-text data-highlighted:bg-danger-subtle" },
     },
   },
@@ -105,10 +106,7 @@ function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
 
 export interface DropdownMenuContentProps
   extends Omit<BaseMenu.Popup.Props, "className">,
-    Pick<
-      BaseMenu.Positioner.Props,
-      "side" | "align" | "sideOffset" | "alignOffset" | "collisionPadding" | "collisionAvoidance"
-    > {
+    Pick<BaseMenu.Positioner.Props, OverlayPositionKey> {
   /**
    * Which side of the trigger to show the menu on. Flips to the opposite side when it
    * does not fit in the viewport.
@@ -135,26 +133,17 @@ export interface DropdownMenuContentProps
 }
 
 /**
- * The menu panel (`role="menu"`), rendered in a portal above the page (dropdown z-index
- * token) and positioned against the trigger. Animates in and out with CSS, and not at
+ * The menu panel (`role="menu"`), rendered in a portal above the page (popover z-index
+ * token, so it also shows above a `Dialog`) and positioned against the trigger. Animates in and out with CSS, and not at
  * all when the user prefers reduced motion. `ref`, `className` and native props go to
  * the panel.
  */
-function DropdownMenuContent({
-  side,
-  align = "start",
-  sideOffset,
-  alignOffset,
-  collisionPadding,
-  collisionAvoidance,
-  container,
-  className,
-  ...props
-}: DropdownMenuContentProps) {
+function DropdownMenuContent({ container, className, ...contentProps }: DropdownMenuContentProps) {
+  const [position, props] = splitOverlayPositionProps(contentProps);
   return (
     <BaseMenu.Portal container={container}>
       <BaseMenu.Positioner
-        {...overlayPositionerProps({ side, align, sideOffset, alignOffset, collisionPadding, collisionAvoidance })}
+        {...overlayPositionerProps(position, { side: "bottom", align: "start" })}
         className={styles.positioner()}
       >
         <BaseMenu.Popup {...props} className={styles.popup({ className })} />

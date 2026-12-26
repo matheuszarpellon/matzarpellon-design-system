@@ -3,8 +3,9 @@
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import { X } from "lucide-react";
 import { tv } from "tailwind-variants";
-import { alertToneIcons } from "../alert/alertTones";
+import { alertToneClasses, alertToneIcons } from "../alert/alertTones";
 import { Button } from "../button/Button";
+import { focusRing } from "../control/focusRing";
 import { IconButton } from "../icon-button/IconButton";
 import { overlayLayer, overlayMotion } from "../overlay/overlay";
 import { baseToastManager, toast as defaultToastManager, type ToastData, type ToastManager } from "./toastManager";
@@ -19,9 +20,10 @@ const toastVariants = tv({
       "absolute right-0 bottom-0 w-full",
       "translate-y-[calc(var(--toast-offset-y)*-1-var(--toast-index)*var(--spacing)*3)]",
       "flex items-start gap-3 rounded-md border border-border p-4 text-sm text-fg shadow-lg",
-      "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-border-focus",
-      // Toasts over the limit stay mounted, hidden, until the newer ones close.
-      "data-limited:opacity-0",
+      focusRing,
+      // Toasts over the limit stay mounted until the newer ones close, hidden from sight,
+      // from the keyboard and from screen readers.
+      "data-limited:invisible data-limited:opacity-0",
       overlayMotion({ kind: "fade", className: "transition-[opacity,translate]" }),
     ],
     // Any icon library works: every <svg> inside gets the same size.
@@ -33,12 +35,7 @@ const toastVariants = tv({
     close: "-mt-1 -mr-1",
   },
   variants: {
-    tone: {
-      info: { root: "bg-info-subtle", icon: "text-info-text" },
-      success: { root: "bg-success-subtle", icon: "text-success-text" },
-      warning: { root: "bg-warning-subtle", icon: "text-warning-text" },
-      danger: { root: "bg-danger-subtle", icon: "text-danger-text" },
-    },
+    tone: alertToneClasses,
   },
   defaultVariants: {
     tone: "info",
@@ -81,6 +78,11 @@ export interface ToasterProps extends Omit<BaseToast.Viewport.Props, "className"
   container?: BaseToast.Portal.Props["container"];
   /** Extra classes for the viewport (the region that holds the stack), merged with the default classes (consumer wins on conflicts). */
   className?: string;
+  /**
+   * Extra classes for every toast box, merged with the default classes (consumer wins on
+   * conflicts). `className` styles the region that holds them.
+   */
+  toastClassName?: string;
 }
 
 /**
@@ -106,32 +108,42 @@ export function Toaster({
   closeLabel = "Close",
   container,
   className,
+  toastClassName,
   ...props
 }: ToasterProps) {
   return (
     <BaseToast.Provider toastManager={baseToastManager(manager)} timeout={timeout} limit={limit}>
       <BaseToast.Portal container={container}>
         <BaseToast.Viewport className={styles.viewport({ className })} {...props}>
-          <ToastList closeLabel={closeLabel} />
+          <ToastList closeLabel={closeLabel} toastClassName={toastClassName} />
         </BaseToast.Viewport>
       </BaseToast.Portal>
     </BaseToast.Provider>
   );
 }
 
-function ToastList({ closeLabel }: { closeLabel: string }) {
-  const { toasts } = BaseToast.useToastManager<ToastData>();
-  return toasts.map((item) => <ToastItem key={item.id} toast={item} closeLabel={closeLabel} />);
+interface ToastListProps {
+  closeLabel: string;
+  toastClassName?: string;
 }
 
-function ToastItem({ toast, closeLabel }: { toast: BaseToast.Root.ToastObject<ToastData>; closeLabel: string }) {
+function ToastList(props: ToastListProps) {
+  const { toasts } = BaseToast.useToastManager<ToastData>();
+  return toasts.map((item) => <ToastItem key={item.id} toast={item} {...props} />);
+}
+
+function ToastItem({
+  toast,
+  closeLabel,
+  toastClassName,
+}: ToastListProps & { toast: BaseToast.Root.ToastObject<ToastData> }) {
   const tone = toast.data?.tone ?? "info";
   const toneStyles = toastVariants({ tone });
   const DefaultIcon = alertToneIcons[tone];
   const icon = toast.data?.icon === undefined ? <DefaultIcon /> : toast.data.icon;
 
   return (
-    <BaseToast.Root toast={toast} data-tone={tone} className={toneStyles.root()}>
+    <BaseToast.Root toast={toast} data-tone={tone} className={toneStyles.root({ className: toastClassName })}>
       {icon != null && icon !== false && (
         <span className={toneStyles.icon()} aria-hidden="true">
           {icon}

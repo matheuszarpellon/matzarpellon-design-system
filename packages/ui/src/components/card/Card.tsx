@@ -2,6 +2,7 @@
 
 import { useRender } from "@base-ui/react/use-render";
 import { tv, type VariantProps } from "tailwind-variants";
+import { createPart, type PartProps } from "../../utils/createPart";
 
 const cardVariants = tv({
   slots: {
@@ -28,35 +29,6 @@ const cardVariants = tv({
 const styles = cardVariants();
 
 type CardVariant = NonNullable<VariantProps<typeof cardVariants>["variant"]>;
-
-type CardElement = keyof React.JSX.IntrinsicElements;
-type CardSlot = Exclude<keyof typeof styles, "root">;
-
-type PartProps<Element extends CardElement> = Omit<useRender.ComponentProps<Element>, "className"> & {
-  /** Extra classes, merged with the default classes (consumer wins on conflicts). */
-  className?: string;
-  /**
-   * Replaces the rendered element, keeping the part's styles and props. Each part
-   * documents its default element.
-   */
-  render?: useRender.ComponentProps<Element>["render"];
-};
-
-/**
- * Builds a card part: an element that takes `render`, merges `className` with the
- * slot's classes and passes `ref` and native props through.
- */
-function createCardPart<Element extends CardElement>(slot: CardSlot, defaultTagName: Element) {
-  function CardPart({ className, render, ...props }: PartProps<Element>) {
-    return useRender({
-      render,
-      defaultTagName,
-      props: { ...props, className: styles[slot]({ className }) },
-    });
-  }
-  CardPart.displayName = `Card.${slot.charAt(0).toUpperCase()}${slot.slice(1)}`;
-  return CardPart;
-}
 
 export interface CardRootProps extends PartProps<"div"> {
   /**
@@ -87,7 +59,7 @@ function CardRoot({ variant, className, render, ...props }: CardRootProps) {
 export type CardHeaderProps = PartProps<"div">;
 
 /** Groups the title and the description at the top of the card. */
-const CardHeader = createCardPart("header", "div");
+const CardHeader = createPart("div", styles.header, "Card.Header");
 
 export interface CardTitleProps extends PartProps<"h3"> {
   /**
@@ -105,25 +77,25 @@ export interface CardTitleProps extends PartProps<"h3"> {
  * outline, so set the right level with `render` (for example `render={<h2 />}` for a
  * card right under the page's `<h1>`).
  */
-const CardTitle: (props: CardTitleProps) => React.ReactElement = createCardPart("title", "h3");
+const CardTitle: (props: CardTitleProps) => React.ReactElement = createPart("h3", styles.title, "Card.Title");
 
 /** Props of `Card.Description`. Renders a `<p>` by default. */
 export type CardDescriptionProps = PartProps<"p">;
 
 /** Secondary text under the title, in a muted color. */
-const CardDescription = createCardPart("description", "p");
+const CardDescription = createPart("p", styles.description, "Card.Description");
 
 /** Props of `Card.Body`. Renders a `<div>` by default. */
 export type CardBodyProps = PartProps<"div">;
 
 /** The card's main content. */
-const CardBody = createCardPart("body", "div");
+const CardBody = createPart("div", styles.body, "Card.Body");
 
 /** Props of `Card.Footer`. Renders a `<div>` by default. */
 export type CardFooterProps = PartProps<"div">;
 
 /** The bottom row of the card, usually for actions. Its items are aligned to the end. */
-const CardFooter = createCardPart("footer", "div");
+const CardFooter = createPart("div", styles.footer, "Card.Footer");
 
 /**
  * Card parts. Every part is optional and they can appear in any order; the root sets

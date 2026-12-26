@@ -9,3 +9,4 @@ Adiciona o `Toast`, para mensagens curtas que aparecem e somem sozinhas.
 - Os mesmos tons e ícones do `Alert` (`info`, `success`, `warning`, `danger`). A região é uma região viva educada; `warning` e `danger` são anunciados de forma assertiva (a opção `priority` sobrescreve).
 - Cada toast fecha sozinho depois do `timeout` (padrão 5000 ms, `0` desliga), e os timers pausam com o ponteiro em cima ou o foco do teclado dentro dos toasts. F6 leva o foco aos toasts e o devolve.
 - Ação opcional (um `Button`, que fecha o toast depois do `onClick`) e botão de fechar (`IconButton`), ambos alcançáveis pelo teclado. Os textos padrão `"Close"` e `"Notifications"` são sobrescritos por `closeLabel` e `aria-label`.
+- `className` estiliza a região que guarda os toasts, e `toastClassName` estiliza cada toast.

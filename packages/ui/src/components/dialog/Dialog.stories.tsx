@@ -2,6 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
+import { DropdownMenu } from "../dropdown-menu/DropdownMenu";
+import { Field } from "../field/Field";
+import { Select } from "../select/Select";
+import { Toaster } from "../toast/Toast";
+import { createToastManager } from "../toast/toastManager";
 import { reducedMotionDeclarations } from "../../test/reducedMotion";
 import { Dialog, type DialogRootProps, type DialogSize } from "./Dialog";
 
@@ -358,5 +363,127 @@ export const DarkMode: Story = {
     const dialog = await screen.findByRole("dialog");
     await expect(dialog).toHaveAccessibleName(title);
     await waitFor(() => expect(dialog).toBeVisible());
+  },
+};
+
+/** Whether `element` is the topmost element at its own center, so nothing covers it. */
+function isOnTop(element: HTMLElement) {
+  const box = element.getBoundingClientRect();
+  const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  return top != null && element.contains(top);
+}
+
+const permissions = { view: "Can view", edit: "Can edit" };
+
+/**
+ * A Select and a DropdownMenu opened from inside a dialog show above it: both sit on the
+ * popover layer, above the modal layer (ADR 0017). They stay usable with the keyboard,
+ * and closing them keeps the dialog open.
+ */
+export const WithSelectAndMenu: Story = {
+  args: { defaultOpen: true },
+  render: (args) => (
+    <Dialog.Root {...args}>
+      <Dialog.Content>
+        <Dialog.Header>
+          <Dialog.Title>Share file</Dialog.Title>
+          <Dialog.Description>Choose who can open the file.</Dialog.Description>
+        </Dialog.Header>
+        <Field.Root>
+          <Field.Label>Permission</Field.Label>
+          <Select.Root items={permissions} defaultValue="view">
+            <Select.Trigger>
+              <Select.Value />
+            </Select.Trigger>
+            <Select.Content>
+              <Select.Item value="view">Can view</Select.Item>
+              <Select.Item value="edit">Can edit</Select.Item>
+            </Select.Content>
+          </Select.Root>
+        </Field.Root>
+        <Dialog.Footer>
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger render={<Button variant="secondary">More</Button>} />
+            <DropdownMenu.Content>
+              <DropdownMenu.Item>Copy link</DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Root>
+        </Dialog.Footer>
+        <Dialog.Close />
+      </Dialog.Content>
+    </Dialog.Root>
+  ),
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Share file" });
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Permission" }));
+    const option = await screen.findByRole("option", { name: "Can edit" });
+    await waitFor(() => expect(isOnTop(option)).toBe(true));
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Permission" })).toHaveTextContent("Can edit"));
+    await expect(dialog).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    const item = await screen.findByRole("menuitem", { name: "Copy link" });
+    await waitFor(() => expect(isOnTop(item)).toBe(true));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await expect(screen.getByRole("dialog", { name: "Share file" })).toBeInTheDocument();
+  },
+};
+
+const dialogToasts = createToastManager();
+const onUndoInDialog = fn();
+
+/**
+ * A toast shown while a dialog is open appears above it (toast layer), is announced, and
+ * its action and close button stay reachable with the keyboard: F6 moves the focus to
+ * the toasts, out of the dialog, and back.
+ */
+export const WithToast: Story = {
+  args: { defaultOpen: true },
+  render: (args) => (
+    <>
+      <Dialog.Root {...args}>
+        <Dialog.Content>
+          <Dialog.Header>
+            <Dialog.Title>Delete file</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Footer>
+            <Button
+              onClick={() =>
+                dialogToasts.add({
+                  title: "File moved to trash",
+                  timeout: 0,
+                  action: { label: "Undo", onClick: onUndoInDialog },
+                })
+              }
+            >
+              Delete
+            </Button>
+          </Dialog.Footer>
+          <Dialog.Close />
+        </Dialog.Content>
+      </Dialog.Root>
+      <Toaster manager={dialogToasts} />
+    </>
+  ),
+  play: async () => {
+    await screen.findByRole("dialog", { name: "Delete file" });
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    const region = screen.getByRole("region", { name: "Notifications" });
+    await waitFor(() => expect(region).toHaveTextContent("File moved to trash"));
+    const box = screen.getByText("File moved to trash").closest<HTMLElement>("[data-tone]")!;
+    await waitFor(() => expect(isOnTop(box)).toBe(true));
+
+    await userEvent.keyboard("{F6}");
+    await userEvent.tab();
+    await userEvent.tab();
+    const undo = screen.getByRole("button", { name: "Undo" });
+    await expect(undo).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(onUndoInDialog).toHaveBeenCalledTimes(1);
+    dialogToasts.dismiss();
   },
 };

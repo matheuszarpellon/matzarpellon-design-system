@@ -1,25 +1,24 @@
 "use client";
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { useRender } from "@base-ui/react/use-render";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { IconButton } from "../icon-button/IconButton";
 import { overlayLayer, overlayMotion } from "../overlay/overlay";
+import { createPart, type PartProps } from "../../utils/createPart";
 
 const dialogVariants = tv({
   slots: {
-    // No scrim token exists yet: the inverse background, dimmed, covers the page.
-    backdrop: ["fixed inset-0 bg-inverse/50", overlayLayer.overlay, overlayMotion({ kind: "fade" })],
+    // The scrim dims the page in both modes; it sits on the overlay layer, under the popup.
+    backdrop: ["fixed inset-0 bg-scrim", overlayLayer.overlay, overlayMotion({ kind: "fade" })],
     // `inset-4` + `m-auto` + `h-fit` centers the popup and keeps a gap to the viewport
     // edges; the content scrolls when it is taller than the viewport.
     popup: [
       "fixed inset-4 m-auto flex h-fit flex-col gap-4 overflow-y-auto",
       "rounded-lg border border-border bg-surface-raised p-6 text-fg shadow-lg",
       overlayLayer.modal,
-      overlayMotion({ kind: "fade" }),
-      "data-starting-style:scale-95 data-ending-style:scale-95",
+      overlayMotion({ kind: "zoom" }),
     ],
     header: "flex flex-col gap-1.5 pr-8",
     title: "text-lg font-semibold text-fg",
@@ -168,32 +167,23 @@ function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   return <BaseDialog.Description {...props} className={styles.description({ className })} />;
 }
 
-type PartProps = Omit<useRender.ComponentProps<"div">, "className"> & {
-  /** Extra classes, merged with the default classes (consumer wins on conflicts). */
-  className?: string;
-  /** Replaces the rendered `<div>`, keeping the part's styles and props. */
-  render?: useRender.ComponentProps<"div">["render"];
-};
-
-export type DialogHeaderProps = PartProps;
+/** Props of `Dialog.Header`. Renders a `<div>` by default. */
+export type DialogHeaderProps = PartProps<"div">;
 
 /**
  * Groups `Dialog.Title` and `Dialog.Description` close together, leaving room for the
  * close button in the corner. Renders a `<div>`; `ref` and native props go to it.
  */
-function DialogHeader({ className, render, ...props }: DialogHeaderProps) {
-  return useRender({ render, defaultTagName: "div", props: { ...props, className: styles.header({ className }) } });
-}
+const DialogHeader = createPart("div", styles.header, "Dialog.Header");
 
-export type DialogFooterProps = PartProps;
+/** Props of `Dialog.Footer`. Renders a `<div>` by default. */
+export type DialogFooterProps = PartProps<"div">;
 
 /**
  * The row of actions at the end of the dialog, aligned to the end and wrapping on narrow
  * screens. Put the main action last. Renders a `<div>`; `ref` and native props go to it.
  */
-function DialogFooter({ className, render, ...props }: DialogFooterProps) {
-  return useRender({ render, defaultTagName: "div", props: { ...props, className: styles.footer({ className }) } });
-}
+const DialogFooter = createPart("div", styles.footer, "Dialog.Footer");
 
 export interface DialogCloseProps extends Omit<BaseDialog.Close.Props, "className"> {
   /**

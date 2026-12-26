@@ -3,7 +3,13 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { createContext, useContext, useId, useState } from "react";
 import { tv } from "tailwind-variants";
-import { overlayLayer, overlayMotion, overlayPositionerProps } from "../overlay/overlay";
+import {
+  overlayLayer,
+  overlayMotion,
+  overlayPositionerProps,
+  splitOverlayPositionProps,
+  type OverlayPositionKey,
+} from "../overlay/overlay";
 
 const tooltipVariants = tv({
   slots: {
@@ -142,10 +148,7 @@ function TooltipTrigger({ "aria-describedby": describedBy, ...props }: TooltipTr
 
 export interface TooltipContentProps
   extends Omit<BaseTooltip.Popup.Props, "className" | "id">,
-    Pick<
-      BaseTooltip.Positioner.Props,
-      "side" | "align" | "sideOffset" | "alignOffset" | "collisionPadding" | "collisionAvoidance"
-    > {
+    Pick<BaseTooltip.Positioner.Props, OverlayPositionKey> {
   /**
    * Which side of the trigger to show the tooltip on. Flips to the opposite side when
    * it does not fit in the viewport.
@@ -177,23 +180,14 @@ export interface TooltipContentProps
  * user prefers reduced motion. `ref`, `className` and native props go to the bubble
  * (a `<div role="tooltip">`); its `id` is managed so the trigger can reference it.
  */
-function TooltipContent({
-  side,
-  align,
-  sideOffset,
-  alignOffset,
-  collisionPadding,
-  collisionAvoidance,
-  container,
-  className,
-  ...props
-}: TooltipContentProps) {
+function TooltipContent({ container, className, ...contentProps }: TooltipContentProps) {
   const { contentId } = useTooltipContext("Content");
+  const [position, props] = splitOverlayPositionProps(contentProps);
 
   return (
     <BaseTooltip.Portal container={container}>
       <BaseTooltip.Positioner
-        {...overlayPositionerProps({ side, align, sideOffset, alignOffset, collisionPadding, collisionAvoidance })}
+        {...overlayPositionerProps(position)}
         className={styles.positioner()}
       >
         <BaseTooltip.Popup role="tooltip" {...props} id={contentId} className={styles.popup({ className })} />

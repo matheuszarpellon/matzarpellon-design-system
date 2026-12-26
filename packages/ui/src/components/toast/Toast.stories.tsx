@@ -5,7 +5,7 @@ import { alertTones } from "../alert/alertTones";
 import { Button } from "../button/Button";
 import { reducedMotionDeclarations } from "../../test/reducedMotion";
 import { Toaster, type ToasterProps } from "./Toast";
-import { createToastManager, toast } from "./toastManager";
+import { createToastManager, toast, type ToastManager } from "./toastManager";
 
 /** A plain function, outside any React component, that calls the module-level API. */
 function notifySaved() {
@@ -334,16 +334,23 @@ export const CustomClassName: Story = {
   args: {
     manager: createToastManager(),
     className: "bottom-8",
+    toastClassName: "shadow-sm",
     "data-testid": "toaster",
     ref: (element: HTMLDivElement | null) => {
       classNameRef.current = element;
     },
   } as Story["args"],
-  play: async () => {
+  play: async ({ args }) => {
     const region = screen.getByRole("region", { name: "Notifications" });
     await expect(region).toHaveClass("bottom-8");
     await expect(region).not.toHaveClass("bottom-4");
     await expect(region).toHaveAttribute("data-testid", "toaster");
     await expect(classNameRef.current).toBe(region);
+
+    // `toastClassName` reaches every toast box, and wins over the default shadow.
+    (args.manager as ToastManager).add({ title: "Styled toast", timeout: 0 });
+    const box = (await screen.findByText("Styled toast")).closest("[data-tone]");
+    await expect(box).toHaveClass("shadow-sm");
+    await expect(box).not.toHaveClass("shadow-lg");
   },
 };

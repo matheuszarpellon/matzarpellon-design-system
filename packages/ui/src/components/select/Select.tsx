@@ -6,9 +6,17 @@ import type { ReactNode } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { controlVariants } from "../control/controlVariants";
 import { useFieldContext } from "../field/FieldContext";
-import { overlayLayer, overlayMotion, overlayPositionerProps } from "../overlay/overlay";
+import {
+  overlayLayer,
+  overlayList,
+  overlayMotion,
+  overlayPositionerProps,
+  splitOverlayPositionProps,
+  type OverlayPositionKey,
+} from "../overlay/overlay";
 
 const selectVariants = tv({
+  extend: overlayList,
   slots: {
     trigger: [
       "inline-flex w-full cursor-pointer items-center justify-between rounded-md text-left",
@@ -24,23 +32,17 @@ const selectVariants = tv({
     // Above a `Dialog` (modal layer), since a select is often used inside one (ADR 0017).
     positioner: [overlayLayer.popover, "outline-none"],
     popup: [
-      "min-w-(--anchor-width) max-w-(--available-width) rounded-md border border-border bg-surface-raised text-fg shadow-md outline-none",
+      "min-w-(--anchor-width) max-w-(--available-width)",
       overlayMotion({ kind: "pop", speed: "fast" }),
     ],
     list: "max-h-(--available-height) overflow-y-auto p-1 outline-none",
-    item: [
-      "flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-fg outline-none select-none",
-      "data-highlighted:bg-muted",
-      "data-disabled:cursor-not-allowed data-disabled:opacity-50",
-    ],
+    item: "cursor-pointer",
     itemText: "min-w-0 flex-1 truncate",
     itemIndicator: [
       "flex size-4 shrink-0 items-center justify-center text-primary-text",
       "[&_svg]:pointer-events-none [&_svg]:size-4",
     ],
     group: "flex flex-col",
-    groupLabel: "px-2 pt-2 pb-1 text-xs font-medium text-fg-muted",
-    separator: "-mx-1 my-1 h-px bg-border",
   },
   variants: {
     size: {
@@ -140,16 +142,7 @@ function SelectValue({ placeholder = "Select an option", className, ...props }: 
 
 export interface SelectContentProps
   extends Omit<BaseSelect.Popup.Props, "className">,
-    Pick<
-      BaseSelect.Positioner.Props,
-      | "side"
-      | "align"
-      | "sideOffset"
-      | "alignOffset"
-      | "collisionPadding"
-      | "collisionAvoidance"
-      | "alignItemWithTrigger"
-    > {
+    Pick<BaseSelect.Positioner.Props, OverlayPositionKey | "alignItemWithTrigger"> {
   /**
    * Which side of the trigger to show the list on. Flips to the opposite side when it
    * does not fit in the viewport.
@@ -189,22 +182,17 @@ export interface SelectContentProps
  * native props go to the popup box; the `role="listbox"` element is inside it.
  */
 function SelectContent({
-  side = "bottom",
-  align = "start",
-  sideOffset,
-  alignOffset,
-  collisionPadding,
-  collisionAvoidance,
   alignItemWithTrigger = false,
   container,
   className,
   children,
-  ...props
+  ...contentProps
 }: SelectContentProps) {
+  const [position, props] = splitOverlayPositionProps(contentProps);
   return (
     <BaseSelect.Portal container={container}>
       <BaseSelect.Positioner
-        {...overlayPositionerProps({ side, align, sideOffset, alignOffset, collisionPadding, collisionAvoidance })}
+        {...overlayPositionerProps(position, { side: "bottom", align: "start" })}
         alignItemWithTrigger={alignItemWithTrigger}
         className={styles.positioner()}
       >

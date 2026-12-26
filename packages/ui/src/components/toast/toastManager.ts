@@ -1,6 +1,7 @@
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import type { ReactNode } from "react";
 import { alertToneRoles, type AlertTone } from "../alert/alertTones";
+import { withoutUndefined } from "../../utils/withoutUndefined";
 
 /** The button a toast can offer, such as "Undo". Rendered as a small secondary `Button`. */
 export interface ToastActionOptions {
@@ -92,11 +93,6 @@ function priorityOf(tone: AlertTone) {
   return alertToneRoles[tone] === "alert" ? "high" : "low";
 }
 
-/** Copies the fields that are set, so `update` leaves the others untouched. */
-function definedFields<T extends object>(fields: T): Partial<T> {
-  return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)) as Partial<T>;
-}
-
 let lastId = 0;
 
 /**
@@ -124,7 +120,7 @@ export function createToastManager(): ToastManager {
   const manager: ToastManager = {
     add({ id = `mz-toast-${++lastId}`, tone = "info", icon, action, priority, ...options }) {
       return base.add({
-        ...definedFields(options),
+        ...withoutUndefined(options),
         id,
         type: tone,
         priority: priority ?? priorityOf(tone),
@@ -136,7 +132,7 @@ export function createToastManager(): ToastManager {
       base.update(id, (previous) => {
         const nextTone = tone ?? previous.data?.tone ?? "info";
         return {
-          ...definedFields(options),
+          ...withoutUndefined(options),
           type: nextTone,
           priority: priority ?? (tone ? priorityOf(tone) : previous.priority),
           data: { tone: nextTone, icon: icon !== undefined ? icon : previous.data?.icon },

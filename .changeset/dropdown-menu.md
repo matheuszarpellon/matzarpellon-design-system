@@ -8,4 +8,4 @@ Adiciona o `DropdownMenu`, um menu de ações aberto por um botão.
 - Enter, Espaço e seta para baixo abrem o menu pelo gatilho, as setas (e Home, End e a digitação do rótulo) navegam entre os itens, Enter aciona o item e Esc fecha e devolve o foco ao gatilho.
 - `DropdownMenu.Item` aceita `onClick`, `icon` (qualquer ícone, escondido dos leitores de tela), `disabled` (o item continua visível e anunciado como indisponível, mas as setas o pulam) e `tone="danger"` para ações destrutivas, com as cores de perigo.
 - `DropdownMenu.Shortcut` mostra o atalho de teclado do item sem entrar no nome acessível dele. Ele não registra o atalho: quem trata as teclas é o projeto.
-- Troca de lado quando não cabe na viewport, fica na camada do token `--mz-z-index-dropdown` e anima a entrada e a saída só com CSS, sem animação quando o usuário prefere reduzir movimento (ADR 0017).
+- Troca de lado quando não cabe na viewport, fica na camada do token `--mz-z-index-popover` (acima do Dialog, para funcionar dentro dele) e anima a entrada e a saída só com CSS, sem animação quando o usuário prefere reduzir movimento (ADR 0017).

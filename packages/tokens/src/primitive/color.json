@@ -3,6 +3,10 @@
     "$type": "color",
     "white": { "$value": "#ffffff" },
     "black": { "$value": "#000000" },
+    "black-alpha": {
+      "50": { "$value": "#00000080" },
+      "70": { "$value": "#000000b3" }
+    },
     "gray": {
       "50": { "$value": "#fafafa" },
       "100": { "$value": "#f4f4f5" },

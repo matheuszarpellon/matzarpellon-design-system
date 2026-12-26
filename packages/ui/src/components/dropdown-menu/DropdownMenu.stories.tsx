@@ -55,8 +55,8 @@ export const Default: Story = {
       "Archive",
     ]);
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(true, expect.anything());
-    // The positioner sits on the dropdown layer (`--mz-z-index-dropdown`).
-    const layer = getComputedStyle(document.documentElement).getPropertyValue("--mz-z-index-dropdown").trim();
+    // The positioner sits on the popover layer (`--mz-z-index-popover`), above a Dialog.
+    const layer = getComputedStyle(document.documentElement).getPropertyValue("--mz-z-index-popover").trim();
     await expect(getComputedStyle(menu.parentElement!).zIndex).toBe(layer);
 
     await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }));

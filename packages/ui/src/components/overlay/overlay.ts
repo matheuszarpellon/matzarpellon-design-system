@@ -1,4 +1,5 @@
 import { tv, type VariantProps } from "tailwind-variants";
+import { withoutUndefined } from "../../utils/withoutUndefined";
 
 /**
  * Shared building blocks for every overlay (Tooltip, Dialog, DropdownMenu, Select, Toast).
@@ -11,7 +12,10 @@ import { tv, type VariantProps } from "tailwind-variants";
  *   (`overlayMotion`).
  * - **Positioning**: the defaults for anchored popups, such as the gap to the trigger
  *   and the collision handling that flips the side when it does not fit
- *   (`overlayPositionerDefaults`).
+ *   (`overlayPositionerProps`, `splitOverlayPositionProps`).
+ *
+ * Lists of choices inside an overlay (DropdownMenu, Select) also share their panel,
+ * item, group label and separator styles (`overlayList`).
  */
 
 /**
@@ -46,7 +50,9 @@ export const overlayLayer = {
  *
  * - `pop` (default): fades and scales from the trigger, using the `--transform-origin`
  *   Base UI sets on anchored popups. For Tooltip, DropdownMenu and Select.
- * - `fade`: fades only. For backdrops and popups that are not anchored (Dialog, Toast).
+ * - `zoom`: fades and scales from the popup's center. For popups that are not anchored
+ *   to a trigger but appear in place (Dialog).
+ * - `fade`: fades only. For backdrops and for popups that should not grow (Toast).
  *
  * `speed` picks the motion duration token. The animation is turned off when the user
  * prefers reduced motion, and when Base UI marks the change as instant (`data-instant`,
@@ -65,6 +71,7 @@ export const overlayMotion = tv({
   variants: {
     kind: {
       pop: "origin-(--transform-origin) data-starting-style:scale-95 data-ending-style:scale-95",
+      zoom: "data-starting-style:scale-95 data-ending-style:scale-95",
       fade: "",
     },
     speed: {
@@ -81,8 +88,48 @@ export const overlayMotion = tv({
 
 export type OverlayMotionProps = VariantProps<typeof overlayMotion>;
 
+/** The positioning props every anchored overlay forwards to its Base UI `Positioner`. */
+const overlayPositionKeys = [
+  "side",
+  "align",
+  "sideOffset",
+  "alignOffset",
+  "collisionPadding",
+  "collisionAvoidance",
+] as const;
+
 /**
- * Default props for a Base UI `Positioner` (Tooltip, Popover, Menu, Select):
+ * The names of the positioning props an anchored overlay takes on its `Content` part.
+ * Pick them from the Base UI positioner props:
+ * `Pick<BaseMenu.Positioner.Props, OverlayPositionKey>`.
+ */
+export type OverlayPositionKey = (typeof overlayPositionKeys)[number];
+
+/**
+ * Splits a `Content` part's props into the positioning props (for the `Positioner`)
+ * and the rest (for the `Popup`).
+ *
+ * ```tsx
+ * const [position, popupProps] = splitOverlayPositionProps(props);
+ * ```
+ */
+export function splitOverlayPositionProps<Props extends object>(
+  props: Props,
+): [Pick<Props, Extract<keyof Props, OverlayPositionKey>>, Omit<Props, OverlayPositionKey>] {
+  const position: Record<string, unknown> = {};
+  const rest: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(props)) {
+    if ((overlayPositionKeys as readonly string[]).includes(key)) position[key] = value;
+    else rest[key] = value;
+  }
+  return [
+    position as Pick<Props, Extract<keyof Props, OverlayPositionKey>>,
+    rest as Omit<Props, OverlayPositionKey>,
+  ];
+}
+
+/**
+ * Default props for a Base UI `Positioner` (Tooltip, Menu, Select):
  *
  * - `sideOffset`: the gap between the trigger and the popup, in pixels. It matches the
  *   spacing scale (`2` × the 4px base unit).
@@ -90,8 +137,7 @@ export type OverlayMotionProps = VariantProps<typeof overlayMotion>;
  * - `collisionAvoidance`: flips to the opposite side when the popup does not fit on the
  *   requested one, and shifts it along the trigger to keep it in view.
  *
- * Overlays apply them through `overlayPositionerProps`, which lets the consumer's props
- * override any of them.
+ * Overlays apply them through `overlayPositionerProps`.
  */
 export const overlayPositionerDefaults = {
   sideOffset: 8,
@@ -100,17 +146,41 @@ export const overlayPositionerDefaults = {
 } as const;
 
 /**
- * The props for a Base UI `Positioner`: `overlayPositionerDefaults`, overridden by the
- * consumer's positioning props. An `undefined` prop keeps the default, so an overlay can
- * pass its props through without checking each one.
+ * The props for a Base UI `Positioner`, from the lowest priority to the highest:
+ * `overlayPositionerDefaults`, then the overlay's own defaults (for example
+ * `{ side: "bottom", align: "start" }` for a menu), then the consumer's props. An
+ * `undefined` consumer prop keeps the default, so an overlay can pass its props through
+ * without checking each one.
  *
  * ```tsx
- * <BaseTooltip.Positioner {...overlayPositionerProps({ side, sideOffset, align })} />
+ * <BaseMenu.Positioner {...overlayPositionerProps(position, { side: "bottom", align: "start" })} />
  * ```
  */
-export function overlayPositionerProps<T extends object>(consumerProps: T) {
-  const defined = Object.fromEntries(
-    Object.entries(consumerProps).filter(([, value]) => value !== undefined),
-  ) as Partial<T>;
-  return { ...overlayPositionerDefaults, ...defined };
+export function overlayPositionerProps<T extends object>(consumerProps: T, componentDefaults: Partial<T> = {}) {
+  return { ...overlayPositionerDefaults, ...componentDefaults, ...withoutUndefined(consumerProps) };
 }
+
+/**
+ * The shared look of a list of choices in an overlay (DropdownMenu, Select): the popup panel,
+ * the items (highlighted by the keyboard or the pointer, and disabled), the group
+ * labels and the separators. Each component extends it, adding classes to these slots
+ * (tailwind-variants merges a slot's classes) and its own slots on top.
+ *
+ * ```tsx
+ * const menu = tv({ extend: overlayList, slots: { shortcut: "…" } });
+ * ```
+ */
+export const overlayList = tv({
+  slots: {
+    popup: "rounded-md border border-border bg-surface-raised text-sm text-fg shadow-md outline-none",
+    item: [
+      "flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none",
+      "data-highlighted:bg-muted",
+      "data-disabled:cursor-not-allowed data-disabled:text-fg-disabled",
+    ],
+    // Any icon library works: every <svg> inside gets the same size.
+    icon: "inline-flex shrink-0 items-center [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+    groupLabel: "px-2 py-1.5 text-xs font-medium text-fg-muted",
+    separator: "-mx-1 my-1 h-px bg-border",
+  },
+});
