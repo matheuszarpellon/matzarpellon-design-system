@@ -239,6 +239,8 @@ export const KeyboardActivation: Story = {
     const button = canvas.getByRole("button", { name: "Button" });
     await userEvent.tab();
     await expect(button).toHaveFocus();
+    // The focus ring is visible: a solid outline, not only an outline width.
+    await expect(getComputedStyle(button).outlineStyle).toBe("solid");
     await userEvent.keyboard("{Enter}");
     await expect(args.onClick).toHaveBeenCalledTimes(1);
     await userEvent.keyboard(" ");

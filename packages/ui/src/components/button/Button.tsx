@@ -3,14 +3,19 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ReactNode } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
+import { focusRing } from "../control/focusRing";
 import { Spinner } from "../spinner/Spinner";
 
-const buttonVariants = tv({
+/**
+ * Button styles, shared with IconButton and the button-styled Link so they look the same.
+ * Internal: not exported from the package root.
+ */
+export const buttonVariants = tv({
   slots: {
     root: [
       "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap select-none",
       "transition-colors",
-      "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus",
+      focusRing,
       "data-disabled:cursor-not-allowed data-disabled:opacity-50",
       // Any icon library works: every <svg> inside the button gets the size for its `size`.
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
