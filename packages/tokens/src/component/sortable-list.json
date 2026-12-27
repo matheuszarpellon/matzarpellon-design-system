@@ -43,6 +43,18 @@
       "$description": "Width of the SortableList.Handle with size=\"slim\" (24px by default), a strip as tall as the item's row. Optional (ADR 0032): read with the fallback --spacing(6), resolved on the handle itself, so a theme that changes the grid in a class of an area reaches it.",
       "$extensions": { "com.matzarpellon": { "optional": true } }
     },
+    "handle-icon-width": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 5)",
+      "$description": "Width of the icon inside every SortableList.Handle (20px by default; 16px with size=\"sm\"). Optional (ADR 0032): read with the fallback --spacing(5), or --spacing(4) with size=\"sm\", resolved on the handle itself, so a theme that changes the grid in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "handle-icon-height": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 5)",
+      "$description": "Height of the icon inside every SortableList.Handle (20px by default; 16px with size=\"sm\"). Optional (ADR 0032): read with the fallback --spacing(5), or --spacing(4) with size=\"sm\", resolved on the handle itself, so a theme that changes the grid in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
     "handle-color": {
       "$type": "color",
       "$value": "{color.fg.muted}",

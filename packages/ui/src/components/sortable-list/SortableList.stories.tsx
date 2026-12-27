@@ -811,3 +811,63 @@ export const TouchImmediate: Story = {
     await expect(args.onValueCommitted).toHaveBeenCalledOnce();
   },
 };
+
+function handleIcons(canvasElement: HTMLElement) {
+  return Array.from(canvasElement.querySelectorAll<HTMLElement>("li [data-sortable-control='handle'] svg")).map((icon) => {
+    const rect = icon.getBoundingClientRect();
+    return [rect.width, rect.height];
+  });
+}
+
+/** Sem tema, o ícone da alça tem 16px no `sm` e 20px nos outros tamanhos. */
+export const HandleIconDefault: Story = {
+  render: () => <HandleSizes />,
+  play: async ({ canvasElement }) => {
+    await expect(handleIcons(canvasElement)).toEqual([
+      [16, 16],
+      [20, 20],
+      [20, 20],
+      [20, 20],
+    ]);
+  },
+};
+
+/**
+ * O tema muda a largura e a altura do ícone da alça com os tokens opcionais `--mz-sortable-list-handle-icon-width`
+ * e `--mz-sortable-list-handle-icon-height`, por exemplo para um ícone de 14×24 numa faixa de 20px.
+ */
+export const ThemedHandleIcon: Story = {
+  render: () => (
+    <HandleSizes
+      style={
+        {
+          "--mz-sortable-list-handle-width-slim": "1.25rem",
+          "--mz-sortable-list-handle-icon-width": "0.875rem",
+          "--mz-sortable-list-handle-icon-height": "1.5rem",
+        } as CSSProperties
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    for (const icon of handleIcons(canvasElement)) await expect(icon).toEqual([14, 24]);
+    await expect(handleBoxes(canvasElement)[3]![0]).toBe(20);
+  },
+};
+
+/** Num tema de área que muda só `--mz-spacing-base` (5px), o ícone acompanha: 20px no `sm` e 25px nos outros. */
+export const HandleIconAreaTheme: Story = {
+  render: () => (
+    <>
+      <style>{`.sortable-list-icon-area-grid { --mz-spacing-base: 0.3125rem; }`}</style>
+      <HandleSizes className="sortable-list-icon-area-grid" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(handleIcons(canvasElement)).toEqual([
+      [20, 20],
+      [25, 25],
+      [25, 25],
+      [25, 25],
+    ]);
+  },
+};

@@ -68,6 +68,7 @@ type FocusTarget = "previous" | "next" | "handle";
  *   --mz-sortable-list-handle-color (--mz-color-fg-muted),
  *   --mz-sortable-list-handle-size-sm, -md, -touch, --mz-sortable-list-handle-width-slim (Tailwind's size-8,
  *   size-10, size-11 and w-6),
+ *   --mz-sortable-list-handle-icon-width, -height (Tailwind's size-4 with size="sm", size-5 otherwise),
  *   --mz-sortable-list-move-button-radius, -shadow, -active-shadow, -active-translate (the Button tokens),
  *   --mz-sortable-list-move-button-border-width (--mz-border-width-control).
  */
@@ -111,13 +112,14 @@ const sortableListVariants = tv({
       list: { root: "flex flex-col gap-[var(--mz-sortable-list-list-gap,--spacing(2))]" },
       grid: { root: "grid grid-cols-2 gap-[var(--mz-sortable-list-grid-gap,--spacing(3))]" },
     },
-    // Optional component tokens, unset by default: Tailwind's size-8, size-10, size-11 and w-6.
+    // Optional component tokens, unset by default: Tailwind's size-8, size-10, size-11 and w-6 for the handle,
+    // size-4 (sm) and size-5 for its icon.
     size: {
-      sm: { handle: "size-[var(--mz-sortable-list-handle-size-sm,--spacing(8))] [&_svg]:size-4" },
-      md: { handle: "size-[var(--mz-sortable-list-handle-size-md,--spacing(10))] [&_svg]:size-5" },
-      touch: { handle: "size-[var(--mz-sortable-list-handle-size-touch,--spacing(11))] [&_svg]:size-5" },
+      sm: { handle: "size-[var(--mz-sortable-list-handle-size-sm,--spacing(8))] [&_svg]:w-[var(--mz-sortable-list-handle-icon-width,--spacing(4))] [&_svg]:h-[var(--mz-sortable-list-handle-icon-height,--spacing(4))]" },
+      md: { handle: "size-[var(--mz-sortable-list-handle-size-md,--spacing(10))] [&_svg]:w-[var(--mz-sortable-list-handle-icon-width,--spacing(5))] [&_svg]:h-[var(--mz-sortable-list-handle-icon-height,--spacing(5))]" },
+      touch: { handle: "size-[var(--mz-sortable-list-handle-size-touch,--spacing(11))] [&_svg]:w-[var(--mz-sortable-list-handle-icon-width,--spacing(5))] [&_svg]:h-[var(--mz-sortable-list-handle-icon-height,--spacing(5))]" },
       // A narrow strip as tall as the item's row, for a decorative grip at the edge of an item.
-      slim: { handle: "w-[var(--mz-sortable-list-handle-width-slim,--spacing(6))] self-stretch [&_svg]:size-5" },
+      slim: { handle: "w-[var(--mz-sortable-list-handle-width-slim,--spacing(6))] self-stretch [&_svg]:w-[var(--mz-sortable-list-handle-icon-width,--spacing(5))] [&_svg]:h-[var(--mz-sortable-list-handle-icon-height,--spacing(5))]" },
     },
     decorative: {
       false: {
