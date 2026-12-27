@@ -64,7 +64,7 @@ Dispara uma ação. Para navegar, use o \`Link\` com \`variant="button"\`, que a
 - \`primary-outline\`: contorno na cor primária. Use quando uma ação precisa se destacar das \`secondary\` sem competir com a \`primary\` preenchida.
 - \`danger-outline\`: contorno na cor de perigo. Use para a ação destrutiva **antes** da confirmação; a confirmação usa \`danger\`.
 - \`accent\`, \`accent-2\`, \`accent-3\`: preenchidas com as cores de destaque do tema (\`--mz-color-accent-*\`, [ADR 0029](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0029-accent-colors.md)). Use quando a marca separa ações por cor além da primária, por exemplo uma cor para "Pedir" e outra para "Limpar busca". A cor não basta para explicar a ação: o texto do botão precisa dizer o que ele faz.
-- \`link\`: um botão de texto sublinhado, para a ação discreta ao lado de outras ("Cancelar", "Limpar seleção"). Mantém a altura do tamanho (a área de toque continua), sem fundo, borda, sombra nem padding.
+- \`link\`: um botão de texto sublinhado, para a ação discreta ao lado de outras ("Cancelar", "Limpar seleção"). Mantém a altura do tamanho (a área de toque continua), sem fundo, borda, sombra nem padding. A distância do sublinhado vem do token opcional \`--mz-button-link-underline-offset\` (reserva \`2px\`).
 
 As variantes de contorno usam o token \`*-text\` na borda e no texto, e o \`*-subtle\` no fundo do hover: os pares passam no contraste WCAG AA nos dois modos, e um tema que troca a cor primária as ajusta sozinho.
 
@@ -72,7 +72,7 @@ As variantes de contorno usam o token \`*-text\` na borda e no texto, e o \`*-su
 
 \`sm\` 32px, \`md\` 40px, \`touch\` 44px, \`lg\` 48px e \`xl\` 52px. O \`touch\` é o \`md\` com a altura mínima de área de toque: prefira-o em telas de celular.
 
-O tema pode mapear cada tamanho para os da marca com tokens opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): \`--mz-button-height-<tamanho>\`, \`--mz-button-padding-x-<tamanho>\`, \`--mz-button-font-size-<tamanho>\`, \`--mz-button-radius-<tamanho>\` e \`--mz-button-shadow-<tamanho>\`. Eles não vêm declarados: enquanto o tema não os define, valem os valores acima, o \`--mz-button-radius\` e o \`--mz-button-shadow\`. Para um tamanho que cresce numa largura de tela, defina o token dentro de um \`@media\`:
+O tema pode mapear cada tamanho para os da marca com tokens opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): \`--mz-button-height-<tamanho>\`, \`--mz-button-padding-x-<tamanho>\`, \`--mz-button-font-size-<tamanho>\`, \`--mz-button-line-height-<tamanho>\`, \`--mz-button-radius-<tamanho>\` e \`--mz-button-shadow-<tamanho>\`. Eles não vêm declarados: enquanto o tema não os define, valem os valores acima, a entrelinha do passo de texto do tamanho (\`--mz-font-line-height-sm\` até o \`touch\`, \`--mz-font-line-height-base\` no \`lg\` e no \`xl\`), o \`--mz-button-radius\` e o \`--mz-button-shadow\`. A entrelinha é uma proporção do tamanho do texto (por exemplo \`1.2\`) e não muda a altura do botão, só a posição do texto dentro dele. Para um tamanho que cresce numa largura de tela, defina o token dentro de um \`@media\`:
 
 \`\`\`css
 :root {
@@ -87,6 +87,13 @@ O tema pode mapear cada tamanho para os da marca com tokens opcionais ([ADR 0032
 
 O \`IconButton\` usa a altura do tamanho como lado do quadrado.
 
+O \`--mz-button-height-<tamanho>\` aceita qualquer altura, e pode ser definido numa classe de uma área: um projeto com mais alturas que tamanhos (46, 50, 52, 54, 56 e 58px, por exemplo) define a altura de cada área onde ela é usada, sem mudar os cinco tamanhos do sistema:
+
+\`\`\`css
+.barra-do-pedido { --mz-button-height-lg: 3.125rem; } /* 50px */
+.vitrine { --mz-button-height-lg: 3.625rem; } /* 58px */
+\`\`\`
+
 **Borda nas variantes cheias**
 
 As variantes cheias (\`primary\`, \`danger\`, \`accent\`, \`accent-2\`, \`accent-3\`) não têm borda por padrão. \`--mz-button-filled-border-width\` (padrão \`0px\`) e \`--mz-button-filled-border-color\` (opcional, cai em \`--mz-color-border-strong\`) dão a elas a borda que as variantes de contorno já têm, por exemplo \`3px\` na cor do texto.
@@ -94,6 +101,21 @@ As variantes cheias (\`primary\`, \`danger\`, \`accent\`, \`accent-2\`, \`accent
 **Hover e desabilitado**
 
 O fundo do hover do \`secondary\`, do \`ghost\` e das variantes de contorno vem de tokens opcionais: \`--mz-button-secondary-hover-bg\`, \`--mz-button-ghost-hover-bg\`, \`--mz-button-primary-outline-hover-bg\` e \`--mz-button-danger-outline-hover-bg\`. Para um botão que não muda no hover, aponte cada um para o fundo em repouso da variante; nas cheias, faça o mesmo com os tokens semânticos \`*-hover\`. A opacidade do botão desabilitado vem de \`--mz-button-disabled-opacity\` (padrão \`0.5\`).
+
+**Renderizado como link**
+
+Com \`render={<a href="…" />}\`, cada variante mantém no hover a cor do texto que tem em repouso, então uma regra da página como \`a:hover { color: … }\` não pinta o botão. Num \`<button>\` nada muda. Uma regra da página fora de qualquer \`@layer\` ganha de qualquer utility do Tailwind, com ou sem isso: ponha-a no \`@layer base\`. Quem troca a cor do texto pela \`className\` passa também a do hover, \`className="text-primary-text [&[href]]:hover:text-primary-text"\`, que substitui a da variante.
+
+**Variante por largura de tela**
+
+A variante é uma só por botão. Para um botão que muda de variante numa largura de tela (um \`link\` no celular, um \`secondary\` no desktop), renderize os dois e mostre um de cada vez:
+
+\`\`\`tsx
+<Button variant="link" className="md:hidden" onClick={limpar}>Limpar filtros</Button>
+<Button variant="secondary" className="hidden md:inline-flex" onClick={limpar}>Limpar filtros</Button>
+\`\`\`
+
+O escondido fica com \`display: none\`: sai da árvore de acessibilidade e da ordem do Tab, então só um é anunciado. Se a mudança for só de tamanho, cor ou borda, prefira os tokens dentro de um \`@media\`, com um botão só.
 
 **Sobre fundo escuro**
 
@@ -482,6 +504,224 @@ export const LinkVariant: Story = {
     await expect(style.outlineStyle).toBe("solid");
     await userEvent.keyboard("{Enter}");
     await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** Every style rule of the page, also the ones nested in `@media`, `@layer` or `@supports`. */
+function cssRules(): CSSRule[] {
+  const walk = (rules: CSSRuleList): CSSRule[] =>
+    Array.from(rules).flatMap((rule) => ("cssRules" in rule ? [rule, ...walk((rule as CSSGroupingRule).cssRules)] : [rule]));
+  return Array.from(document.styleSheets).flatMap((sheet) => {
+    try {
+      return walk(sheet.cssRules);
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** The text color class of each variant at rest, which the hover keeps on a button rendered as a link. */
+const restText = {
+  primary: "text-primary-fg",
+  secondary: "text-fg",
+  ghost: "text-fg",
+  danger: "text-danger-fg",
+  "primary-outline": "text-primary-text",
+  "danger-outline": "text-danger-text",
+  accent: "text-accent-fg",
+  "accent-2": "text-accent-2-fg",
+  "accent-3": "text-accent-3-fg",
+  link: "text-[color:var(--mz-button-link-color,var(--mz-color-primary-text))]",
+} as const satisfies Record<(typeof variants)[number], string>;
+
+/**
+ * Optional line height per size, `--mz-button-line-height-<size>` (a ratio to the label size).
+ * Unset, each size keeps the line height of its semantic text step; here a wrapper sets `md`
+ * to 1, and a nested area changes the semantic `sm` line height, which reaches the `sm` button.
+ */
+export const LineHeightTokens: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args}>Default</Button>
+      <div className="contents" style={{ "--mz-button-line-height-md": "1" } as CSSProperties}>
+        <Button {...args}>Tight</Button>
+      </div>
+      <div className="contents" style={{ "--mz-font-line-height-sm": "2" } as CSSProperties}>
+        <Button {...args} size="sm">
+          Area theme
+        </Button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rem = rootFontSize();
+    const style = (name: string) => getComputedStyle(canvas.getByRole("button", { name }));
+    await expect(Number.parseFloat(style("Default").lineHeight)).toBeCloseTo(1.25 * rem, 1);
+    await expect(Number.parseFloat(style("Tight").lineHeight)).toBeCloseTo(0.875 * rem, 1);
+    // The fallback is read on the button, so a semantic changed in an area reaches it.
+    await expect(Number.parseFloat(style("Area theme").lineHeight)).toBeCloseTo(1.75 * rem, 1);
+    // The height does not change with the line height.
+    await expect(canvas.getByRole("button", { name: "Tight" }).getBoundingClientRect().height).toBeCloseTo(
+      2.5 * rem,
+      0,
+    );
+  },
+};
+
+/**
+ * Heights beyond the five sizes: `--mz-button-height-<size>` takes any value, and it can be set
+ * in a class of an area or inside a `@media`, so a project with more heights than sizes (46, 50,
+ * 52, 54, 56 and 58px here) maps each one where it is used. The five sizes do not change.
+ */
+export const CustomHeights: Story = {
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-3">
+      {[46, 50, 52, 54, 56, 58].map((px) => (
+        <div key={px} className="contents" style={{ "--mz-button-height-md": `${px / 16}rem` } as CSSProperties}>
+          <Button {...args}>{`${px}px`}</Button>
+        </div>
+      ))}
+      <Button {...args}>Default md</Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rem = rootFontSize();
+    for (const px of [46, 50, 52, 54, 56, 58]) {
+      const button = canvas.getByRole("button", { name: `${px}px` });
+      await expect(button.getBoundingClientRect().height).toBeCloseTo((px / 16) * rem, 0);
+    }
+    await expect(canvas.getByRole("button", { name: "Default md" }).getBoundingClientRect().height).toBeCloseTo(
+      2.5 * rem,
+      0,
+    );
+  },
+};
+
+/**
+ * A button rendered as a link (`render={<a href />}`) keeps the text color of its variant on
+ * hover, so a page rule such as `a:hover { color: … }` does not repaint it. At rest, and on a
+ * `<button>`, nothing changes.
+ */
+export const HoverTextOnLink: Story = {
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-3">
+      {variants.map((variant) => (
+        <Button key={variant} {...args} variant={variant} nativeButton={false} render={<a href={`#${variant}`} />}>
+          {variant}
+        </Button>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const variant of variants) {
+      const button = canvas.getByRole("button", { name: variant });
+      const rest = restText[variant];
+      await expect(button).toHaveClass(rest);
+      await expect(button).toHaveClass(`[&[href]]:hover:${rest}`);
+      await expect(getComputedStyle(button).color).toBe(colorOf(rest, "color"));
+    }
+    // Tailwind generated the hover rules, only for an element with `href`.
+    const hoverRules = cssRules().filter(
+      (rule) =>
+        rule instanceof CSSStyleRule &&
+        rule.selectorText.includes("[href]") &&
+        rule.selectorText.includes(":hover") &&
+        rule.style.color !== "",
+    );
+    await expect(hoverRules.length).toBeGreaterThanOrEqual(variants.length - 1);
+  },
+};
+
+/**
+ * A `className` that changes the text color of a button rendered as a link passes the hover
+ * color too (`[&[href]]:hover:text-…`), which replaces the variant's one.
+ */
+export const HoverTextOnLinkOverride: Story = {
+  render: (args) => (
+    <Button
+      {...args}
+      variant="ghost"
+      nativeButton={false}
+      render={<a href="#current" />}
+      className="text-primary-text [&[href]]:hover:text-primary-text"
+    >
+      Current
+    </Button>
+  ),
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Current" });
+    await expect(button).toHaveClass("[&[href]]:hover:text-primary-text");
+    await expect(button).not.toHaveClass("[&[href]]:hover:text-fg");
+    await expect(button).not.toHaveClass("text-fg");
+    await expect(getComputedStyle(button).color).toBe(colorOf("text-primary-text", "color"));
+  },
+};
+
+/** The `link` variant on the inverse surface keeps the inverse text color on hover. */
+export const HoverTextOnLinkInverse: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3 rounded-lg bg-inverse p-3">
+      <Button {...args} variant="link" surface="inverse" nativeButton={false} render={<a href="#clear" />}>
+        Clear selection
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Clear selection" });
+    const inverse = "text-[color:var(--mz-button-inverse-link-color,var(--mz-color-fg-inverse))]";
+    await expect(button).toHaveClass(`[&[href]]:hover:${inverse}`);
+    await expect(button).not.toHaveClass(`[&[href]]:hover:${restText.link}`);
+    await expect(getComputedStyle(button).color).toBe(colorOf("text-fg-inverse", "color"));
+  },
+};
+
+/**
+ * The underline offset of the `link` variant comes from the optional
+ * `--mz-button-link-underline-offset` (2px by default, as before).
+ */
+export const LinkUnderlineOffsetToken: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args} variant="link">
+        Default offset
+      </Button>
+      <div className="contents" style={{ "--mz-button-link-underline-offset": "0.25rem" } as CSSProperties}>
+        <Button {...args} variant="link">
+          Themed offset
+        </Button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rem = rootFontSize();
+    const style = (name: string) => getComputedStyle(canvas.getByRole("button", { name }));
+    await expect(style("Default offset").textUnderlineOffset).toBe("2px");
+    await expect(Number.parseFloat(style("Themed offset").textUnderlineOffset)).toBeCloseTo(0.25 * rem, 1);
+  },
+};
+
+/**
+ * A button that changes variant at a breakpoint: render two buttons, one per variant, and show
+ * one at a time with `md:hidden` and `hidden md:inline-flex`. The hidden one leaves the
+ * accessibility tree and the Tab order (`display: none`), so only one is announced.
+ */
+export const VariantByBreakpoint: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args} variant="link" className="md:hidden">
+        Clear filters
+      </Button>
+      <Button {...args} variant="secondary" className="hidden md:inline-flex">
+        Clear filters
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const wide = window.matchMedia("(min-width: 48rem)").matches;
+    const button = canvas.getByRole("button", { name: "Clear filters" });
+    await expect(canvas.getAllByRole("button", { name: "Clear filters" })).toHaveLength(1);
+    await expect(button).toHaveClass(wide ? "hidden" : "md:hidden");
+    await expect(getComputedStyle(button).display).not.toBe("none");
   },
 };
 
