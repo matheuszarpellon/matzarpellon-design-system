@@ -293,14 +293,8 @@ const plans = [
   { value: "team", name: "Team", description: "Shared workspaces and roles." },
 ];
 
-/**
- * `variant="card"` makes each option a bordered card, clickable anywhere. The chosen card
- * keeps the filled circle, so the choice does not rest on color alone, and gets a primary
- * border and tint. Keyboard focus rings the whole card.
- */
-export const Cards: Story = {
-  args: { variant: "card", defaultValue: "pro" },
-  render: (args: RadioGroupProps) => (
+function PlanCards(args: RadioGroupProps) {
+  return (
     <Radio.Group {...args} className="max-w-sm">
       <Radio.GroupLabel>Plan</Radio.GroupLabel>
       {plans.map((plan) => (
@@ -312,7 +306,17 @@ export const Cards: Story = {
         </Radio.Item>
       ))}
     </Radio.Group>
-  ),
+  );
+}
+
+/**
+ * `variant="card"` makes each option a bordered card, clickable anywhere. The chosen card
+ * keeps the filled circle, so the choice does not rest on color alone, and gets a primary
+ * border and tint. Keyboard focus rings the whole card.
+ */
+export const Cards: Story = {
+  args: { variant: "card", defaultValue: "pro" },
+  render: (args: RadioGroupProps) => <PlanCards {...args} />,
   play: async ({ args, canvas }) => {
     const pro = canvas.getByRole("radio", { name: /^Pro/ });
     const team = canvas.getByRole("radio", { name: /^Team/ });
@@ -404,10 +408,12 @@ export const ColorSwatches: Story = {
 
 /** The cards in dark mode, with the semantic tokens' dark values. */
 export const CardsDark: Story = {
-  ...Cards,
+  args: { variant: "card", defaultValue: "pro" },
   globals: { theme: "dark" },
   render: (args: RadioGroupProps) => (
-    <div className="bg-canvas p-4">{Cards.render!(args, {} as never)}</div>
+    <div className="bg-canvas p-4">
+      <PlanCards {...args} />
+    </div>
   ),
   play: async ({ canvas }) => {
     await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
