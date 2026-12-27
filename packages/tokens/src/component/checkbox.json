@@ -1,0 +1,16 @@
+{
+  "checkbox": {
+    "size": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 4)",
+      "$description": "Side of the Checkbox box, border included. A theme can change it inside a media query, for example 24px on phones and 26px on larger screens. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "icon-size": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 3)",
+      "$description": "Size of the Checkbox mark (the check, or the dash when indeterminate). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    }
+  }
+}
