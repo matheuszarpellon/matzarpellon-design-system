@@ -324,9 +324,11 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-action-bar-gap` | `calc(var(--mz-spacing-base) * 2)` (8px) | Espaço entre as ações da `ActionBar`. |
 | `--mz-action-bar-padding-x` | `calc(var(--mz-spacing-base) * 4)` (16px) | Recuo dos lados da `ActionBar`. |
 | `--mz-action-bar-padding-y` | `calc(var(--mz-spacing-base) * 3)` (12px) | Recuo de cima e de baixo da `ActionBar`. Embaixo, a área segura do aparelho é somada a ele. |
+| `--mz-alert-content-gap` | `calc(var(--mz-spacing-base) * 1)` (4px) | Espaço entre as partes do conteúdo do `Alert` (título, descrição e ações); com `iconPlacement="title"`, entre as linhas. |
 | `--mz-alert-font-size`, `--mz-alert-line-height` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)` | Tamanho e entrelinha do texto do `Alert`. A entrelinha é uma proporção do tamanho (por exemplo `1.45`). |
 | `--mz-alert-gap` | `calc(var(--mz-spacing-base) * 3)` | Espaço entre o ícone e o conteúdo do `Alert` (com `iconPlacement="title"`, entre o ícone e o título). |
 | `--mz-alert-padding` | `calc(var(--mz-spacing-base) * 4)` | Recuo interno do `Alert`, nos quatro lados. |
+| `--mz-alert-padding-x`, `-padding-y` | `var(--mz-alert-padding)` | Recuo do `Alert` nas laterais e em cima e embaixo. Sem valor, seguem o `--mz-alert-padding`, então o tema pode mudar só um eixo. |
 | `--mz-alert-radius` | `var(--mz-radius-md)` | Raio do `Alert`. |
 | `--mz-alert-title-font-family`, `-font-size`, `-font-weight` | `var(--mz-font-family-display)`, `var(--mz-font-size-sm)`, `var(--mz-font-weight-medium)` | Fonte, tamanho e peso do `Alert.Title`. Aponte a fonte para `var(--mz-font-family-sans)` para o título sair na fonte do corpo. |
 | `--mz-alert-<tom>-bg` | `var(--mz-color-<tom>-subtle)` | Fundo do `Alert` de cada tom (`info`, `success`, `warning`, `danger`), sem mudar o `subtle` que o `Badge` e outros também usam. |
@@ -384,13 +386,16 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-dialog-sheet-padding-top` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de cima da gaveta, abaixo do `breakpoint`. |
 | `--mz-dialog-title-font-size` | `var(--mz-font-size-lg)` | Tamanho do `Dialog.Title` e do `AlertDialog.Title`. Defina junto com a altura de linha. |
 | `--mz-dialog-title-line-height` | `var(--mz-font-line-height-lg)` | Altura de linha do `Dialog.Title` e do `AlertDialog.Title`. |
+| `--mz-empty-state-bg` | `transparent` | Fundo do `EmptyState`. Sem valor, não tem fundo. Aponte para um semântico de fundo, por exemplo `var(--mz-color-bg-surface)`, nos seletores de cada modo. |
 | `--mz-empty-state-border-color` | `var(--mz-color-border-strong)` | Borda tracejada do `EmptyState` com `variant="dashed"`. |
 | `--mz-empty-state-description-color` | `var(--mz-color-fg-muted)` | Cor do `EmptyState.Description`. |
 | `--mz-empty-state-description-font-size`, `-line-height` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)` | Tamanho e entrelinha do `EmptyState.Description`. |
 | `--mz-empty-state-padding-compact` | `calc(var(--mz-spacing-base) * 3)` | Recuo interno do `EmptyState` com `density="compact"`. A densidade padrão continua com `px-6 py-10`. |
 | `--mz-empty-state-radius` | `var(--mz-radius-lg)` | Raio do `EmptyState` (aparece com a borda tracejada). |
+| `--mz-empty-state-title-font-family` | `inherit` | Fonte do `EmptyState.Title`. Sem valor, é a fonte de onde ele está. Aponte para `var(--mz-font-family-display)` para o título sair na fonte de destaque. |
 | `--mz-error-summary-font-size`, `-line-height` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)` | Tamanho e entrelinha da descrição e dos links do `ErrorSummary`. |
 | `--mz-error-summary-gap` | `calc(var(--mz-spacing-base) * 3)` | Espaço entre o título, a descrição e a lista do `ErrorSummary`. |
+| `--mz-error-summary-link-color` | `var(--mz-color-danger-text)` | Cor dos links de erro (`ErrorSummary.Item`). Os marcadores da lista continuam na cor do perigo. |
 | `--mz-error-summary-link-font-weight` | `var(--mz-font-weight-medium)` | Peso dos links de erro (`ErrorSummary.Item`). |
 | `--mz-error-summary-padding-x`, `-padding-y` | `calc(var(--mz-spacing-base) * 4)` | Recuo interno do `ErrorSummary`, nas laterais e em cima e embaixo. |
 | `--mz-error-summary-radius` | `var(--mz-radius-md)` | Raio do `ErrorSummary`. |
