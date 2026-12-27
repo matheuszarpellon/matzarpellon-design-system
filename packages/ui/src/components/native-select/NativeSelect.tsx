@@ -14,7 +14,7 @@ import { useFieldContext } from "../field/FieldContext";
  */
 const nativeSelectVariants = tv({
   slots: {
-    root: "relative inline-flex w-full items-center rounded-(--mz-control-radius)",
+    root: "relative inline-flex w-full items-center rounded-[var(--mz-control-radius,var(--mz-radius-md))]",
     select: [
       "size-full min-w-0 cursor-pointer truncate rounded-[inherit] bg-transparent text-inherit outline-none",
       "disabled:cursor-not-allowed",
@@ -24,15 +24,15 @@ const nativeSelectVariants = tv({
       "[&_optgroup]:bg-surface [&_optgroup]:text-fg [&_option]:bg-surface [&_option]:text-fg",
     ],
     icon: [
-      "pointer-events-none absolute flex items-center text-(--mz-control-adornment-color)",
+      "pointer-events-none absolute flex items-center text-[color:var(--mz-control-adornment-color,var(--mz-color-fg-muted))]",
       "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     ],
   },
   variants: {
     size: {
-      sm: { select: "ps-(--mz-control-padding-x-sm)", icon: "end-(--mz-control-padding-x-sm)" },
-      md: { select: "ps-(--mz-control-padding-x-md)", icon: "end-(--mz-control-padding-x-md)" },
-      lg: { select: "ps-(--mz-control-padding-x-lg)", icon: "end-(--mz-control-padding-x-lg) [&_svg]:size-5" },
+      sm: { select: "ps-[var(--mz-control-padding-x-sm,--spacing(2.5))]", icon: "end-[var(--mz-control-padding-x-sm,--spacing(2.5))]" },
+      md: { select: "ps-[var(--mz-control-padding-x-md,--spacing(3))]", icon: "end-[var(--mz-control-padding-x-md,--spacing(3))]" },
+      lg: { select: "ps-[var(--mz-control-padding-x-lg,--spacing(4))]", icon: "end-[var(--mz-control-padding-x-lg,--spacing(4))] [&_svg]:size-5" },
     },
     /**
      * `false`: the browser's arrow is hidden (`appearance-none`) and the icon is drawn at the
@@ -45,12 +45,12 @@ const nativeSelectVariants = tv({
   },
   compoundVariants: [
     // Padding + icon (1rem, 1.25rem in lg) + gap, as the Input's end adornment.
-    { size: "sm", nativeArrow: false, class: { select: "pe-[calc(var(--mz-control-padding-x-sm)+--spacing(5.5))]" } },
-    { size: "md", nativeArrow: false, class: { select: "pe-[calc(var(--mz-control-padding-x-md)+--spacing(6))]" } },
-    { size: "lg", nativeArrow: false, class: { select: "pe-[calc(var(--mz-control-padding-x-lg)+--spacing(7))]" } },
-    { size: "sm", nativeArrow: true, class: { select: "pe-(--mz-control-padding-x-sm)" } },
-    { size: "md", nativeArrow: true, class: { select: "pe-(--mz-control-padding-x-md)" } },
-    { size: "lg", nativeArrow: true, class: { select: "pe-(--mz-control-padding-x-lg)" } },
+    { size: "sm", nativeArrow: false, class: { select: "pe-[calc(var(--mz-control-padding-x-sm,--spacing(2.5))+--spacing(5.5))]" } },
+    { size: "md", nativeArrow: false, class: { select: "pe-[calc(var(--mz-control-padding-x-md,--spacing(3))+--spacing(6))]" } },
+    { size: "lg", nativeArrow: false, class: { select: "pe-[calc(var(--mz-control-padding-x-lg,--spacing(4))+--spacing(7))]" } },
+    { size: "sm", nativeArrow: true, class: { select: "pe-[var(--mz-control-padding-x-sm,--spacing(2.5))]" } },
+    { size: "md", nativeArrow: true, class: { select: "pe-[var(--mz-control-padding-x-md,--spacing(3))]" } },
+    { size: "lg", nativeArrow: true, class: { select: "pe-[var(--mz-control-padding-x-lg,--spacing(4))]" } },
   ],
   defaultVariants: {
     size: "md",

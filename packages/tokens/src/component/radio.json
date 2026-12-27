@@ -3,12 +3,14 @@
     "pill-checked-bg": {
       "$type": "color",
       "$value": "{color.primary.default}",
-      "$description": "Background and border of the chosen option in a Radio.Group with variant=\"pill\"."
+      "$description": "Background and border of the chosen option in a Radio.Group with variant=\"pill\". Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "pill-checked-fg": {
       "$type": "color",
       "$value": "{color.primary.fg}",
-      "$description": "Text color of the chosen option in a Radio.Group with variant=\"pill\". Pair it with --mz-radio-pill-checked-bg for contrast in both modes."
+      "$description": "Text color of the chosen option in a Radio.Group with variant=\"pill\". Pair it with --mz-radio-pill-checked-bg for contrast in both modes. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     }
   }
 }

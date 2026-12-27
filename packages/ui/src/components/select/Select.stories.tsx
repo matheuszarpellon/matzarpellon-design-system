@@ -431,7 +431,7 @@ export const PillDarkMode: Story = {
 export const DefaultVariantUnchanged: Story = {
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole("combobox", { name: "Fruit" });
-    await expect(trigger).toHaveClass("rounded-(--mz-control-radius)", "w-full");
+    await expect(trigger).toHaveClass("rounded-[var(--mz-control-radius,var(--mz-radius-md))]", "w-full");
     // `--mz-control-radius` defaults to `--mz-radius-md` (6px).
     await expect(getComputedStyle(trigger).borderTopLeftRadius).toBe("6px");
     await expect(trigger).not.toHaveClass("rounded-full");

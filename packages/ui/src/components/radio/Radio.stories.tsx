@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type CSSProperties, type FormEvent } from "react";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
 import { Field } from "../field/Field";
 import { Radio, type RadioGroupProps } from "./Radio";
@@ -542,5 +542,42 @@ export const PillsDark: Story = {
   play: async ({ canvas }) => {
     await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     await expect(canvas.getByRole("radio", { name: "Sand" })).toBeChecked();
+  },
+};
+
+/**
+ * A theme set in a class of an area that changes the primary color pair. The pill's checked tokens are
+ * optional and fall back to `--mz-color-primary-default` and `--mz-color-primary-fg` on the pill
+ * itself, so the checked option follows the area.
+ */
+export const PillsAreaTheme: Story = {
+  args: { variant: "pill", name: "background", defaultValue: "sand" },
+  render: (args: RadioGroupProps) => (
+    <>
+      <style>{`.radio-area-theme {
+  --mz-color-primary-default: var(--mz-color-danger-default);
+  --mz-color-primary-fg: var(--mz-color-danger-fg);
+}`}</style>
+      <div className="radio-area-theme">
+        <BackgroundPills {...args} />
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const sandPill = canvas.getByRole("radio", { name: "Sand" }).closest("label")!;
+    const colorOf = (token: string) => {
+      const probe = document.createElement("span");
+      probe.style.color = `var(${token})`;
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    };
+    const danger = colorOf("--mz-color-danger-default");
+    await expect(danger).not.toBe(colorOf("--mz-color-primary-default"));
+    // The pill animates its colors (transition-colors) when it becomes checked.
+    await waitFor(() => expect(getComputedStyle(sandPill).backgroundColor).toBe(danger));
+    await expect(getComputedStyle(sandPill).borderTopColor).toBe(danger);
+    await expect(getComputedStyle(sandPill).color).toBe(colorOf("--mz-color-danger-fg"));
   },
 };

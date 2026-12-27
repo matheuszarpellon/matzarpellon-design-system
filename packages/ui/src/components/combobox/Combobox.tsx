@@ -18,13 +18,13 @@ const comboboxVariants = tv({
   extend: overlayList,
   slots: {
     // The visible box, styled like `Input`. The list is anchored to it and takes its width.
-    inputGroup: "inline-flex w-full cursor-text items-center rounded-(--mz-control-radius)",
+    inputGroup: "inline-flex w-full cursor-text items-center rounded-[var(--mz-control-radius,var(--mz-radius-md))]",
     input: [
       "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none",
       "placeholder:text-fg-muted disabled:cursor-not-allowed",
     ],
     adornment: [
-      "flex shrink-0 items-center text-(--mz-control-adornment-color) select-none",
+      "flex shrink-0 items-center text-[color:var(--mz-control-adornment-color,var(--mz-color-fg-muted))] select-none",
       "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     ],
     // Above a `Dialog` (modal layer), since a search is often used inside one (ADR 0017).
@@ -45,9 +45,9 @@ const comboboxVariants = tv({
   },
   variants: {
     size: {
-      sm: { inputGroup: "gap-1.5 px-(--mz-control-padding-x-sm)" },
-      md: { inputGroup: "gap-2 px-(--mz-control-padding-x-md)" },
-      lg: { inputGroup: "gap-2 px-(--mz-control-padding-x-lg)", adornment: "[&_svg]:size-5" },
+      sm: { inputGroup: "gap-1.5 px-[var(--mz-control-padding-x-sm,--spacing(2.5))]" },
+      md: { inputGroup: "gap-2 px-[var(--mz-control-padding-x-md,--spacing(3))]" },
+      lg: { inputGroup: "gap-2 px-[var(--mz-control-padding-x-lg,--spacing(4))]", adornment: "[&_svg]:size-5" },
       // A prominent search box, such as on a home page: 64px tall with large text.
       xl: { inputGroup: "h-16 gap-3 px-5 text-xl", adornment: "[&_svg]:size-6" },
     },

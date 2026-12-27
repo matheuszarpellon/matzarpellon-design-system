@@ -14,14 +14,14 @@ import { useFieldContext } from "../field/FieldContext";
  */
 const textareaVariants = tv({
   base: [
-    "block w-full resize-y rounded-(--mz-control-radius)",
+    "block w-full resize-y rounded-[var(--mz-control-radius,var(--mz-radius-md))]",
     "placeholder:text-fg-muted disabled:cursor-not-allowed disabled:resize-none",
   ],
   variants: {
     size: {
-      sm: "px-(--mz-control-padding-x-sm) py-1.5 text-(length:--mz-control-font-size-sm) leading-(--mz-font-line-height-sm)",
-      md: "px-(--mz-control-padding-x-md) py-2 text-(length:--mz-control-font-size-md) leading-(--mz-font-line-height-sm)",
-      lg: "px-(--mz-control-padding-x-lg) py-3 text-(length:--mz-control-font-size-lg) leading-(--mz-font-line-height-base)",
+      sm: "px-[var(--mz-control-padding-x-sm,--spacing(2.5))] py-1.5 text-[length:var(--mz-control-font-size-sm,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+      md: "px-[var(--mz-control-padding-x-md,--spacing(3))] py-2 text-[length:var(--mz-control-font-size-md,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+      lg: "px-[var(--mz-control-padding-x-lg,--spacing(4))] py-3 text-[length:var(--mz-control-font-size-lg,var(--mz-font-size-base))] leading-(--mz-font-line-height-base)",
     },
   },
   defaultVariants: {

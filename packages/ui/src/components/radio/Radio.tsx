@@ -65,8 +65,8 @@ const radioVariants = tv({
         label: [
           "inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-full border-(length:--mz-border-width-control) border-border-strong bg-surface px-3 py-1 font-medium transition-colors",
           "not-data-disabled:hover:border-border-hover",
-          "has-data-checked:border-(--mz-radio-pill-checked-bg) has-data-checked:bg-(--mz-radio-pill-checked-bg) has-data-checked:text-(--mz-radio-pill-checked-fg)",
-          "has-data-checked:not-data-disabled:hover:border-(--mz-radio-pill-checked-bg)",
+          "has-data-checked:border-[color:var(--mz-radio-pill-checked-bg,var(--mz-color-primary-default))] has-data-checked:bg-[color:var(--mz-radio-pill-checked-bg,var(--mz-color-primary-default))] has-data-checked:text-[color:var(--mz-radio-pill-checked-fg,var(--mz-color-primary-fg))]",
+          "has-data-checked:not-data-disabled:hover:border-[color:var(--mz-radio-pill-checked-bg,var(--mz-color-primary-default))]",
           cardFocusRing,
           "data-disabled:cursor-not-allowed",
         ],

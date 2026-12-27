@@ -18,4 +18,4 @@ Novidades opcionais:
 - `Input` com `clearable`: um botão no fim da caixa esvazia o valor (útil nas datas opcionais, que o seletor do iPhone não deixa apagar). Ele só aparece com valor, fora de desabilitado e só leitura, chama `onValueChange` com `""` e devolve o foco ao campo. O texto vem de `clearLabel` (padrão "Clear").
 - `NativeSelect` com `nativeArrow`: o navegador desenha a própria seta, em vez do ícone.
 
-Os tokens também aceitam referências dentro de um valor maior (`calc({spacing.base} * 10)`), que viram `var()` no CSS e acompanham o tema.
+Todos esses tokens, menos o `--mz-control-font-weight`, apontam para um token semântico, então são opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): não vêm no `tokens.css`, e os campos os leem com o valor de antes como reserva, resolvida no próprio elemento. Assim, um tema numa classe de uma área que muda a grade, o raio `md`, o degrau de texto ou a cor `fg-muted` continua chegando aos campos. O `--mz-control-font-weight` (`inherit`) continua declarado.

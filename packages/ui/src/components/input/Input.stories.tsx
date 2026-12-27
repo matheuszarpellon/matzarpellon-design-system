@@ -694,3 +694,37 @@ export const DefaultControlTokens: Story = {
     await expect(box.fontWeight).toBe("600");
   },
 };
+
+/**
+ * A theme set in a class of an area that changes only semantic tokens: the medium radius, the grid
+ * unit, the `sm` text step and the muted color. The `--mz-control-*` tokens are optional and fall back
+ * to them on the field itself, so it follows the area.
+ */
+export const AreaTheme: Story = {
+  render: (args) => (
+    <>
+      <style>{`.control-area-theme {
+  --mz-radius-md: 0px;
+  --mz-spacing-base: 0.3125rem;
+  --mz-font-size-sm: 0.9375rem;
+  --mz-color-fg-muted: var(--mz-color-fg-default);
+}`}</style>
+      <div className="control-area-theme w-72">
+        <Field.Root>
+          <Field.Label>Search</Field.Label>
+          <Input {...args} size="md" name="query" type="search" placeholder="Search…" startAdornment={<Search />} />
+        </Field.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search" });
+    const box = getComputedStyle(input.parentElement!);
+    await expect(box.borderTopLeftRadius).toBe("0px");
+    // 10 and 3 units of a 5px grid.
+    await expect(box.height).toBe("50px");
+    await expect(box.paddingLeft).toBe("15px");
+    await expect(box.fontSize).toBe("15px");
+    await expect(getComputedStyle(input.previousElementSibling!).color).toBe(box.color);
+  },
+};

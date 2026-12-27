@@ -10,28 +10,28 @@ import { useFieldContext } from "../field/FieldContext";
 /** Written out in full so Tailwind finds the classes. */
 const cellPadding = {
   sm: {
-    start: "-ms-(--mz-control-padding-x-sm) px-(--mz-control-padding-x-sm)",
-    end: "-me-(--mz-control-padding-x-sm) px-(--mz-control-padding-x-sm)",
+    start: "-ms-[var(--mz-control-padding-x-sm,--spacing(2.5))] px-[var(--mz-control-padding-x-sm,--spacing(2.5))]",
+    end: "-me-[var(--mz-control-padding-x-sm,--spacing(2.5))] px-[var(--mz-control-padding-x-sm,--spacing(2.5))]",
   },
   md: {
-    start: "-ms-(--mz-control-padding-x-md) px-(--mz-control-padding-x-md)",
-    end: "-me-(--mz-control-padding-x-md) px-(--mz-control-padding-x-md)",
+    start: "-ms-[var(--mz-control-padding-x-md,--spacing(3))] px-[var(--mz-control-padding-x-md,--spacing(3))]",
+    end: "-me-[var(--mz-control-padding-x-md,--spacing(3))] px-[var(--mz-control-padding-x-md,--spacing(3))]",
   },
   lg: {
-    start: "-ms-(--mz-control-padding-x-lg) px-(--mz-control-padding-x-lg)",
-    end: "-me-(--mz-control-padding-x-lg) px-(--mz-control-padding-x-lg)",
+    start: "-ms-[var(--mz-control-padding-x-lg,--spacing(4))] px-[var(--mz-control-padding-x-lg,--spacing(4))]",
+    end: "-me-[var(--mz-control-padding-x-lg,--spacing(4))] px-[var(--mz-control-padding-x-lg,--spacing(4))]",
   },
 };
 
 const inputVariants = tv({
   slots: {
-    root: "inline-flex w-full cursor-text items-center rounded-(--mz-control-radius)",
+    root: "inline-flex w-full cursor-text items-center rounded-[var(--mz-control-radius,var(--mz-radius-md))]",
     input: [
       "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none",
       "placeholder:text-fg-muted disabled:cursor-not-allowed",
     ],
     adornment: [
-      "flex shrink-0 items-center text-(--mz-control-adornment-color) select-none",
+      "flex shrink-0 items-center text-[color:var(--mz-control-adornment-color,var(--mz-color-fg-muted))] select-none",
       "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     ],
     // Set per side only for the cell adornments (see `adornmentVariant`).
@@ -45,9 +45,9 @@ const inputVariants = tv({
   },
   variants: {
     size: {
-      sm: { root: "gap-1.5 px-(--mz-control-padding-x-sm)" },
-      md: { root: "gap-2 px-(--mz-control-padding-x-md)" },
-      lg: { root: "gap-2 px-(--mz-control-padding-x-lg)", adornment: "[&_svg]:size-5" },
+      sm: { root: "gap-1.5 px-[var(--mz-control-padding-x-sm,--spacing(2.5))]" },
+      md: { root: "gap-2 px-[var(--mz-control-padding-x-md,--spacing(3))]" },
+      lg: { root: "gap-2 px-[var(--mz-control-padding-x-lg,--spacing(4))]", adornment: "[&_svg]:size-5" },
     },
     /**
      * How the adornments look. `inline` sits next to the value. `cell` fills the height of
@@ -59,8 +59,8 @@ const inputVariants = tv({
       cell: {
         root: "overflow-hidden",
         adornment: [
-          "self-stretch border-inherit bg-(--mz-control-adornment-cell-bg)",
-          "font-(--mz-control-adornment-cell-font-weight)",
+          "self-stretch border-inherit bg-[color:var(--mz-control-adornment-cell-bg,var(--mz-color-bg-muted))]",
+          "font-[number:var(--mz-control-adornment-cell-font-weight,var(--mz-font-weight-medium))]",
         ],
         startAdornment: "border-e-(length:--mz-border-width-control)",
         endAdornment: "border-s-(length:--mz-border-width-control)",

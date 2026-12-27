@@ -32,9 +32,9 @@ export const controlVariants = tv({
      * `text-sm`/`text-sm`/`text-base`); the line height is the one of the text step.
      */
     size: {
-      sm: "h-(--mz-control-height-sm) text-(length:--mz-control-font-size-sm) leading-(--mz-font-line-height-sm)",
-      md: "h-(--mz-control-height-md) text-(length:--mz-control-font-size-md) leading-(--mz-font-line-height-sm)",
-      lg: "h-(--mz-control-height-lg) text-(length:--mz-control-font-size-lg) leading-(--mz-font-line-height-base)",
+      sm: "h-[var(--mz-control-height-sm,--spacing(8))] text-[length:var(--mz-control-font-size-sm,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+      md: "h-[var(--mz-control-height-md,--spacing(10))] text-[length:var(--mz-control-font-size-md,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+      lg: "h-[var(--mz-control-height-lg,--spacing(12))] text-[length:var(--mz-control-font-size-lg,var(--mz-font-size-base))] leading-(--mz-font-line-height-base)",
     },
   },
 });
