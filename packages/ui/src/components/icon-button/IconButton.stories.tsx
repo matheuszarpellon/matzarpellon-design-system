@@ -4,13 +4,23 @@ import { useState } from "react";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { IconButton, type IconButtonProps } from "./IconButton";
 
-const variants = ["primary", "secondary", "ghost", "danger"] as const satisfies IconButtonProps["variant"][];
-const sizes = ["sm", "md", "lg"] as const satisfies IconButtonProps["size"][];
+const variants = [
+  "primary",
+  "secondary",
+  "ghost",
+  "danger",
+  "primary-outline",
+  "danger-outline",
+] as const satisfies IconButtonProps["variant"][];
+const sizes = ["sm", "md", "touch", "lg", "xl"] as const satisfies IconButtonProps["size"][];
 
-/** The side of each button size, in rem (`size-8`, `size-10`, `size-12`), matching the Button heights. */
-const sideRem = { sm: 2, md: 2.5, lg: 3 } as const;
+/**
+ * The side of each button size, in rem (`size-8`, `size-10`, `size-11`, `size-12`, `size-13`),
+ * matching the Button heights.
+ */
+const sideRem = { sm: 2, md: 2.5, touch: 2.75, lg: 3, xl: 3.25 } as const;
 /** The size Tailwind gives each icon, per button size (`size-4` = 1rem, `size-5` = 1.25rem). */
-const iconRem = { sm: 1, md: 1, lg: 1.25 } as const;
+const iconRem = { sm: 1, md: 1, touch: 1, lg: 1.25, xl: 1.25 } as const;
 
 function rootFontSize() {
   return Number.parseFloat(getComputedStyle(document.documentElement).fontSize);

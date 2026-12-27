@@ -1,4 +1,4 @@
-# 0024. Ampliação do escopo: navegação de app, barra de ações, seletor de mês e Progress empilhado
+# 0027. Ampliação do escopo: navegação de app, barra de ações, seletor de mês e Progress empilhado
 
 - Status: Aceito
 - Data: 2026-12-26
@@ -32,4 +32,4 @@ Todos seguem os ADRs [0005](0005-headless-base-ui.md), [0006](0006-component-api
 
 - O meu-dinheirinho pode trocar as próprias versões pelas do design system.
 - As listas da v2 do ADR 0015 passam a ser só DatePicker.
-- Novos componentes fora das listas dos ADRs 0015, 0019, 0020, 0021, 0022, 0023 e 0024 continuam precisando do acordo do autor.
+- Novos componentes fora das listas dos ADRs 0015, 0019, 0020, 0021, 0022, 0023, 0024 e 0027 continuam precisando do acordo do autor.

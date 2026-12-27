@@ -9,10 +9,10 @@ Vocabulário comum do design system MatZarpellon. Use estes termos exatamente as
 - **Style Dictionary**: a ferramenta de build que transforma o JSON DTCG nas saídas de cada plataforma (CSS hoje, Dart no futuro).
 - **Primitive token** (token primitivo): camada 1. Um valor bruto, sem significado (`color.blue.500`, `space.4`). Os componentes nunca usam diretamente.
 - **Semantic token** (token semântico): camada 2. Um token nomeado pela intenção de uso, que aponta para um primitivo (`color.bg.surface`, `color.text.danger`, `color.action.primary`). É a camada que os componentes consomem e que os temas sobrescrevem.
-- **Component token** (token de componente): camada 3, opcional. Um token restrito a um componente (`button.radius`), que por padrão aponta para um token semântico.
+- **Component token** (token de componente): camada 3, opcional. Um token restrito a um componente (`card.border-color`, ou `--mz-card-border-color` no CSS), que por padrão aponta para um token semântico. Existe só quando um tema precisa mudar um componente sem mudar o token semântico ([ADR 0025](docs/adr/0025-component-tokens.md)).
 - **Alias / reference**: um token cujo valor aponta para outro token (`{color.blue.500}`) em vez de ter um valor bruto.
 - **Prefixo `--mz-`**: o prefixo de toda CSS custom property do MatZarpellon (`--mz-color-bg-surface`), que evita colisão com o CSS do projeto.
-- **Theme** (tema): um conjunto de sobrescritas de tokens semânticos que dá a um projeto a própria marca (cores, raio, fonte). Temas nunca mexem em primitivos nem no código dos componentes.
+- **Theme** (tema): um conjunto de sobrescritas de tokens semânticos (e, quando preciso, de tokens de componente) que dá a um projeto a própria marca (cores, raio, fonte). Temas nunca mexem em primitivos nem no código dos componentes.
 - **Color mode** (modo de cor): claro ou escuro. Todo token semântico de cor tem um valor para cada modo.
 
 ## Componentes
@@ -25,6 +25,7 @@ Vocabulário comum do design system MatZarpellon. Use estes termos exatamente as
 - **Prop `render`**: o mecanismo de polimorfismo. Troca o elemento renderizado pelo componente, mantendo o comportamento, a semântica e o estilo (`<Dialog.Trigger render={<Button>Open</Button>} />`).
 - **Data attribute state** (estado em data attribute): atributos `data-*` (`data-open`, `data-disabled`) que a Base UI aplica para expor o estado, usados em estilo e animação.
 - **Overlay**: um componente que aparece por cima da página, num portal (Tooltip, Popover, Dialog, AlertDialog, Drawer, DropdownMenu, Select, Combobox, Toast). Todos seguem o mesmo padrão de camada, animação e posicionamento, definido em `components/overlay/overlay.ts` ([ADR 0017](docs/adr/0017-overlay-pattern.md)).
+- **Adornment** (adorno): ícone ou texto curto dentro da caixa de um campo, antes ou depois do valor (`startAdornment` e `endAdornment` do `Input`), como uma lupa, "R$" ou "kg". Não faz parte do valor nem do nome acessível; quando dá sentido ao valor, a unidade vai no rótulo ou o adorno é ligado ao campo por `aria-describedby`.
 - **Host project** (projeto consumidor): qualquer aplicação que instala e usa os pacotes do MatZarpellon.
 
 ## Processo

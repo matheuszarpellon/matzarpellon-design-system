@@ -2,7 +2,7 @@
 "@matzarpellon/ui": minor
 ---
 
-Adiciona componentes de estrutura de app ([ADR 0024](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0024-scope-extension-app-shell.md)):
+Adiciona componentes de estrutura de app ([ADR 0027](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0027-scope-extension-app-shell.md)):
 
 - **Sidebar**: menu lateral de navegação, composto (`Root`, `Header`, `Content`, `Group`, `GroupLabel`, `List`, `Item`, `Footer`), com a página atual marcada por `aria-current="page"` e itens que aceitam `render` (por exemplo, o `Link` do Next.js).
 - **BottomNav**: barra de navegação no rodapé para telas estreitas, com ícone e rótulo, área de toque de 44px, área segura do aparelho e `position` `fixed` ou `static`.

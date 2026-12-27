@@ -12,7 +12,9 @@ const iconButtonVariants = tv({
     size: {
       sm: "size-8",
       md: "size-10",
+      touch: "size-11",
       lg: "size-12",
+      xl: "size-13",
     },
   },
   defaultVariants: {

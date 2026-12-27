@@ -4,8 +4,15 @@ import { expect, fn, userEvent } from "storybook/test";
 import { Button } from "../button/Button";
 import { Link, type LinkProps } from "./Link";
 
-const buttonVariants = ["primary", "secondary", "ghost", "danger"] as const satisfies LinkProps["buttonVariant"][];
-const sizes = ["sm", "md", "lg"] as const satisfies LinkProps["size"][];
+const buttonVariants = [
+  "primary",
+  "secondary",
+  "ghost",
+  "danger",
+  "primary-outline",
+  "danger-outline",
+] as const satisfies LinkProps["buttonVariant"][];
+const sizes = ["sm", "md", "touch", "lg", "xl"] as const satisfies LinkProps["size"][];
 
 const meta = {
   title: "Navigation/Link",

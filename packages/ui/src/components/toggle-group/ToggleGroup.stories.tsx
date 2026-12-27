@@ -192,13 +192,16 @@ export const DisabledGroup: Story = {
   },
 };
 
-/** The three sizes match the Button heights: 32, 40 and 48 pixels. */
+/**
+ * The three sizes match the Button heights: 32, 40 and 48 pixels (the item height for
+ * `ghost` and `chip`, the track height for `outline` and `segmented`).
+ */
 export const Sizes: Story = {
   args: { "aria-label": "View" },
   render: (args) => (
     <div className="flex flex-col items-start gap-4">
       {(["sm", "md", "lg"] as const).map((size) =>
-        (["outline", "ghost"] as const).map((variant) => (
+        (["outline", "ghost", "segmented", "chip"] as const).map((variant) => (
           <ToggleGroup.Root
             key={`${size}-${variant}`}
             {...args}
@@ -218,12 +221,17 @@ export const Sizes: Story = {
   play: async ({ canvas }) => {
     const heights = { sm: 32, md: 40, lg: 48 };
     for (const [size, height] of Object.entries(heights)) {
-      for (const variant of ["outline", "ghost"]) {
+      for (const variant of ["outline", "ghost", "segmented", "chip"]) {
         const group = canvas.getByTestId(`${size}-${variant}`);
         await expect(group.getBoundingClientRect().height).toBe(height);
       }
-      const ghostItem = canvas.getByTestId(`${size}-ghost`).querySelector("button");
-      await expect(ghostItem?.getBoundingClientRect().height).toBe(height);
+      for (const variant of ["ghost", "chip"]) {
+        const item = canvas.getByTestId(`${size}-${variant}`).querySelector("button");
+        await expect(item?.getBoundingClientRect().height).toBe(height);
+      }
+      // Segmented items fill the track inside its 4px padding.
+      const segmentedItem = canvas.getByTestId(`${size}-segmented`).querySelector("button");
+      await expect(segmentedItem?.getBoundingClientRect().height).toBe(height - 8);
     }
   },
 };
@@ -236,6 +244,246 @@ export const Ghost: Story = {
     const group = canvas.getByRole("group", { name: "View" });
     await expect(getComputedStyle(group).borderTopWidth).toBe("0px");
     await expect(canvas.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+  },
+};
+
+/**
+ * `variant="segmented"`: equal-width items on a muted track; the pressed item is a raised
+ * surface with a shadow. Meant for two to four mutually exclusive options, with single
+ * selection.
+ */
+export const Segmented: Story = {
+  args: { variant: "segmented", defaultValue: ["expense"], onValueChange: fn(), "aria-label": "Transaction type" },
+  render: (args) => (
+    <ToggleGroup.Root {...args}>
+      <ToggleGroup.Item value="expense">Expense</ToggleGroup.Item>
+      <ToggleGroup.Item value="income">Income</ToggleGroup.Item>
+      <ToggleGroup.Item value="transfer">Transfer between accounts</ToggleGroup.Item>
+    </ToggleGroup.Root>
+  ),
+  play: async ({ args, canvas }) => {
+    const expense = canvas.getByRole("button", { name: "Expense" });
+    const income = canvas.getByRole("button", { name: "Income" });
+    const transfer = canvas.getByRole("button", { name: "Transfer between accounts" });
+    await expect(expense).toHaveAttribute("aria-pressed", "true");
+
+    // Every item is as wide as the widest one.
+    const width = transfer.getBoundingClientRect().width;
+    await expect(expense.getBoundingClientRect().width).toBeCloseTo(width, 0);
+    await expect(income.getBoundingClientRect().width).toBeCloseTo(width, 0);
+
+    // Only the pressed item is raised.
+    await expect(getComputedStyle(expense).boxShadow).not.toBe("none");
+    await expect(getComputedStyle(income).boxShadow).toBe("none");
+
+    await userEvent.click(income);
+    await expect(income).toHaveAttribute("aria-pressed", "true");
+    await expect(expense).toHaveAttribute("aria-pressed", "false");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["income"], expect.anything());
+  },
+};
+
+/** With `className="w-full"` the track fills its container and the items share it equally. */
+export const SegmentedFullWidth: Story = {
+  args: { variant: "segmented", defaultValue: ["expense"], "aria-label": "Transaction type", className: "w-full" },
+  render: (args) => (
+    <div className="w-80" data-testid="container">
+      <ToggleGroup.Root {...args}>
+        <ToggleGroup.Item value="expense">Expense</ToggleGroup.Item>
+        <ToggleGroup.Item value="income">Income</ToggleGroup.Item>
+      </ToggleGroup.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const container = canvas.getByTestId("container").getBoundingClientRect().width;
+    const group = canvas.getByRole("group", { name: "Transaction type" });
+    await expect(group.getBoundingClientRect().width).toBe(container);
+    const [first, second] = canvas.getAllByRole("button");
+    await expect(first?.getBoundingClientRect().width).toBeCloseTo(second?.getBoundingClientRect().width ?? 0, 0);
+  },
+};
+
+/**
+ * Segmented keyboard: Tab focuses one item, the arrow keys move between items, Space or
+ * Enter presses the focused one, and the focus ring stays visible inside the track.
+ */
+export const SegmentedKeyboardNavigation: Story = {
+  args: { variant: "segmented", defaultValue: ["expense"], "aria-label": "Transaction type" },
+  render: (args) => (
+    <div className="flex items-center gap-4">
+      <button type="button">Before</button>
+      <ToggleGroup.Root {...args}>
+        <ToggleGroup.Item value="expense">Expense</ToggleGroup.Item>
+        <ToggleGroup.Item value="income">Income</ToggleGroup.Item>
+      </ToggleGroup.Root>
+      <button type="button">After</button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const expense = canvas.getByRole("button", { name: "Expense" });
+    const income = canvas.getByRole("button", { name: "Income" });
+
+    await userEvent.click(canvas.getByRole("button", { name: "Before" }));
+    await userEvent.tab();
+    await expect(expense).toHaveFocus();
+    await expect(getComputedStyle(expense).outlineStyle).toBe("solid");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(income).toHaveFocus();
+    await expect(getComputedStyle(income).outlineStyle).toBe("solid");
+    await userEvent.keyboard(" ");
+    await expect(income).toHaveAttribute("aria-pressed", "true");
+    await expect(expense).toHaveAttribute("aria-pressed", "false");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(expense).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(expense).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
+  },
+};
+
+/**
+ * `variant="chip"`: rounded pills; the pressed one gets a primary background and border.
+ * With single selection, pressing a chip releases the one pressed before.
+ */
+export const Chip: Story = {
+  args: { variant: "chip", defaultValue: ["food"], onValueChange: fn(), "aria-label": "Category" },
+  render: (args) => (
+    <ToggleGroup.Root {...args}>
+      <ToggleGroup.Item value="food">Food</ToggleGroup.Item>
+      <ToggleGroup.Item value="transport">Transport</ToggleGroup.Item>
+      <ToggleGroup.Item value="health">Health</ToggleGroup.Item>
+    </ToggleGroup.Root>
+  ),
+  play: async ({ args, canvas }) => {
+    const food = canvas.getByRole("button", { name: "Food" });
+    const transport = canvas.getByRole("button", { name: "Transport" });
+    // Screen readers announce the state through aria-pressed.
+    await expect(food).toHaveAttribute("aria-pressed", "true");
+    await expect(transport).toHaveAttribute("aria-pressed", "false");
+    await expect(getComputedStyle(food).borderTopColor).not.toBe(getComputedStyle(transport).borderTopColor);
+
+    await userEvent.click(transport);
+    await expect(transport).toHaveAttribute("aria-pressed", "true");
+    await expect(food).toHaveAttribute("aria-pressed", "false");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["transport"], expect.anything());
+  },
+};
+
+/** Chips with `multiple`: each chip is pressed and released on its own. */
+export const ChipMultiple: Story = {
+  args: { variant: "chip", multiple: true, defaultValue: ["mon", "wed"], onValueChange: fn(), "aria-label": "Weekdays" },
+  render: (args) => (
+    <ToggleGroup.Root {...args}>
+      {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
+        <ToggleGroup.Item key={day} value={day.toLowerCase()}>
+          {day}
+        </ToggleGroup.Item>
+      ))}
+    </ToggleGroup.Root>
+  ),
+  play: async ({ args, canvas }) => {
+    const mon = canvas.getByRole("button", { name: "Mon" });
+    const fri = canvas.getByRole("button", { name: "Fri" });
+    await userEvent.click(fri);
+    await expect(fri).toHaveAttribute("aria-pressed", "true");
+    await expect(mon).toHaveAttribute("aria-pressed", "true");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["mon", "wed", "fri"], expect.anything());
+
+    await userEvent.click(mon);
+    await expect(mon).toHaveAttribute("aria-pressed", "false");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["wed", "fri"], expect.anything());
+  },
+};
+
+const categories = [
+  "Food",
+  "Groceries",
+  "Transport",
+  "Health",
+  "Housing",
+  "Education",
+  "Leisure",
+  "Clothing",
+  "Pets",
+  "Gifts",
+  "Subscriptions",
+  "Travel",
+];
+
+/** Many chips wrap onto more lines inside a narrow container. */
+export const ChipWrapping: Story = {
+  args: { variant: "chip", defaultValue: ["groceries"], "aria-label": "Category" },
+  render: (args) => (
+    <div className="w-72">
+      <ToggleGroup.Root {...args}>
+        {categories.map((category) => (
+          <ToggleGroup.Item key={category} value={category.toLowerCase()}>
+            {category}
+          </ToggleGroup.Item>
+        ))}
+      </ToggleGroup.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const first = canvas.getByRole("button", { name: "Food" });
+    const last = canvas.getByRole("button", { name: "Travel" });
+    await expect(last.getBoundingClientRect().top).toBeGreaterThan(first.getBoundingClientRect().bottom);
+    const group = canvas.getByRole("group", { name: "Category" });
+    await expect(group.getBoundingClientRect().width).toBeLessThanOrEqual(288);
+  },
+};
+
+/**
+ * Chip keyboard: the arrow keys follow the reading order across the wrapped lines (and
+ * wrap at the ends), Space or Enter presses or releases the focused chip.
+ */
+export const ChipKeyboardNavigation: Story = {
+  args: { variant: "chip", multiple: true, "aria-label": "Category" },
+  render: (args) => (
+    <div className="flex w-72 flex-col items-start gap-4">
+      <button type="button">Before</button>
+      <ToggleGroup.Root {...args}>
+        {categories.map((category) => (
+          <ToggleGroup.Item key={category} value={category.toLowerCase()}>
+            {category}
+          </ToggleGroup.Item>
+        ))}
+      </ToggleGroup.Root>
+      <button type="button">After</button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const chips = categories.map((name) => canvas.getByRole("button", { name }));
+    const [food, groceries] = chips as [HTMLElement, HTMLElement];
+    const travel = chips.at(-1) as HTMLElement;
+
+    await userEvent.click(canvas.getByRole("button", { name: "Before" }));
+    await userEvent.tab();
+    await expect(food).toHaveFocus();
+    await expect(getComputedStyle(food).outlineStyle).toBe("solid");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(travel).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await expect(groceries).toHaveFocus();
+
+    await userEvent.keyboard(" ");
+    await expect(groceries).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard("{ArrowLeft}{Enter}");
+    await expect(food).toHaveAttribute("aria-pressed", "true");
+    await expect(groceries).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard(" ");
+    await expect(food).toHaveAttribute("aria-pressed", "false");
+
+    // Every chip after a line break is reached with ArrowRight too.
+    for (const chip of chips.slice(1)) {
+      await userEvent.keyboard("{ArrowRight}");
+      await expect(chip).toHaveFocus();
+    }
+
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
   },
 };
 
@@ -273,19 +521,20 @@ export const Controlled: Story = {
   },
 };
 
-/** Both variants in dark mode: borders, text and the pressed state come from semantic tokens. */
+/** Every variant in dark mode: borders, text and the pressed state come from semantic tokens. */
 export const DarkMode: Story = {
   args: { defaultValue: ["grid"], "aria-label": "View" },
   globals: { theme: "dark" },
   render: (args) => (
     <div className="flex flex-col items-start gap-4 rounded-lg bg-canvas p-6">
-      {Default.render?.(args, {} as never)}
-      {Default.render?.({ ...args, variant: "ghost", "aria-label": "View ghost" }, {} as never)}
+      {(["outline", "ghost", "segmented", "chip"] as const).map((variant) => (
+        <div key={variant}>{Default.render?.({ ...args, variant, "aria-label": `View ${variant}` }, {} as never)}</div>
+      ))}
     </div>
   ),
   play: async ({ canvas }) => {
     const pressed = canvas.getAllByRole("button", { pressed: true });
-    await expect(pressed).toHaveLength(2);
+    await expect(pressed).toHaveLength(4);
   },
 };
 
