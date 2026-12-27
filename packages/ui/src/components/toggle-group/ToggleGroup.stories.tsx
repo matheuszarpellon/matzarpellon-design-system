@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, LayoutGrid, List, Underline } from "lucide-react";
-import { createRef, useState } from "react";
+import { createRef, useState, type CSSProperties } from "react";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { ToggleGroup, toggleGroupTones, type ToggleGroupRootProps } from "./ToggleGroup";
 
@@ -516,6 +516,99 @@ function ControlledToggleGroup(props: ToggleGroupRootProps) {
     </div>
   );
 }
+
+/**
+ * Test: by default a chip is a pill with medium text, the Button height of its size and,
+ * when not pressed, the strong border color.
+ */
+export const ChipDefaultTokens: Story = {
+  args: { variant: "chip", defaultValue: ["food"], "aria-label": "Category" },
+  render: Chip.render,
+  play: async ({ canvas }) => {
+    const strong = colorOf("border-border-strong", "borderTopColor");
+    const transport = getComputedStyle(canvas.getByRole("button", { name: "Transport" }));
+    await expect(transport.borderTopColor).toBe(strong);
+    await expect(transport.fontWeight).toBe("500");
+    await expect(transport.height).toBe("40px");
+    await expect(parseFloat(transport.borderTopLeftRadius)).toBeGreaterThan(1000);
+  },
+};
+
+/** A theme's chip tokens, set here on a wrapper as a theme sets them on \`:root\`. */
+const themedChips = {
+  "--mz-toggle-group-chip-radius": "var(--mz-radius-xl)",
+  "--mz-toggle-group-chip-min-height": "2.75rem",
+  "--mz-toggle-group-chip-font-weight": "var(--mz-font-weight-extrabold)",
+  "--mz-toggle-group-chip-border-color": "var(--mz-color-bg-surface)",
+} as CSSProperties;
+
+/**
+ * A theme reshapes the chips through the ToggleGroup tokens, with no \`className\`:
+ * \`--mz-toggle-group-chip-radius\`, \`--mz-toggle-group-chip-min-height\` (here 44px),
+ * \`--mz-toggle-group-chip-font-weight\` and \`--mz-toggle-group-chip-border-color\` (the
+ * border of a chip that is not pressed; a pressed one keeps the border of its tone).
+ */
+export const ChipThemedTokens: Story = {
+  args: { variant: "chip", tone: "inverse", defaultValue: ["food"], "aria-label": "Category" },
+  render: (args) => <div style={themedChips}>{Chip.render?.(args, {} as never)}</div>,
+  play: async ({ canvas }) => {
+    const surface = colorOf("border-surface", "borderTopColor");
+    const radius = getComputedStyle(document.documentElement).getPropertyValue("--mz-radius-xl").trim();
+    const food = getComputedStyle(canvas.getByRole("button", { name: "Food" }));
+    const transport = getComputedStyle(canvas.getByRole("button", { name: "Transport" }));
+    await expect(transport.borderTopColor).toBe(surface);
+    await expect(food.borderTopColor).not.toBe(surface);
+    await expect(transport.fontWeight).toBe("800");
+    await expect(transport.height).toBe("44px");
+    await expect(transport.borderTopLeftRadius).toBe(`${parseFloat(radius) * 16}px`);
+  },
+};
+
+/**
+ * \`itemMinWidth\` gives every item the same minimum width, for short options such as
+ * numbers. An item's own \`style\` still wins.
+ */
+export const ItemMinWidth: Story = {
+  args: { variant: "chip", itemMinWidth: "3.25rem", defaultValue: ["12"], "aria-label": "Per page" },
+  render: (args) => (
+    <ToggleGroup.Root {...args}>
+      <ToggleGroup.Item value="12">12</ToggleGroup.Item>
+      <ToggleGroup.Item value="24">24</ToggleGroup.Item>
+      <ToggleGroup.Item value="48" style={{ minWidth: "4rem" }}>
+        48
+      </ToggleGroup.Item>
+      <ToggleGroup.Item value="all" style={() => ({ color: "inherit" })}>
+        All products
+      </ToggleGroup.Item>
+    </ToggleGroup.Root>
+  ),
+  play: async ({ canvas }) => {
+    const twelve = canvas.getByRole("button", { name: "12" });
+    await expect(twelve.getBoundingClientRect().width).toBe(52);
+    await expect(canvas.getByRole("button", { name: "24" }).getBoundingClientRect().width).toBe(52);
+    await expect(canvas.getByRole("button", { name: "48" }).getBoundingClientRect().width).toBe(64);
+    const all = canvas.getByRole("button", { name: "All products" });
+    await expect(getComputedStyle(all).minWidth).toBe("52px");
+    await expect(all.getBoundingClientRect().width).toBeGreaterThan(52);
+    await userEvent.click(canvas.getByRole("button", { name: "24" }));
+    await expect(canvas.getByRole("button", { name: "24" })).toHaveAttribute("aria-pressed", "true");
+  },
+};
+
+/** Test: without \`itemMinWidth\`, items have no minimum width of their own. */
+export const NoItemMinWidth: Story = {
+  args: { variant: "chip", "aria-label": "Per page" },
+  render: (args) => (
+    <ToggleGroup.Root {...args}>
+      <ToggleGroup.Item value="12">12</ToggleGroup.Item>
+    </ToggleGroup.Root>
+  ),
+  play: async ({ canvas }) => {
+    const item = canvas.getByRole("button", { name: "12" });
+    await expect(item.style.minWidth).toBe("");
+    await expect(item.getBoundingClientRect().width).toBeLessThan(52);
+  },
+};
 
 /** The parent owns the pressed items through `value` and `onValueChange`. */
 export const Controlled: Story = {
