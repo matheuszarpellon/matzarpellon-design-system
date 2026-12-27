@@ -6,23 +6,41 @@ import { createPart, type PartProps } from "../../utils/createPart";
 
 const emptyStateVariants = tv({
   slots: {
-    root: "flex flex-col items-center gap-4 rounded-lg px-6 py-10 text-center text-fg",
+    root: "flex flex-col rounded-(--mz-empty-state-radius) text-fg",
     media: "flex shrink-0 items-center justify-center",
     // The text block keeps a readable line length even when the root is wide.
     title: "max-w-prose text-lg font-semibold text-fg",
-    description: "max-w-prose text-sm text-fg-muted",
-    actions: "flex flex-wrap items-center justify-center gap-2",
+    description: [
+      "max-w-prose text-(length:--mz-empty-state-description-font-size) leading-(--mz-empty-state-description-line-height)",
+      "text-(--mz-empty-state-description-color)",
+    ],
+    // Follows the root's alignment (data-align), since it is a part of its own.
+    actions: "flex flex-wrap items-center justify-center gap-2 in-data-[align=start]:justify-start",
   },
   variants: {
     variant: {
       // No frame: the empty state blends into the area it fills.
       plain: { root: "" },
       // A dashed border marks the area as a placeholder, like an empty list or drop zone.
-      dashed: { root: "border-(length:--mz-border-width-default) border-dashed border-border-strong" },
+      dashed: { root: "border-(length:--mz-border-width-default) border-dashed border-(--mz-empty-state-border-color)" },
+    },
+    align: {
+      // Centered: the empty state fills a large area, such as a page or a whole list.
+      center: { root: "items-center text-center" },
+      // Aligned to the start, like the content around it, such as a section of a form.
+      start: { root: "items-start text-start" },
+    },
+    density: {
+      // Room around the content, for an empty page or list.
+      default: { root: "gap-4 px-6 py-10" },
+      // Tight, for a small area inside a form or a card.
+      compact: { root: "gap-2 p-(--mz-empty-state-padding-compact)" },
     },
   },
   defaultVariants: {
     variant: "plain",
+    align: "center",
+    density: "default",
   },
 });
 
@@ -44,6 +62,8 @@ const mediaVariants = tv({
 const styles = emptyStateVariants();
 
 type EmptyStateVariant = NonNullable<VariantProps<typeof emptyStateVariants>["variant"]>;
+type EmptyStateAlign = NonNullable<VariantProps<typeof emptyStateVariants>["align"]>;
+type EmptyStateDensity = NonNullable<VariantProps<typeof emptyStateVariants>["density"]>;
 type EmptyStateMediaVariant = NonNullable<VariantProps<typeof mediaVariants>["variant"]>;
 
 export interface EmptyStateRootProps extends PartProps<"div"> {
@@ -53,6 +73,19 @@ export interface EmptyStateRootProps extends PartProps<"div"> {
    * @default "plain"
    */
   variant?: EmptyStateVariant;
+  /**
+   * How the content lines up. `center` centers it, for an empty page or a whole list;
+   * `start` aligns it to the start, like the content around it.
+   * @default "center"
+   */
+  align?: EmptyStateAlign;
+  /**
+   * How much room there is around and between the parts. `compact` is for a small area,
+   * such as a section of a form or a card; its padding comes from
+   * `--mz-empty-state-padding-compact`.
+   * @default "default"
+   */
+  density?: EmptyStateDensity;
   /**
    * Replaces the rendered element, keeping the empty state's styles and props. For
    * example, `render={<section />}`.
@@ -68,11 +101,15 @@ export interface EmptyStateRootProps extends PartProps<"div"> {
  * It is not a live region. When it replaces content after a user action (a search or a
  * filter), consider announcing the change, for example by giving it `role="status"`.
  */
-function EmptyStateRoot({ variant, className, render, ...props }: EmptyStateRootProps) {
+function EmptyStateRoot({ variant, align = "center", density, className, render, ...props }: EmptyStateRootProps) {
   return useRender({
     render,
     defaultTagName: "div",
-    props: { ...props, className: emptyStateVariants({ variant }).root({ className }) },
+    props: {
+      "data-align": align,
+      ...props,
+      className: emptyStateVariants({ variant, align, density }).root({ className }),
+    },
   });
 }
 
