@@ -4,6 +4,11 @@
       "$type": "fontWeight",
       "$value": "{font.weight.medium}",
       "$description": "Label weight of Button, IconButton and the button-styled Link. Override it to change the weight of every button at once (for example, to var(--mz-font-weight-semibold))."
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}",
+      "$description": "Corner radius of Button, IconButton and the button-styled Link. Override it to round every button without changing --mz-radius-md, which form controls also use."
     }
   }
 }

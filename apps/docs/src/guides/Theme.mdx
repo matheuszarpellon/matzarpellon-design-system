@@ -72,9 +72,12 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | Token | Padrão | Para que serve |
 |---|---|---|
 | `--mz-button-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Button`, do `IconButton` e do `Link` com cara de botão. Troca o peso de todos os botões de uma vez. |
+| `--mz-button-radius` | `var(--mz-radius-md)` | Raio do `Button`, do `IconButton` e do `Link` com cara de botão, sem mudar o dos campos, que também usam `--mz-radius-md`. |
 | `--mz-card-border-color` | `var(--mz-color-border-default)` | Borda do `Card` com contorno. Deixa os cards com uma borda mais forte que as divisórias de dentro (linhas de tabela, de lista). |
+| `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
+| `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. |
 
-O peso do botão não depende do modo de cor: basta defini-lo no `:root`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
+O peso e os raios não dependem do modo de cor, mas todo token de componente é declarado de novo em cada bloco de modo (ADR 0025). Defina-os no `:root` e também nos seletores de modo do exemplo abaixo, para valerem dentro de áreas aninhadas com `data-theme`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
 
 ```css
 :root,

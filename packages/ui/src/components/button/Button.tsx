@@ -13,8 +13,8 @@ import { Spinner } from "../spinner/Spinner";
 export const buttonVariants = tv({
   slots: {
     root: [
-      "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md whitespace-nowrap select-none",
-      // Component token: a host project changes the weight of every button in one place.
+      "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-(--mz-button-radius) whitespace-nowrap select-none",
+      // Component tokens: a host project changes the weight and the radius of every button in one place.
       "font-(--mz-button-font-weight)",
       "transition-colors",
       focusRing,

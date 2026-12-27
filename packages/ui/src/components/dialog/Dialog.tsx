@@ -16,7 +16,7 @@ const dialogVariants = tv({
     // edges; the content scrolls when it is taller than the viewport.
     popup: [
       "fixed inset-4 m-auto flex h-fit flex-col gap-4 overflow-y-auto",
-      "rounded-lg border border-border bg-surface-raised p-6 text-fg shadow-lg",
+      "rounded-(--mz-dialog-radius) border border-border bg-surface-raised p-6 text-fg shadow-lg",
       overlayLayer.modal,
       overlayMotion({ kind: "zoom" }),
     ],

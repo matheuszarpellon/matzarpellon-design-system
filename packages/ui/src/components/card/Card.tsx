@@ -8,7 +8,8 @@ const cardVariants = tv({
   slots: {
     // The root owns the padding and the gap between parts (see the `padding` variant), so
     // any part can be omitted or reordered without leaving uneven spacing behind.
-    root: "flex flex-col rounded-lg text-fg",
+    // The radius is a component token, so a theme can round cards on their own.
+    root: "flex flex-col rounded-(--mz-card-radius) text-fg",
     header: "flex flex-col gap-1.5",
     title: "text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",

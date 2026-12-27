@@ -1,0 +1,9 @@
+{
+  "dialog": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}",
+      "$description": "Corner radius of the Dialog and AlertDialog popups. Override it to round modal windows more than the cards and popovers that share --mz-radius-lg."
+    }
+  }
+}

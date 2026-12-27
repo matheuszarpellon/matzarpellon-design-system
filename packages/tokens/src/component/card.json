@@ -4,6 +4,11 @@
       "$type": "color",
       "$value": "{color.border.default}",
       "$description": "Border of the outlined Card. Defaults to the decorative border, so a theme can make cards stand out more than the dividers inside them."
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}",
+      "$description": "Corner radius of the Card. Override it to round cards more than the popovers and menus that share --mz-radius-lg."
     }
   }
 }
