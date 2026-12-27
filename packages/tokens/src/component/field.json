@@ -1,0 +1,65 @@
+{
+  "field": {
+    "gap": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 1.5)",
+      "$description": "Space between the parts of a Field (label, control, description, error). Defaults to 1.5 grid units (gap-1.5)."
+    },
+    "label-description-gap": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 1.5)",
+      "$description": "Space between a Field.Label and a Field.Description placed right after it. Defaults to the same 1.5 grid units as --mz-field-gap. Set it to 0px to keep the help text close to the label."
+    },
+    "label": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$description": "Text size of Field.Label."
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.sm}",
+        "$description": "Line height of Field.Label, as a ratio to its text size."
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.medium}",
+        "$description": "Weight of Field.Label."
+      }
+    },
+    "description": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$description": "Text size of Field.Description."
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.sm}",
+        "$description": "Line height of Field.Description, as a ratio to its text size."
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}",
+        "$description": "Weight of Field.Description."
+      }
+    },
+    "error": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$description": "Text size of Field.Error."
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.sm}",
+        "$description": "Line height of Field.Error, as a ratio to its text size."
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}",
+        "$description": "Weight of Field.Error."
+      }
+    }
+  }
+}

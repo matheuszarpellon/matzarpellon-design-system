@@ -7,15 +7,25 @@ import { FieldContext, useFieldContext } from "./FieldContext";
 
 const fieldVariants = tv({
   slots: {
-    root: "flex flex-col gap-1.5",
+    root: "flex flex-col gap-(--mz-field-gap)",
     label: [
-      "inline-flex items-center gap-1 text-sm font-medium text-fg data-disabled:opacity-50",
+      "inline-flex items-center gap-1 text-(length:--mz-field-label-font-size) leading-(--mz-field-label-line-height) font-(--mz-field-label-font-weight) text-fg data-disabled:opacity-50",
       // A label that wraps its control (Checkbox, Switch) puts more room between control and text.
       "has-[[role=checkbox]]:gap-2 has-[[role=switch]]:gap-2",
     ],
     requiredIndicator: "text-danger-text",
-    description: "text-sm text-fg-muted",
-    error: "text-sm text-danger-text",
+    description: [
+      "text-(length:--mz-field-description-font-size) leading-(--mz-field-description-line-height) font-(--mz-field-description-font-weight) text-fg-muted",
+      // Right after the label, the gap is --mz-field-label-description-gap (the same as
+      // --mz-field-gap by default) instead of the gap between the other parts.
+      "[label+&]:mt-[calc(var(--mz-field-label-description-gap)_-_var(--mz-field-gap))]",
+    ],
+    error:
+      "text-(length:--mz-field-error-font-size) leading-(--mz-field-error-line-height) font-(--mz-field-error-font-weight) text-danger-text",
+    // Only with an icon: the icon sits before the text, centered on its first line.
+    errorWithIcon: "flex items-start gap-1",
+    // Any icon library works: every <svg> inside gets the same size.
+    errorIcon: "inline-flex h-lh shrink-0 items-center [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   },
 });
 
@@ -97,6 +107,12 @@ function FieldDescription({ className, ...props }: FieldDescriptionProps) {
 }
 
 export interface FieldErrorProps extends Omit<BaseField.Error.Props, "className"> {
+  /**
+   * Icon shown before the message, such as `<CircleAlert />` from lucide-react. Any icon
+   * component works. It is hidden from screen readers, which read only the text. No icon
+   * by default.
+   */
+  icon?: ReactNode;
   /** Extra classes, merged with the default classes (consumer wins on conflicts). */
   className?: string;
 }
@@ -105,14 +121,26 @@ export interface FieldErrorProps extends Omit<BaseField.Error.Props, "className"
  * The error message. Rendered only while the field is invalid (from `invalid` on
  * `Field.Root` or from native validation), and announced as the control's description.
  */
-function FieldError({ className, match, ...props }: FieldErrorProps) {
+function FieldError({ icon, className, match, children, ...props }: FieldErrorProps) {
   const { invalid } = useFieldContext();
+  const hasIcon = icon != null && icon !== false;
   return (
     <BaseField.Error
-      className={styles.error({ className })}
+      className={styles.error({ className: hasIcon ? [styles.errorWithIcon(), className] : className })}
       match={match ?? (invalid || undefined)}
       {...props}
-    />
+    >
+      {hasIcon ? (
+        <>
+          <span aria-hidden="true" className={styles.errorIcon()}>
+            {icon}
+          </span>
+          <span>{children}</span>
+        </>
+      ) : (
+        children
+      )}
+    </BaseField.Error>
   );
 }
 
