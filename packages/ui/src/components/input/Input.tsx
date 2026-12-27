@@ -223,7 +223,7 @@ function clearInput(event: MouseEvent<HTMLButtonElement>) {
  * `clearable`, a button empties an optional date.
  */
 export function Input({
-  size,
+  size = "md",
   startAdornment,
   endAdornment,
   adornmentVariant,

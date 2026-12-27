@@ -534,3 +534,35 @@ export const DarkMode: Story = {
     await waitFor(() => expect(screen.getAllByRole("option")[0]).toHaveAttribute("data-highlighted"));
   },
 };
+
+/**
+ * Sem `size`, o campo tem o tamanho `md`: a mesma altura (40px), o mesmo texto e o mesmo
+ * espaçamento lateral do `size="md"` explícito.
+ */
+export const WithoutSize: Story = {
+  render: (args) => (
+    <div className="flex w-80 flex-col gap-4">
+      {(["Default size", "Medium size"] as const).map((label) => (
+        <Combobox.Root key={label} {...args} items={monsters}>
+          <Combobox.Input
+            size={label === "Medium size" ? "md" : undefined}
+            aria-label={label}
+            placeholder="Search…"
+            startAdornment={<Search />}
+          />
+          <Combobox.Content>
+            <Combobox.List>{(monster: Monster) => <MonsterItem key={monster.value} monster={monster} />}</Combobox.List>
+          </Combobox.Content>
+        </Combobox.Root>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = getComputedStyle(canvas.getByRole("combobox", { name: "Default size" }).parentElement!);
+    const md = getComputedStyle(canvas.getByRole("combobox", { name: "Medium size" }).parentElement!);
+    await expect(box.height).toBe("40px");
+    for (const property of ["height", "fontSize", "lineHeight", "paddingLeft", "gap"] as const) {
+      await expect(box[property]).toBe(md[property]);
+    }
+  },
+};

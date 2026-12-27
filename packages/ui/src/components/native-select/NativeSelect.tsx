@@ -107,7 +107,7 @@ export interface NativeSelectProps
  * control box that wraps the select and its icon.
  */
 export function NativeSelect({
-  size,
+  size = "md",
   required,
   icon = <ChevronDown />,
   nativeArrow = false,

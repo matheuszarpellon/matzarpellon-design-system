@@ -728,3 +728,30 @@ export const AreaTheme: Story = {
     await expect(getComputedStyle(input.previousElementSibling!).color).toBe(box.color);
   },
 };
+
+/**
+ * Sem `size`, o campo tem o tamanho `md`: a mesma altura (40px), o mesmo texto e o mesmo
+ * espaçamento lateral do `size="md"` explícito.
+ */
+export const WithoutSize: Story = {
+  render: (args) => (
+    <div className="flex w-72 flex-col gap-4">
+      <Field.Root>
+        <Field.Label>Default size</Field.Label>
+        <Input {...args} />
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>Medium size</Field.Label>
+        <Input {...args} size="md" />
+      </Field.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = getComputedStyle(canvas.getByRole("textbox", { name: "Default size" }).parentElement!);
+    const md = getComputedStyle(canvas.getByRole("textbox", { name: "Medium size" }).parentElement!);
+    await expect(box.height).toBe("40px");
+    for (const property of ["height", "fontSize", "lineHeight", "paddingLeft", "gap"] as const) {
+      await expect(box[property]).toBe(md[property]);
+    }
+  },
+};

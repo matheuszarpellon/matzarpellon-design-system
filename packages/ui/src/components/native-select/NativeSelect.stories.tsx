@@ -319,3 +319,37 @@ export const IconRoom: Story = {
     await expect(select.paddingInlineEnd).toBe("36px");
   },
 };
+
+/**
+ * Sem `size`, o campo tem o tamanho `md`: a mesma altura (40px), o mesmo texto e o mesmo
+ * espaçamento do `size="md"` explícito.
+ */
+export const WithoutSize: Story = {
+  render: (args) => (
+    <div className="flex w-72 flex-col gap-4">
+      <Field.Root>
+        <Field.Label>Default size</Field.Label>
+        <NativeSelect {...args}>
+          <FruitOptions />
+        </NativeSelect>
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>Medium size</Field.Label>
+        <NativeSelect {...args} size="md">
+          <FruitOptions />
+        </NativeSelect>
+      </Field.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const select = canvas.getByRole("combobox", { name: "Default size" });
+    const mdSelect = canvas.getByRole("combobox", { name: "Medium size" });
+    const box = getComputedStyle(select.parentElement!);
+    const md = getComputedStyle(mdSelect.parentElement!);
+    await expect(box.height).toBe("40px");
+    for (const property of ["height", "fontSize", "lineHeight"] as const) {
+      await expect(box[property]).toBe(md[property]);
+    }
+    await expect(getComputedStyle(select).paddingLeft).toBe(getComputedStyle(mdSelect).paddingLeft);
+  },
+};

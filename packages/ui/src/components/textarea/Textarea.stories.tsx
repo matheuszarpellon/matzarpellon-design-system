@@ -257,3 +257,30 @@ export const DefaultControlTokens: Story = {
     await expect(textarea.fontWeight).toBe("600");
   },
 };
+
+/**
+ * Sem `size`, o campo tem o tamanho `md`: o mesmo texto, o mesmo espaçamento e a mesma altura
+ * (que segue `rows`) do `size="md"` explícito.
+ */
+export const WithoutSize: Story = {
+  render: (args) => (
+    <div className="flex w-80 flex-col gap-4">
+      <Field.Root>
+        <Field.Label>Default size</Field.Label>
+        <Textarea {...args} />
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>Medium size</Field.Label>
+        <Textarea {...args} size="md" />
+      </Field.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = getComputedStyle(canvas.getByRole("textbox", { name: "Default size" }));
+    const md = getComputedStyle(canvas.getByRole("textbox", { name: "Medium size" }));
+    await expect(box.fontSize).toBe("14px");
+    for (const property of ["height", "fontSize", "lineHeight", "paddingLeft", "paddingTop"] as const) {
+      await expect(box[property]).toBe(md[property]);
+    }
+  },
+};

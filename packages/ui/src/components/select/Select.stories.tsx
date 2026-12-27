@@ -520,3 +520,35 @@ export const DarkMode: Story = {
     await expect(await screen.findByRole("option", { name: "Banana" })).toHaveAttribute("aria-selected", "true");
   },
 };
+
+/**
+ * Sem `size`, o gatilho tem o tamanho `md`: a mesma altura (40px), o mesmo texto e o mesmo
+ * espaçamento lateral do `size="md"` explícito.
+ */
+export const WithoutSize: Story = {
+  render: (args) => (
+    <div className="flex w-72 flex-col gap-4">
+      {(["Default size", "Medium size"] as const).map((label) => (
+        <Field.Root key={label}>
+          <Field.Label>{label}</Field.Label>
+          <Select.Root {...args}>
+            <Select.Trigger size={label === "Medium size" ? "md" : undefined}>
+              <Select.Value placeholder="Choose a fruit" />
+            </Select.Trigger>
+            <Select.Content>
+              <FruitOptions />
+            </Select.Content>
+          </Select.Root>
+        </Field.Root>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = getComputedStyle(canvas.getByRole("combobox", { name: "Default size" }));
+    const md = getComputedStyle(canvas.getByRole("combobox", { name: "Medium size" }));
+    await expect(box.height).toBe("40px");
+    for (const property of ["height", "fontSize", "lineHeight", "paddingLeft", "gap"] as const) {
+      await expect(box[property]).toBe(md[property]);
+    }
+  },
+};

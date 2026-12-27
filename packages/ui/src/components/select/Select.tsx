@@ -128,7 +128,7 @@ export interface SelectTriggerProps
  * rounded pill with `variant="pill"`). Put a `Select.Value` inside it. `ref`, `className`
  * and native props go to the `<button>`.
  */
-function SelectTrigger({ size, variant, icon = <ChevronDown />, className, children, ...props }: SelectTriggerProps) {
+function SelectTrigger({ size = "md", variant, icon = <ChevronDown />, className, children, ...props }: SelectTriggerProps) {
   const sized = selectVariants({ size, variant });
   return (
     <BaseSelect.Trigger

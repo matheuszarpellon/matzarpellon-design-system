@@ -190,7 +190,7 @@ export interface ComboboxInputProps
  * list. `ref` and native props go to the `<input>`; `className` goes to the visible box
  * that wraps it and its adornments, and that the list is anchored to.
  */
-function ComboboxInput({ size, startAdornment, endAdornment, className, ...props }: ComboboxInputProps) {
+function ComboboxInput({ size = "md", startAdornment, endAdornment, className, ...props }: ComboboxInputProps) {
   const sized = comboboxVariants({ size });
   return (
     <BaseAutocomplete.InputGroup

@@ -27,6 +27,10 @@ export const controlVariants = tv({
   ],
   variants: {
     /**
+     * No default on purpose: Checkbox, Radio, Switch and Textarea use the shared states
+     * without a fixed height. The controls that take a `size` prop (Input, NativeSelect, the
+     * Select trigger and the Combobox input) resolve it to `"md"` themselves and always pass it.
+     *
      * Heights match the Button sizes so controls and buttons line up in a row. Height and
      * text size come from the `--mz-control-*` tokens (by default `h-8`/`h-10`/`h-12` and
      * `text-sm`/`text-sm`/`text-base`); the line height is the one of the text step.
