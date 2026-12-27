@@ -407,3 +407,73 @@ export const FormSubmission: Story = {
     await expect(onSubmit).toHaveBeenCalledWith({ email: "ana@example.com" });
   },
 };
+
+/**
+ * `type="date"` shows the browser's date field, with its calendar button. The focus ring
+ * stays on the box while focus moves through the parts of the field, including the
+ * calendar button, where Chrome does not match `:focus-visible`. On Safari for iOS the
+ * field fits its column and the date is aligned to the start.
+ */
+export const DateField: Story = {
+  render: (args: InputProps) => (
+    <Field.Root className="w-56">
+      <Field.Label>Promotion start</Field.Label>
+      <Input {...args} type="date" name="start" defaultValue="2026-12-21" />
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText<HTMLInputElement>("Promotion start");
+    const box = input.parentElement!;
+    await expect(input).toHaveAttribute("type", "date");
+    await expect(input.value).toBe("2026-12-21");
+    await expect(input).toHaveClass("supports-[-webkit-touch-callout:none]:appearance-none");
+
+    await userEvent.tab();
+    await expect(input).toHaveFocus();
+    await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+    input.blur();
+    await expect(getComputedStyle(box).outlineStyle).toBe("none");
+
+    // The box rings on any focus of the input (`:focus`), not only on `:focus-visible`:
+    // with focus on the calendar button, Chrome keeps `:focus` on the input but drops
+    // `:focus-visible`. (Simulated keyboard events cannot reach the calendar button.)
+    await expect(box).toHaveClass("has-[input:focus]:outline-solid");
+    input.focus();
+    await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+  },
+};
+
+function DateRange(args: InputProps) {
+  const [start, setStart] = useState("2026-12-21");
+  return (
+    <fieldset className="grid w-72 grid-cols-2 gap-3">
+      <legend className="mb-2 text-sm font-medium text-fg">Promotion period</legend>
+      <Field.Root className="min-w-0">
+        <Field.Label>Start</Field.Label>
+        <Input {...args} type="date" name="start" value={start} onValueChange={setStart} />
+      </Field.Root>
+      <Field.Root className="min-w-0">
+        <Field.Label>End</Field.Label>
+        <Input {...args} type="date" name="end" min={start} defaultValue="2026-12-31" />
+      </Field.Root>
+    </fieldset>
+  );
+}
+
+/**
+ * A pair of dates, start and end, side by side in a two-column grid. The end field's
+ * `min` follows the start date. Each field stays in its column (`min-w-0` on the field).
+ */
+export const DateRangePair: Story = {
+  render: (args: InputProps) => <DateRange {...args} />,
+  play: async ({ canvas }) => {
+    const start = canvas.getByLabelText<HTMLInputElement>("Start");
+    const end = canvas.getByLabelText<HTMLInputElement>("End");
+    await expect(canvas.getByRole("group", { name: "Promotion period" })).toBeInTheDocument();
+    await expect(end).toHaveAttribute("min", "2026-12-21");
+    // The two boxes do not overlap.
+    await expect(start.parentElement!.getBoundingClientRect().right).toBeLessThanOrEqual(
+      end.parentElement!.getBoundingClientRect().left,
+    );
+  },
+};
