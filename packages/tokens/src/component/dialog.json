@@ -50,6 +50,12 @@
       "$value": "{font.line-height.lg}",
       "$description": "Line height of Dialog.Title and AlertDialog.Title, the one of the lg font size by default."
     },
+    "sheet-radius": {
+      "$type": "dimension",
+      "$value": "{dialog.radius}",
+      "$description": "Radius of the top corners of the Dialog with mobile=\"sheet\", below its breakpoint. Optional (ADR 0032): not declared in tokens.css, the sheet falls back to --mz-dialog-radius, so a theme can round the sheet apart from the centered window.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
     "sheet-padding-top": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 6)",

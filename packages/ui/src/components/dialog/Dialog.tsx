@@ -53,7 +53,9 @@ const dialogVariants = tv({
     },
   },
   // Below the breakpoint, `sheet` attaches the panel to the bottom edge, full width and
-  // only as tall as its content (with a gap at the top when it is taller), and
+  // only as tall as its content (with a gap at the top when it is taller), with its top
+  // corners rounded by the optional `--mz-dialog-sheet-radius` (ADR 0032: unset, read
+  // with `--mz-dialog-radius` as the fallback on the panel itself), and
   // `fullscreen` covers the whole viewport. Both slide up from the bottom edge instead
   // of zooming. The classes are written out per breakpoint so Tailwind can find them.
   compoundVariants: [
@@ -63,7 +65,7 @@ const dialogVariants = tv({
       class: {
         popup: [
           "max-sm:inset-x-0 max-sm:bottom-0 max-sm:mx-0 max-sm:mt-auto max-sm:mb-0 max-sm:max-w-none",
-          "max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0",
+          "max-sm:rounded-t-[var(--mz-dialog-sheet-radius,var(--mz-dialog-radius))] max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0",
           "transition-[opacity,scale,translate] max-sm:data-starting-style:translate-y-full max-sm:data-ending-style:translate-y-full",
           "max-sm:data-starting-style:scale-100 max-sm:data-ending-style:scale-100",
         ],
@@ -83,7 +85,7 @@ const dialogVariants = tv({
       class: {
         popup: [
           "max-md:inset-x-0 max-md:bottom-0 max-md:mx-0 max-md:mt-auto max-md:mb-0 max-md:max-w-none",
-          "max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
+          "max-md:rounded-t-[var(--mz-dialog-sheet-radius,var(--mz-dialog-radius))] max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
           "transition-[opacity,scale,translate] max-md:data-starting-style:translate-y-full max-md:data-ending-style:translate-y-full",
           "max-md:data-starting-style:scale-100 max-md:data-ending-style:scale-100",
         ],
@@ -103,7 +105,7 @@ const dialogVariants = tv({
       class: {
         popup: [
           "max-lg:inset-x-0 max-lg:bottom-0 max-lg:mx-0 max-lg:mt-auto max-lg:mb-0 max-lg:max-w-none",
-          "max-lg:rounded-b-none max-lg:border-x-0 max-lg:border-b-0",
+          "max-lg:rounded-t-[var(--mz-dialog-sheet-radius,var(--mz-dialog-radius))] max-lg:rounded-b-none max-lg:border-x-0 max-lg:border-b-0",
           "transition-[opacity,scale,translate] max-lg:data-starting-style:translate-y-full max-lg:data-ending-style:translate-y-full",
           "max-lg:data-starting-style:scale-100 max-lg:data-ending-style:scale-100",
         ],
@@ -276,7 +278,8 @@ export interface DialogContentProps extends Omit<BaseDialog.Popup.Props, "classN
   /**
    * The layout on screens narrower than `breakpoint`. `dialog` keeps the centered window;
    * `sheet` attaches the panel to the bottom edge, full width, sliding up (a bottom
-   * sheet); `fullscreen` covers the whole viewport. Above the breakpoint the dialog is
+   * sheet), with the top corners rounded by `--mz-dialog-sheet-radius` (the window's
+   * `--mz-dialog-radius` until a theme sets it); `fullscreen` covers the whole viewport. Above the breakpoint the dialog is
    * the centered window in every case. Only the CSS changes: the content, the focus trap,
    * Escape and the backdrop stay the same.
    * @default "dialog"

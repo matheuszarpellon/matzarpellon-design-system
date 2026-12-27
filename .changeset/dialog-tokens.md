@@ -7,6 +7,7 @@ O `Dialog` e o `AlertDialog` ganham tokens de componente para recuo, espaço, so
 
 - Recuo e espaço: `--mz-dialog-padding-x` e `--mz-dialog-padding-y` (`calc(var(--mz-spacing-base) * 6)`, 24px) e `--mz-dialog-gap` (`calc(var(--mz-spacing-base) * 4)`, 16px). A gaveta (`mobile="sheet"`) tem `--mz-dialog-sheet-padding-top` e `--mz-dialog-sheet-padding-bottom` (24px, mais a área segura embaixo).
 - Sombra: `--mz-dialog-shadow` (`var(--mz-shadow-lg)`).
+- Raio da gaveta: `--mz-dialog-sheet-radius`, opcional ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)), sem valor no `tokens.css`. Arredonda os cantos de cima da gaveta só abaixo do `breakpoint`; sem valor, a gaveta continua com `--mz-dialog-radius`.
 - Largura: `--mz-dialog-max-width-sm` (24rem), `--mz-dialog-max-width-md` (32rem) e `--mz-dialog-max-width-lg` (42rem), lidos pelos `size` do `Dialog` e do `AlertDialog`.
 - Título: `--mz-dialog-title-font-size` (`var(--mz-font-size-lg)`) e `--mz-dialog-title-line-height` (`var(--mz-font-line-height-lg)`).
 - `padding="none"` no `Dialog.Content`: tira o padding, o espaço entre as partes e as áreas seguras, para o conteúdo encostar nas bordas (uma faixa colorida no topo de uma janela de tela cheia, por exemplo).

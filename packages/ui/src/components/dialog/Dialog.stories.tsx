@@ -759,6 +759,78 @@ export const SheetPaddingTokens: Story = {
   },
 };
 
+/*
+ * The sheet's own radius, set in a class as a theme would (here on the panel itself, which is rendered
+ * in a portal): rounder top corners on the sheet than on the centered window.
+ */
+const sheetRadiusCss = `
+.dialog-sheet-theme {
+  --mz-dialog-radius: 0.5rem;
+  --mz-dialog-sheet-radius: 1.5rem;
+}
+`;
+
+function SheetRadiusDialog(args: DialogRootProps) {
+  return (
+    <>
+      <style>{sheetRadiusCss}</style>
+      <Dialog.Root {...args}>
+        <Dialog.Content mobile="sheet" breakpoint="md" className="dialog-sheet-theme">
+          <Dialog.Header>
+            <Dialog.Title>Change highlight</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Close />
+        </Dialog.Content>
+      </Dialog.Root>
+    </>
+  );
+}
+
+/**
+ * Below the breakpoint, the sheet rounds its top corners with the optional `--mz-dialog-sheet-radius`
+ * (ADR 0032). Without it, the sheet keeps `--mz-dialog-radius`, the radius of the window.
+ */
+export const SheetRadius: Story = {
+  globals: phoneViewport,
+  args: { defaultOpen: true },
+  render: (args) => <SheetRadiusDialog {...args} />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    await settledBox(dialog);
+    await expect(window.matchMedia("(width < 48rem)").matches).toBe(true);
+    await expect(getComputedStyle(dialog).borderTopLeftRadius).toBe("24px");
+    await expect(getComputedStyle(dialog).borderTopRightRadius).toBe("24px");
+    await expect(getComputedStyle(dialog).borderBottomLeftRadius).toBe("0px");
+  },
+};
+
+/** Without the sheet token, the sheet keeps the window's radius on its top corners, as before. */
+export const SheetRadiusDefault: Story = {
+  globals: phoneViewport,
+  args: { defaultOpen: true },
+  render: (args) => <ResponsiveDialog {...args} mobile="sheet" breakpoint="md" />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    await settledBox(dialog);
+    // --mz-dialog-radius is --mz-radius-lg, 8px.
+    await expect(getComputedStyle(dialog).borderTopLeftRadius).toBe("8px");
+    await expect(getComputedStyle(dialog).borderBottomLeftRadius).toBe("0px");
+  },
+};
+
+/** Above the breakpoint the sheet is the centered window, with `--mz-dialog-radius` on every corner. */
+export const SheetRadiusAboveBreakpoint: Story = {
+  args: { defaultOpen: true },
+  render: (args) => <SheetRadiusDialog {...args} />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    await settledBox(dialog);
+    await expect(window.matchMedia("(width < 48rem)").matches).toBe(false);
+    await expect(getComputedStyle(dialog).borderTopLeftRadius).toBe("8px");
+    await expect(getComputedStyle(dialog).borderBottomLeftRadius).toBe("8px");
+  },
+};
+
 /**
  * `layout="stacked"` on `Dialog.Footer` puts the buttons one under the other, as wide as
  * the panel, in the order they are written. Tab follows the same order.
