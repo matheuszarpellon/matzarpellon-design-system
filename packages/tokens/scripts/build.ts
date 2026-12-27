@@ -50,13 +50,31 @@ async function loadMode(mode: Mode): Promise<BuiltToken[]> {
     log: { verbosity: "silent" },
   });
   const dictionary = await sd.getPlatformTokens("css");
-  return dictionary.allTokens.map((token) => ({
+  const tokens = dictionary.allTokens.map((token) => ({
     name: token.name,
     path: token.path,
     layer: layerOf(token.filePath),
     value: token.$value,
     cssValue: cssValueOf(token),
   }));
+  return tokens.map((token) => (isLineHeight(token) ? { ...token, cssValue: lineHeightCss(token, tokens) } : token));
+}
+
+const isLineHeight = (token: BuiltToken) => token.path[0] === "font" && token.path[1] === "line-height";
+
+/**
+ * Writes a line-height ratio as Tailwind does, `calc(height / size)`, instead of a rounded decimal:
+ * 12px × 1.3333333333333333 is 15.99999px, which the browser rounds down, so a page of such lines comes out
+ * shorter than with Tailwind's own scale. The height is the ratio times the size of the same step, which lands
+ * on a quarter rem (checked in test/typography.test.ts).
+ */
+function lineHeightCss(token: BuiltToken, tokens: BuiltToken[]): string {
+  const step = token.path[2];
+  const size = tokens.find((t) => t.path[0] === "font" && t.path[1] === "size" && t.path[2] === step);
+  const rem = /^([\d.]+)rem$/.exec(String(size?.value))?.[1];
+  if (!rem) throw new Error(`No rem font size for line-height step "${step}"`);
+  const height = Math.round(Number(token.value) * Number(rem) * 4) / 4;
+  return `calc(${height} / ${rem})`;
 }
 
 function layerOf(filePath: string): Layer {
