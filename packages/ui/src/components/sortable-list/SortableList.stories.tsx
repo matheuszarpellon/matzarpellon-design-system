@@ -699,3 +699,115 @@ export const GhostMoveButtons: Story = {
     await expect(getComputedStyle(canvas.getByRole("button", { name: "Move Summer sale down" })).borderTopWidth).toBe("0px");
   },
 };
+
+/** One handle of each size, in a list of four banners (the decorative `slim` one is found by its data attribute). */
+function HandleSizes({ className, style }: { className?: string; style?: CSSProperties }) {
+  const sizes = ["sm", "md", "touch", "slim"] as const;
+  return (
+    <div className={className} style={style}>
+      <SortableList.Root aria-label="Banners" value={banners} onValueChange={() => {}} className="w-md">
+        {banners.map((title, index) => (
+          <SortableList.Item
+            key={title}
+            value={title}
+            label={title}
+            className="flex items-center gap-2 rounded-lg border border-border bg-surface p-2"
+          >
+            {sizes[index] === "slim" ? (
+              <SortableList.Handle decorative size="slim" />
+            ) : (
+              <SortableList.Handle size={sizes[index]} />
+            )}
+            <span data-title className="flex-1 text-sm font-medium text-fg">
+              {title}
+            </span>
+            <SortableList.MoveButtons size="sm" />
+          </SortableList.Item>
+        ))}
+      </SortableList.Root>
+    </div>
+  );
+}
+
+function handleBoxes(canvasElement: HTMLElement) {
+  return Array.from(canvasElement.querySelectorAll<HTMLElement>("li [data-sortable-control='handle']")).map((handle) => {
+    const rect = handle.getBoundingClientRect();
+    return [rect.width, rect.height];
+  });
+}
+
+/**
+ * Sem tema, as alças têm os tamanhos de sempre: `sm` 32px, `md` 40px, `touch` 44px e a `slim` com 24px de largura,
+ * da altura da linha.
+ */
+export const HandleSizesDefault: Story = {
+  render: () => <HandleSizes />,
+  play: async ({ canvasElement }) => {
+    const [sm, md, touch, slim] = handleBoxes(canvasElement);
+    await expect(sm).toEqual([32, 32]);
+    await expect(md).toEqual([40, 40]);
+    await expect(touch).toEqual([44, 44]);
+    await expect(slim![0]).toBe(24);
+  },
+};
+
+/**
+ * O tema muda o tamanho de cada alça com os tokens opcionais `--mz-sortable-list-handle-size-sm`, `-md` e `-touch`
+ * (o lado do quadrado) e `--mz-sortable-list-handle-width-slim` (a largura da faixa): aqui, uma faixa de 20px e uma
+ * alça `md` de 36px. As outras ficam como estão.
+ */
+export const ThemedHandleSize: Story = {
+  render: () => (
+    <HandleSizes
+      style={{ "--mz-sortable-list-handle-width-slim": "1.25rem", "--mz-sortable-list-handle-size-md": "2.25rem" } as CSSProperties}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const [sm, md, touch, slim] = handleBoxes(canvasElement);
+    await expect(sm).toEqual([32, 32]);
+    await expect(md).toEqual([36, 36]);
+    await expect(touch).toEqual([44, 44]);
+    await expect(slim![0]).toBe(20);
+  },
+};
+
+/**
+ * Um tema aplicado numa classe de uma área que muda só a unidade da grade (`--mz-spacing-base`, de 4px para 5px):
+ * sem os tokens de tamanho, as alças acompanham a área, porque a reserva é lida na própria alça.
+ */
+export const HandleSizeAreaTheme: Story = {
+  render: () => (
+    <>
+      <style>{`.sortable-list-area-grid { --mz-spacing-base: 0.3125rem; }`}</style>
+      <HandleSizes className="sortable-list-area-grid" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const [sm, md, touch, slim] = handleBoxes(canvasElement);
+    await expect(sm).toEqual([40, 40]);
+    await expect(md).toEqual([50, 50]);
+    await expect(touch).toEqual([55, 55]);
+    await expect(slim![0]).toBe(30);
+  },
+};
+
+/**
+ * Com `touchDelay={0}`, o arraste pelo dedo começa assim que ele se move, sem espera, e a alça não rola a página
+ * (`touch-action: none`). O padrão continua `250`.
+ */
+export const TouchImmediate: Story = {
+  args: { touchDelay: 0 },
+  play: async ({ args, canvas, canvasElement }) => {
+    const pointer = { pointerId: 2, isPrimary: true, button: 0, pointerType: "touch" };
+    const handle = canvas.getByRole("button", { name: "Reorder Summer sale" });
+    await expect(getComputedStyle(handle).touchAction).toBe("none");
+    const start = center(handle);
+    const third = center(canvasElement.querySelectorAll("li")[2]!);
+    fireEvent.pointerDown(handle, { ...pointer, ...start });
+    await waitFor(() => expect(canvasElement.querySelector("li")).toHaveAttribute("data-dragging"));
+    fireEvent.pointerMove(window, { ...pointer, clientX: start.clientX, clientY: third.clientY + 4 });
+    fireEvent.pointerUp(window, { ...pointer, clientX: start.clientX, clientY: third.clientY + 4 });
+    await waitFor(() => expect(rowTexts(canvasElement)[2]).toBe("Summer sale"));
+    await expect(args.onValueCommitted).toHaveBeenCalledOnce();
+  },
+};

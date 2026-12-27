@@ -66,6 +66,8 @@ type FocusTarget = "previous" | "next" | "handle";
  * :root would resolve its fallback there and miss that area.
  *   --mz-sortable-list-list-gap, --mz-sortable-list-grid-gap (Tailwind's gap-2 and gap-3),
  *   --mz-sortable-list-handle-color (--mz-color-fg-muted),
+ *   --mz-sortable-list-handle-size-sm, -md, -touch, --mz-sortable-list-handle-width-slim (Tailwind's size-8,
+ *   size-10, size-11 and w-6),
  *   --mz-sortable-list-move-button-radius, -shadow, -active-shadow, -active-translate (the Button tokens),
  *   --mz-sortable-list-move-button-border-width (--mz-border-width-control).
  */
@@ -109,12 +111,13 @@ const sortableListVariants = tv({
       list: { root: "flex flex-col gap-[var(--mz-sortable-list-list-gap,--spacing(2))]" },
       grid: { root: "grid grid-cols-2 gap-[var(--mz-sortable-list-grid-gap,--spacing(3))]" },
     },
+    // Optional component tokens, unset by default: Tailwind's size-8, size-10, size-11 and w-6.
     size: {
-      sm: { handle: "size-8 [&_svg]:size-4" },
-      md: { handle: "size-10 [&_svg]:size-5" },
-      touch: { handle: "size-11 [&_svg]:size-5" },
+      sm: { handle: "size-[var(--mz-sortable-list-handle-size-sm,--spacing(8))] [&_svg]:size-4" },
+      md: { handle: "size-[var(--mz-sortable-list-handle-size-md,--spacing(10))] [&_svg]:size-5" },
+      touch: { handle: "size-[var(--mz-sortable-list-handle-size-touch,--spacing(11))] [&_svg]:size-5" },
       // A narrow strip as tall as the item's row, for a decorative grip at the edge of an item.
-      slim: { handle: "w-6 self-stretch [&_svg]:size-5" },
+      slim: { handle: "w-[var(--mz-sortable-list-handle-width-slim,--spacing(6))] self-stretch [&_svg]:size-5" },
     },
     decorative: {
       false: {
@@ -620,7 +623,8 @@ interface SortableListHandleOwnProps {
   icon?: ReactNode;
   /**
    * Size of the handle. `sm`, `md` and `touch` are squares (`touch` is the 44px touch target); `slim` is a
-   * 24px-wide strip as tall as the item's row, for a grip at the edge of the item.
+   * 24px-wide strip as tall as the item's row, for a grip at the edge of the item. A theme changes each one with
+   * the optional `--mz-sortable-list-handle-size-<size>` tokens and `--mz-sortable-list-handle-width-slim`.
    * @default "md"
    */
   size?: "sm" | "md" | "touch" | "slim";
