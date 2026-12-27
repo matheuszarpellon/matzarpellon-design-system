@@ -1,5 +1,54 @@
 # @matzarpellon/ui
 
+## 0.7.0
+
+### Minor Changes
+
+- b750396: Cores de destaque da marca (#60, [ADR 0029](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0029-accent-colors.md)).
+  
+  - Tokens semânticos `--mz-color-accent-*`, `--mz-color-accent-2-*` e `--mz-color-accent-3-*` (`default`, `hover`, `fg`, `subtle` e `text`, nas utilities `bg-accent`, `text-accent-fg`, `bg-accent-2-subtle`…), com valor claro e escuro que passa WCAG AA. O tema padrão traz violeta, verde-azulado e rosa; os primitivos ganham `violet`, `teal` e `pink`.
+  - `Button`, `IconButton` e `Link` com `variant="button"`: variantes `accent`, `accent-2` e `accent-3`.
+  - `Badge`: tons `accent`, `accent-2`, `accent-3` e `primary`, sólido e suave.
+  - `ToggleGroup`: prop `tone` no `Root` (`primary`, `accent`, `accent-2`, `accent-3` ou `inverse`) para a cor do item pressionado. `inverse` deixa o item escolhido com o fundo na cor do texto e o texto claro. Sem a prop, nada muda. A lista de tons é exportada como `toggleGroupTones`.
+- 47de26e: `Badge`: variante `dashed` e prop `truncate` (#61).
+  
+  - `variant="dashed"`: o fundo suave do `subtle` com contorno tracejado na cor do texto, para diferenciar um selo (por exemplo "Sem foto" ou "Oculto") de um cheio sem depender só da cor. Mantém a altura das outras variantes em todos os tamanhos.
+  - `truncate`: mantém o selo numa linha e termina o texto em reticências quando ele não cabe no contêiner (por exemplo, um selo longo sobre uma foto). O texto inteiro continua no DOM, então o leitor de tela lê tudo.
+- 64abd45: Adiciona os tokens de espessura de borda `--mz-border-width-default` (contorno de superfícies: Card, Dialog, AlertDialog, Drawer, Popover, listas do Select, Combobox e DropdownMenu, Alert, Toast), `--mz-border-width-divider` (linhas da Table, do Accordion e das Tabs, Separator, bordas da Sidebar, BottomNav e ActionBar) e `--mz-border-width-control` (Input, Textarea, Select, Combobox, NativeSelect, FileInput, Checkbox, Radio, Switch, Button com borda e ToggleGroup), todos com 1px. Todo componente com borda passa a ler um deles, então um tema engrossa as bordas sem `className` em cada uso. O botão do Switch acompanha a espessura da borda e continua dentro da trilha. Nada muda visualmente enquanto o tema não os sobrescreve.
+- 97c3f2f: Sombra e estado pressionado do `Button` e do `Card` por tokens de componente (#55).
+  
+  - `--mz-button-shadow`, `--mz-button-active-shadow` e `--mz-button-active-translate`: sombra em repouso, sombra enquanto é apertado e deslocamento enquanto é apertado do `Button`, do `IconButton` e do `Link` com cara de botão. Um botão desabilitado ou carregando não se mexe.
+  - `--mz-card-shadow`, `--mz-card-active-shadow` e `--mz-card-active-translate`: sombra do `Card` com contorno e estado pressionado do `Card` usado como link (`render={<a href="…" />}`).
+  
+  Por padrão os seis não têm efeito (sombra transparente e `0px`), então nada muda no visual. O movimento ao apertar é instantâneo, sem transição.
+- 47d9939: `Dialog.Content` ganha as props `mobile` e `breakpoint`. Com `mobile="sheet"`, o Dialog vira uma gaveta inferior abaixo do `breakpoint` (presa ao rodapé, na largura toda, sobe da borda de baixo e respeita a área segura do aparelho); com `mobile="fullscreen"`, ocupa a tela inteira. Acima do `breakpoint` (`sm`, `md` ou `lg`; padrão `sm`) continua a janela central. Só o CSS muda: o conteúdo, o foco preso, o Esc e o fundo são os mesmos, sem trocar entre `Drawer` e `Dialog`. O padrão `mobile="dialog"` não muda nada para quem já usa o Dialog. Novos tipos exportados: `DialogMobileLayout` e `DialogBreakpoint`.
+- 5743745: Adiciona o `EmptyState`, o bloco que ocupa o lugar de um conteúdo que não existe (uma lista sem itens, uma busca sem resultado). É composto: `EmptyState.Root` (com a variante `dashed`, de borda tracejada), `EmptyState.Media` (ícone num círculo ou ilustração, escondido do leitor de tela por padrão), `EmptyState.Title`, `EmptyState.Description` e `EmptyState.Actions`. Todas as partes são opcionais e aceitam `render` e `className`.
+- 848807f: Adiciona o `ErrorSummary`, o resumo dos erros de um formulário mostrado no topo depois de um envio que falhou. É composto: `ErrorSummary.Root`, `ErrorSummary.Title` (com o texto padrão "There is a problem"), `ErrorSummary.Description`, `ErrorSummary.List` e `ErrorSummary.Item`. Ao aparecer, o resumo recebe o foco e o leitor de tela lê o título (`focusOnMount`, ligado por padrão); para mover o foco de novo a cada envio, remonte-o com uma `key` nova. Cada `ErrorSummary.Item` recebe o `id` do controle (`targetId`) e, ao ser clicado, mostra o rótulo e põe o foco no campo, sem mudar a URL. Funciona com os controles dentro de um `Field`.
+- aeb6bca: Adiciona `--mz-focus-ring-width` e `--mz-focus-ring-offset` (2px cada), lidos pelo anel de foco de todos os componentes focáveis. Um tema com bordas mais grossas pode engrossar e afastar o anel para ele continuar visível. Nada muda visualmente enquanto o tema não os sobrescreve.
+- 08c5c81: Adiciona a fonte de título `--mz-font-family-display`, com a utility `font-display`. O padrão aponta para `--mz-font-family-sans`, então nada muda visualmente. Os títulos do `Dialog`, `AlertDialog`, `Drawer`, `Card`, `Popover`, `Alert` e `Toast` passam a usá-la, e um tema dá a eles uma fonte própria sobrescrevendo só esse token. O guia de Tema explica como evitar o negrito falso em fontes de um peso só (`font-synthesis-weight: none`).
+- 7098e4e: `Radio.Group` ganha a prop `variant`. Com `variant="card"`, cada opção vira um cartão com borda, clicável em qualquer ponto, que aceita conteúdo mais rico, como uma amostra de cor ou uma descrição. O cartão escolhido mantém a bolinha preenchida (o estado não depende só da cor) e ganha borda, anel e fundo na cor primária, e o anel de foco do teclado fica no cartão inteiro. A disposição dos cartões fica com quem usa, via `className` (por exemplo `grid grid-cols-3`). O padrão `variant="default"` não muda nada. Novo tipo exportado: `RadioVariant`.
+- 0d48d3b: Adiciona os raios `--mz-radius-2xl` (16px) e `--mz-radius-3xl` (24px), com os mesmos valores das utilities `rounded-2xl` e `rounded-3xl` do Tailwind, e os tokens de componente `--mz-button-radius` (padrão `--mz-radius-md`), `--mz-card-radius` (padrão `--mz-radius-lg`) e `--mz-dialog-radius` (padrão `--mz-radius-lg`). O `Button`, o `IconButton`, o `Link` com cara de botão, o `Card`, o `Dialog` e o `AlertDialog` passam a ler esses tokens, então um tema arredonda cada um sem mexer nos outros. Nada muda visualmente enquanto o tema não os sobrescreve.
+- 92b3a6f: Adiciona a **SortableList**, lista reordenável ([ADR 0031](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0031-sortable-list.md)):
+  
+  - Composta (`Root`, `Item`, `Handle`, `MoveButtons`), em linha (`layout="list"`) ou em grade (`layout="grid"`).
+  - Controlada: `value` com os ids na ordem e `onValueChange(value, details)` a cada mudança; `onValueCommitted` quando a ordem é final, para gravar.
+  - Arraste pela alça com o mouse ou com o dedo, que segura por `touchDelay` (250 ms) antes de arrastar, para não brigar com a rolagem. Escape cancela o arraste.
+  - Teclado: setas, Home e End na alça, e botões de mover em cada item. O foco segue o item e a nova posição é anunciada a leitores de tela.
+  - Todos os textos lidos por leitor de tela são sobrescritos por props (`getAnnouncement`, `instructions`, `getLabel`, `getPreviousLabel`, `getNextLabel`).
+- ec19970: `Table.Row` ganha a prop `selected`, que pinta a linha com o `bg-primary-subtle` e põe `data-selected` no `<tr>`, inclusive na primeira coluna fixa (`stickyFirstColumn`) e sob o ponteiro. A tabela continua sem estado de seleção (ADR 0022): quem usa guarda a seleção e põe um `Checkbox` com `aria-label` em cada linha. A nova story "Row Selection" documenta o padrão completo: caixa por linha, "selecionar todos" no cabeçalho com estado indeterminado e uma `ActionBar` com as ações em lote enquanto houver seleção.
+
+### Patch Changes
+
+- b831bfe: O `Input` com `type="date"` (e `time`, `datetime-local`, `month` e `week`) ganha duas correções embutidas: o anel de foco aparece sempre que o campo tem foco, inclusive no botão do calendário, onde o Chrome não aplica `:focus-visible`; e no Safari do iOS o campo perde a aparência nativa, cabe na coluna (sem a largura mínima própria que fazia um campo invadir o outro) e alinha a data no início. As novas stories "Date Field" e "Date Range Pair" mostram o campo de data e o par início e fim. Os outros tipos de `Input` não mudam. O DatePicker completo continua fora do escopo (ADR 0015).
+- Updated dependencies [b750396]
+- Updated dependencies [64abd45]
+- Updated dependencies [97c3f2f]
+- Updated dependencies [aeb6bca]
+- Updated dependencies [08c5c81]
+- Updated dependencies [abdedcc]
+- Updated dependencies [0d48d3b]
+  - @matzarpellon/tokens@0.4.0
+
 ## 0.6.0
 
 ### Minor Changes
