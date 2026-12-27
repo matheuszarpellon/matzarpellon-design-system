@@ -146,6 +146,7 @@ Nas tabelas, `-line-height` depois de um nome é o mesmo prefixo com outro final
 | `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
 | `--mz-card-shadow` | sombra transparente | Sombra do `Card` com contorno. O `Card` elevado continua com `--mz-shadow-md`. |
 | `--mz-carousel-indicator-border-width` | `0px` | Borda das bolinhas, contada dentro do tamanho delas. |
+| `--mz-control-font-weight` | `inherit` | Peso do valor dos campos. Por padrão, o do texto em volta, como antes. |
 | `--mz-dialog-max-width-lg` | `42rem` | Largura máxima do `Dialog` com `size="lg"`. |
 | `--mz-dialog-max-width-md` | `32rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="md"`. |
 | `--mz-dialog-max-width-sm` | `24rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="sm"`. |
@@ -252,6 +253,34 @@ Um token de componente também pode mudar com a largura da tela, numa media quer
 
 O que não é token fica em props: o `breakpoint` da gaveta (`sm`, `md` ou `lg`) e o `padding="none"` no `Dialog.Content`, o `layout="stacked"` no rodapé e, no `AlertDialog`, o `initialFocus` e o `closeOnClick` da `Action`.
 
+### Campos
+
+Os tokens `--mz-control-*` mudam a forma de todos os campos de uma vez, sem `className`. A altura e o tamanho do texto valem para o `size` escolhido. Para os campos crescerem em telas maiores, redefina a altura numa media query:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-control-radius: var(--mz-radius-xl);
+  --mz-control-height-md: 2.875rem;
+  --mz-control-padding-x-md: 0.875rem;
+  --mz-control-font-size-md: 0.9375rem;
+  --mz-control-font-weight: var(--mz-font-weight-bold);
+  --mz-control-adornment-color: var(--mz-color-fg-default);
+}
+
+@media (min-width: 48rem) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --mz-control-height-md: 3.125rem;
+    --mz-control-font-size-md: 1.0625rem;
+  }
+}
+```
+
+Repita os mesmos valores no bloco `[data-theme="system"]` do modo escuro, como nos exemplos acima.
+
 ### Tokens opcionais
 
 Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): não vêm declarados no `tokens.css`, e o componente os lê com o valor de hoje como reserva, `var(--mz-button-height-md, <altura de hoje>)`. Todo token de componente novo que aponta para um token semântico, direto ou num `calc()`, entra aqui. Enquanto o tema não os define, nada muda, e um tema numa classe de uma área que muda o semântico chega ao componente, porque a reserva é resolvida no próprio elemento. Como não são declarados de novo nos blocos de modo, o tema que usa um valor fixo pode defini-los só no `:root` (ou numa classe de uma área, ou dentro de um `@media`). Os de cor que apontam para um token semântico seguem a regra das cores: defina nos seletores de cada modo. Eles aparecem no `tokens.json` com o valor da reserva.
@@ -303,6 +332,13 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-carousel-indicator-radius` | `var(--mz-radius-full)` | Raio das bolinhas. |
 | `--mz-carousel-indicator-target-size` | `calc(var(--mz-spacing-base) * 6)` (24px) | Lado do botão de cada indicador, a área que recebe o clique. 44px é o alvo de toque. |
 | `--mz-carousel-indicator-width` | `calc(var(--mz-spacing-base) * 2)` (8px) | Largura das bolinhas que não são a atual. |
+| `--mz-control-radius` | `var(--mz-radius-md)` | Raio dos campos de texto: `Input`, `Textarea`, `NativeSelect`, o gatilho do `Select` e o `Combobox`. Muda os campos sem mexer no `--mz-radius-md`. |
+| `--mz-control-height-sm`, `-md`, `-lg` | `h-8`, `h-10`, `h-12` (`calc(var(--mz-spacing-base) * n)`) | Altura do `Input`, do `NativeSelect`, do gatilho do `Select` e do `Combobox` em cada `size`. |
+| `--mz-control-padding-x-sm`, `-md`, `-lg` | `px-2.5`, `px-3`, `px-4` | Espaço lateral dos campos de texto em cada `size`. |
+| `--mz-control-font-size-sm`, `-md`, `-lg` | `var(--mz-font-size-sm)`, `var(--mz-font-size-sm)`, `var(--mz-font-size-base)` | Tamanho do texto dos campos em cada `size`. A altura da linha continua a do degrau de texto. |
+| `--mz-control-adornment-color` | `var(--mz-color-fg-muted)` | Cor dos adornos do `Input` e do `Combobox` e da seta do `Select` e do `NativeSelect`. |
+| `--mz-control-adornment-cell-bg` | `var(--mz-color-bg-muted)` | Fundo do adorno em célula do `Input` (`adornmentVariant="cell"`). |
+| `--mz-control-adornment-cell-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do adorno em célula. |
 | `--mz-dialog-sheet-radius` | `var(--mz-dialog-radius)` | Raio dos cantos de cima da gaveta (`mobile="sheet"`), só abaixo do `breakpoint`. Acima dele, a gaveta é a janela centralizada, com `--mz-dialog-radius`. |
 | `--mz-dialog-gap` | `calc(var(--mz-spacing-base) * 4)` (16px) | Espaço entre as partes do `Dialog` e do `AlertDialog` (cabeçalho, conteúdo, rodapé). |
 | `--mz-dialog-padding-x` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo à esquerda e à direita do `Dialog` e do `AlertDialog`. O `Dialog.Content` com `padding="none"` não usa. |
@@ -329,6 +365,8 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-field-gap` | `calc(var(--mz-spacing-base) * 1.5)` | Espaço entre as partes do `Field` (rótulo, controle, descrição, erro). |
 | `--mz-field-label-description-gap` | `calc(var(--mz-spacing-base) * 1.5)` | Espaço entre o `Field.Label` e um `Field.Description` logo depois dele. Com `0px`, a descrição fica colada no rótulo. |
 | `--mz-field-label-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)`, `var(--mz-font-weight-medium)` | Tamanho, entrelinha e peso do `Field.Label`. |
+| `--mz-radio-pill-checked-bg` | `var(--mz-color-primary-default)` | Fundo e borda da opção escolhida no `Radio.Group` com `variant="pill"`. |
+| `--mz-radio-pill-checked-fg` | `var(--mz-color-primary-fg)` | Texto da opção escolhida na pílula. Confira o contraste com o fundo nos dois modos. |
 
 Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
 

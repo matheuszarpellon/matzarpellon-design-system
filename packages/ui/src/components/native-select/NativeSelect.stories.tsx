@@ -292,3 +292,30 @@ export const FormSubmission: Story = {
     await expect(onSubmit).toHaveBeenCalledWith({ fruit: "grape" });
   },
 };
+
+/**
+ * `nativeArrow` deixa o navegador desenhar a própria seta, como num `<select>` comum, em vez
+ * do ícone. O resto (borda, tamanhos, estados) continua o do controle.
+ */
+export const NativeArrow: Story = {
+  args: { nativeArrow: true },
+  play: async ({ canvas, canvasElement }) => {
+    const select = canvas.getByRole("combobox", { name: "Fruit" });
+    await expect(getComputedStyle(select).appearance).not.toBe("none");
+    await expect(canvasElement.querySelector("svg")).toBeNull();
+    await userEvent.tab();
+    await expect(select).toHaveFocus();
+    await changeFromKeyboard(select, "cherry");
+    await expect(select).toHaveValue("cherry");
+  },
+};
+
+/** Sem tema, a seta desenhada continua com o espaço de antes no fim (`pe-9` no `md`). */
+export const IconRoom: Story = {
+  play: async ({ canvas }) => {
+    const select = getComputedStyle(canvas.getByRole("combobox", { name: "Fruit" }));
+    await expect(select.appearance).toBe("none");
+    await expect(select.paddingInlineStart).toBe("12px");
+    await expect(select.paddingInlineEnd).toBe("36px");
+  },
+};
