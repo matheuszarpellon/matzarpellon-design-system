@@ -5,6 +5,7 @@ export {
   type AccordionRootProps,
   type AccordionTriggerProps,
 } from "./components/accordion/Accordion";
+export { ActionBar, type ActionBarProps } from "./components/action-bar/ActionBar";
 export {
   AlertDialog,
   type AlertDialogActionProps,
@@ -28,6 +29,11 @@ export {
 export type { AlertTone } from "./components/alert/alertTones";
 export { Avatar, type AvatarProps } from "./components/avatar/Avatar";
 export { Badge, badgeTones, type BadgeProps, type BadgeTone } from "./components/badge/Badge";
+export {
+  BottomNav,
+  type BottomNavItemProps,
+  type BottomNavRootProps,
+} from "./components/bottom-nav/BottomNav";
 export {
   Breadcrumb,
   type BreadcrumbCurrentProps,
@@ -133,6 +139,11 @@ export {
 export { IconButton, type IconButtonProps } from "./components/icon-button/IconButton";
 export { Input, type InputProps } from "./components/input/Input";
 export { Link, type LinkProps } from "./components/link/Link";
+export {
+  MonthStepper,
+  type MonthStepperProps,
+  type YearMonth,
+} from "./components/month-stepper/MonthStepper";
 export { Pagination, type PaginationProps } from "./components/pagination/Pagination";
 export {
   Popover,
@@ -143,7 +154,15 @@ export {
   type PopoverTitleProps,
   type PopoverTriggerProps,
 } from "./components/popover/Popover";
-export { Progress, type ProgressProps } from "./components/progress/Progress";
+export {
+  Progress,
+  progressTones,
+  type ProgressProps,
+  type ProgressSegment,
+  type ProgressTone,
+  type SingleProgressProps,
+  type StackedProgressProps,
+} from "./components/progress/Progress";
 export {
   Radio,
   type RadioGroupLabelProps,
@@ -162,6 +181,17 @@ export {
   type SelectValueProps,
 } from "./components/select/Select";
 export { Separator, type SeparatorProps } from "./components/separator/Separator";
+export {
+  Sidebar,
+  type SidebarContentProps,
+  type SidebarFooterProps,
+  type SidebarGroupLabelProps,
+  type SidebarGroupProps,
+  type SidebarHeaderProps,
+  type SidebarItemProps,
+  type SidebarListProps,
+  type SidebarRootProps,
+} from "./components/sidebar/Sidebar";
 export { Skeleton, type SkeletonProps } from "./components/skeleton/Skeleton";
 export { Spinner, type SpinnerProps } from "./components/spinner/Spinner";
 export { Switch, type SwitchProps } from "./components/switch/Switch";
