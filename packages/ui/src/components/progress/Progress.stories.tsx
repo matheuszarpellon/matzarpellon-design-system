@@ -117,6 +117,59 @@ export const Sizes: Story = {
 };
 
 /**
+ * O tema muda a espessura de cada tamanho com os tokens opcionais
+ * `--mz-progress-height-<tamanho>` (aqui num elemento em volta), por exemplo para uma barra
+ * de 22px. Os outros tamanhos ficam como estão.
+ */
+export const ThemedHeights: Story = {
+  render: (args) => (
+    <div
+      className="flex w-80 flex-col gap-6"
+      style={{ "--mz-progress-height-xl": "1.375rem", "--mz-progress-height-sm": "2px" } as CSSProperties}
+    >
+      {(["sm", "md", "lg", "xl"] as const).map((size) => (
+        <Progress key={size} {...args} size={size} label={`Size ${size}`} />
+      ))}
+      <Progress segments={[{ value: 30, tone: "primary", label: "Done" }]} size="xl" label="Stacked xl" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const heights = { sm: 2, md: 8, lg: 12, xl: 22 };
+    for (const [size, height] of Object.entries(heights)) {
+      const bar = canvas.getByRole("progressbar", { name: `Size ${size}` });
+      await expect(trackOf(bar).getBoundingClientRect().height).toBe(height);
+    }
+    const stacked = canvas.getByRole("group", { name: "Stacked xl" });
+    await expect(trackOf(stacked).getBoundingClientRect().height).toBe(22);
+  },
+};
+
+/**
+ * Um tema aplicado numa classe de uma área que muda só a unidade da grade
+ * (`--mz-spacing-base`, de 4px para 5px): sem os tokens de altura, as quatro espessuras
+ * acompanham a área, porque a reserva é lida na própria barra.
+ */
+export const AreaThemeHeights: Story = {
+  render: (args) => (
+    <>
+      <style>{`.progress-area-grid { --mz-spacing-base: 0.3125rem; }`}</style>
+      <div className="progress-area-grid flex w-80 flex-col gap-6">
+        {(["sm", "md", "lg", "xl"] as const).map((size) => (
+          <Progress key={size} {...args} size={size} label={`Size ${size}`} />
+        ))}
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const heights = { sm: 5, md: 10, lg: 15, xl: 25 };
+    for (const [size, height] of Object.entries(heights)) {
+      const bar = canvas.getByRole("progressbar", { name: `Size ${size}` });
+      await expect(trackOf(bar).getBoundingClientRect().height).toBe(height);
+    }
+  },
+};
+
+/**
  * `tone` pinta o indicador com os mesmos tons dos segmentos empilhados, por exemplo para
  * deixar uma barra de uso amarela perto do limite e vermelha quando ele acaba. A cor nunca
  * vem sozinha: acompanhe-a de um texto que diga o mesmo.
