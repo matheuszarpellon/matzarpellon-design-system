@@ -5,33 +5,49 @@ import { alertTones } from "../alert/alertTones";
 /**
  * The badge tones: a neutral one, the primary color, the four statuses of Alert (and
  * Toast), taken from the same list so a status has the same name and color everywhere,
- * and the theme's three extra brand colors (ADR 0029).
+ * the theme's three extra brand colors (ADR 0029) and `surface`, a surface-colored badge
+ * outlined in the ink color.
  */
-export const badgeTones = ["neutral", "primary", ...alertTones, "accent", "accent-2", "accent-3"] as const;
+export const badgeTones = ["neutral", "primary", ...alertTones, "accent", "accent-2", "accent-3", "surface"] as const;
 
-/** A tone: `neutral`, `primary`, one of the statuses or one of the brand accents. */
+/** A tone: `neutral`, `primary`, one of the statuses, one of the brand accents or `surface`. */
 export type BadgeTone = (typeof badgeTones)[number];
 
 const badgeVariants = tv({
   base: [
     "inline-flex shrink-0 items-center justify-center gap-1 rounded-full whitespace-nowrap align-middle",
-    // No border by default (0px): a theme outlines every badge through the Badge tokens.
-    "border-(length:--mz-badge-border-width) border-[color:var(--mz-badge-border-color,var(--mz-color-fg-default))]",
     // Any icon library works: every <svg> inside the badge gets the size for its `size`.
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   variants: {
+    // No border by default (0px): a theme outlines every badge, or a single tone, through the
+    // Badge tokens. Each tone reads its own border tokens first, then the ones of every badge.
     tone: {
-      neutral: "",
-      primary: "",
-      info: "",
-      success: "",
-      warning: "",
-      danger: "",
-      accent: "",
-      "accent-2": "",
-      "accent-3": "",
-    } satisfies Record<BadgeTone, string>,
+      neutral:
+        "border-[length:var(--mz-badge-neutral-border-width,var(--mz-badge-border-width))] border-[color:var(--mz-badge-neutral-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+      primary:
+        "border-[length:var(--mz-badge-primary-border-width,var(--mz-badge-border-width))] border-[color:var(--mz-badge-primary-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+      info:
+        "border-[length:var(--mz-badge-info-border-width,var(--mz-badge-border-width))] border-[color:var(--mz-badge-info-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+      success:
+        "border-[length:var(--mz-badge-success-border-width,var(--mz-badge-border-width))] border-[color:var(--mz-badge-success-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+      warning:
+        "border-[length:var(--mz-badge-warning-border-width,var(--mz-badge-border-width))] border-[color:var(--mz-badge-warning-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+      danger:
+        "border-[length:var(--mz-badge-danger-border-width,var(--mz-badge-border-width))] border-[color:var(--mz-badge-danger-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+      accent:
+        "border-[length:var(--mz-badge-accent-border-width,var(--mz-badge-border-width))] border-[color:var(--mz-badge-accent-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+      "accent-2":
+        "border-[length:var(--mz-badge-accent-2-border-width,var(--mz-badge-border-width))] border-[color:var(--mz-badge-accent-2-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+      "accent-3":
+        "border-[length:var(--mz-badge-accent-3-border-width,var(--mz-badge-border-width))] border-[color:var(--mz-badge-accent-3-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+      // Surface background, text and border in the ink color, outlined by default so it
+      // stands apart from a surface behind it.
+      surface: [
+        "border-[length:var(--mz-badge-surface-border-width,var(--mz-border-width-default))] border-[color:var(--mz-badge-surface-border-color,var(--mz-badge-border-color,var(--mz-color-fg-default)))]",
+        "bg-surface text-fg",
+      ],
+    } satisfies Record<BadgeTone, string | string[]>,
     variant: {
       solid: "",
       subtle: "",
@@ -39,13 +55,31 @@ const badgeVariants = tv({
       // badge stands apart from a filled one by its shape, not only by its color.
       dashed: "border-[length:var(--mz-badge-dashed-border-width,var(--mz-border-width-default))] border-dashed",
     },
+    // Every size reads optional tokens (ADR 0032) with the semantic value as the fallback, so
+    // a theme can change a size, for example from a breakpoint up in a media query.
     size: {
-      // No fixed height: the line height of `text-2xs` plus the vertical padding sets it.
-      // The padding gives up the border width, so a theme border keeps the same height.
-      xs: "px-2 py-[calc(--spacing(0.75)-var(--mz-badge-border-width))] text-2xs font-[number:var(--mz-badge-xs-font-weight,var(--mz-font-weight-semibold))] [&_svg]:size-2.5",
-      sm: "h-5 px-2 text-xs font-[number:var(--mz-badge-font-weight,var(--mz-font-weight-medium))] [&_svg]:size-3",
-      md: "h-6 px-2.5 text-sm font-[number:var(--mz-badge-font-weight,var(--mz-font-weight-medium))] [&_svg]:size-3.5",
-      lg: "h-7 px-3 text-base font-[number:var(--mz-badge-font-weight,var(--mz-font-weight-medium))] [&_svg]:size-4",
+      // No fixed height: the line height plus the vertical padding sets it. The padding
+      // gives up the border width (see the compound variants), so a border keeps the height.
+      xs: [
+        "px-[var(--mz-badge-xs-padding-x,--spacing(2))]",
+        "text-[length:var(--mz-badge-xs-font-size,var(--mz-font-size-2xs))] leading-[var(--mz-badge-xs-line-height,var(--mz-font-line-height-2xs))]",
+        "font-[number:var(--mz-badge-xs-font-weight,var(--mz-font-weight-semibold))] [&_svg]:size-2.5",
+      ],
+      sm: [
+        "h-[var(--mz-badge-sm-height,--spacing(5))] px-[var(--mz-badge-sm-padding-x,--spacing(2))]",
+        "text-[length:var(--mz-badge-sm-font-size,var(--mz-font-size-xs))] leading-[var(--mz-badge-sm-line-height,var(--mz-font-line-height-xs))]",
+        "font-[number:var(--mz-badge-font-weight,var(--mz-font-weight-medium))] [&_svg]:size-3",
+      ],
+      md: [
+        "h-[var(--mz-badge-md-height,--spacing(6))] px-[var(--mz-badge-md-padding-x,--spacing(2.5))]",
+        "text-[length:var(--mz-badge-md-font-size,var(--mz-font-size-sm))] leading-[var(--mz-badge-md-line-height,var(--mz-font-line-height-sm))]",
+        "font-[number:var(--mz-badge-font-weight,var(--mz-font-weight-medium))] [&_svg]:size-3.5",
+      ],
+      lg: [
+        "h-[var(--mz-badge-lg-height,--spacing(7))] px-[var(--mz-badge-lg-padding-x,--spacing(3))]",
+        "text-[length:var(--mz-badge-lg-font-size,var(--mz-font-size-base))] leading-[var(--mz-badge-lg-line-height,var(--mz-font-line-height-base))]",
+        "font-[number:var(--mz-badge-font-weight,var(--mz-font-weight-medium))] [&_svg]:size-4",
+      ],
     },
     uppercase: {
       true: "uppercase",
@@ -96,9 +130,64 @@ const badgeVariants = tv({
     { tone: "accent", variant: "dashed", class: "border-accent-text bg-accent-subtle text-accent-text" },
     { tone: "accent-2", variant: "dashed", class: "border-accent-2-text bg-accent-2-subtle text-accent-2-text" },
     { tone: "accent-3", variant: "dashed", class: "border-accent-3-text bg-accent-3-subtle text-accent-3-text" },
-    // The xs badge has no fixed height: the padding gives up the dashed border width, so
-    // the dashed badge is as tall as the others.
-    { variant: "dashed", size: "xs", class: "py-[calc(--spacing(0.75)-var(--mz-badge-dashed-border-width,var(--mz-border-width-default)))]" },
+    // The xs badge has no fixed height: its padding gives up the tone's border width.
+    {
+      tone: "neutral",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-neutral-border-width,var(--mz-badge-border-width)))]",
+    },
+    {
+      tone: "primary",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-primary-border-width,var(--mz-badge-border-width)))]",
+    },
+    {
+      tone: "info",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-info-border-width,var(--mz-badge-border-width)))]",
+    },
+    {
+      tone: "success",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-success-border-width,var(--mz-badge-border-width)))]",
+    },
+    {
+      tone: "warning",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-warning-border-width,var(--mz-badge-border-width)))]",
+    },
+    {
+      tone: "danger",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-danger-border-width,var(--mz-badge-border-width)))]",
+    },
+    {
+      tone: "accent",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-accent-border-width,var(--mz-badge-border-width)))]",
+    },
+    {
+      tone: "accent-2",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-accent-2-border-width,var(--mz-badge-border-width)))]",
+    },
+    {
+      tone: "accent-3",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-accent-3-border-width,var(--mz-badge-border-width)))]",
+    },
+    {
+      tone: "surface",
+      size: "xs",
+      class: "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-surface-border-width,var(--mz-border-width-default)))]",
+    },
+    // Same for the dashed badge, with the dashed border width (after the tones, so it wins).
+    {
+      variant: "dashed",
+      size: "xs",
+      class:
+        "py-[calc(var(--mz-badge-xs-padding-y,--spacing(0.75))-var(--mz-badge-dashed-border-width,var(--mz-border-width-default)))]",
+    },
   ],
   defaultVariants: {
     tone: "neutral",
@@ -120,7 +209,9 @@ export interface BadgeProps
    * Meaning conveyed by the color. Color alone is not announced by screen readers, so
    * the text must carry the meaning too (for example "Failed", not just a red dot).
    * `primary` and the brand accents (`accent`, `accent-2`, `accent-3`) mark a category
-   * or a highlight in the theme's colors rather than a status.
+   * or a highlight in the theme's colors rather than a status. `surface` is a badge in the
+   * surface color with its text and a border in the ink color, the same in every `variant`
+   * (`dashed` makes the border dashed), for a white badge over a photo or a colored area.
    * @default "neutral"
    */
   tone?: BadgeTone;
