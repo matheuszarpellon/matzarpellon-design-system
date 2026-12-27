@@ -144,18 +144,10 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
 | `--mz-card-shadow` | sombra transparente | Sombra do `Card` com contorno. O `Card` elevado continua com `--mz-shadow-md`. |
 | `--mz-carousel-indicator-border-width` | `0px` | Borda das bolinhas, contada dentro do tamanho delas. |
-| `--mz-dialog-gap` | `calc(var(--mz-spacing-base) * 4)` (16px) | Espaço entre as partes do `Dialog` e do `AlertDialog` (cabeçalho, conteúdo, rodapé). |
 | `--mz-dialog-max-width-lg` | `42rem` | Largura máxima do `Dialog` com `size="lg"`. |
 | `--mz-dialog-max-width-md` | `32rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="md"`. |
 | `--mz-dialog-max-width-sm` | `24rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="sm"`. |
-| `--mz-dialog-padding-x` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo à esquerda e à direita do `Dialog` e do `AlertDialog`. O `Dialog.Content` com `padding="none"` não usa. |
-| `--mz-dialog-padding-y` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo em cima e embaixo do `Dialog` e do `AlertDialog`. A tela cheia soma as áreas seguras. |
 | `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. Na gaveta (`mobile="sheet"`), só os cantos de cima. |
-| `--mz-dialog-shadow` | `var(--mz-shadow-lg)` | Sombra do `Dialog` e do `AlertDialog`. Aceita qualquer `box-shadow`. |
-| `--mz-dialog-sheet-padding-bottom` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de baixo da gaveta, abaixo do `breakpoint`. A área segura de baixo é somada a ele. |
-| `--mz-dialog-sheet-padding-top` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de cima da gaveta, abaixo do `breakpoint`. |
-| `--mz-dialog-title-font-size` | `var(--mz-font-size-lg)` | Tamanho do `Dialog.Title` e do `AlertDialog.Title`. Defina junto com a altura de linha. |
-| `--mz-dialog-title-line-height` | `var(--mz-font-line-height-lg)` | Altura de linha do `Dialog.Title` e do `AlertDialog.Title`. |
 | `--mz-sortable-list-dragging-opacity` | `0.6` | Opacidade do item da `SortableList` enquanto é arrastado. |
 | `--mz-sortable-list-move-button-disabled-opacity` | `0.5` | Opacidade dos botões de mover da `SortableList` desligados (o "anterior" do primeiro item, o "próximo" do último). |
 
@@ -302,6 +294,14 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-carousel-indicator-target-size` | `calc(var(--mz-spacing-base) * 6)` (24px) | Lado do botão de cada indicador, a área que recebe o clique. 44px é o alvo de toque. |
 | `--mz-carousel-indicator-width` | `calc(var(--mz-spacing-base) * 2)` (8px) | Largura das bolinhas que não são a atual. |
 | `--mz-dialog-sheet-radius` | `var(--mz-dialog-radius)` | Raio dos cantos de cima da gaveta (`mobile="sheet"`), só abaixo do `breakpoint`. Acima dele, a gaveta é a janela centralizada, com `--mz-dialog-radius`. |
+| `--mz-dialog-gap` | `calc(var(--mz-spacing-base) * 4)` (16px) | Espaço entre as partes do `Dialog` e do `AlertDialog` (cabeçalho, conteúdo, rodapé). |
+| `--mz-dialog-padding-x` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo à esquerda e à direita do `Dialog` e do `AlertDialog`. O `Dialog.Content` com `padding="none"` não usa. |
+| `--mz-dialog-padding-y` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo em cima e embaixo do `Dialog` e do `AlertDialog`. A tela cheia soma as áreas seguras. |
+| `--mz-dialog-shadow` | `var(--mz-shadow-lg)` | Sombra do `Dialog` e do `AlertDialog`. Aceita qualquer `box-shadow`. |
+| `--mz-dialog-sheet-padding-bottom` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de baixo da gaveta, abaixo do `breakpoint`. A área segura de baixo é somada a ele. |
+| `--mz-dialog-sheet-padding-top` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de cima da gaveta, abaixo do `breakpoint`. |
+| `--mz-dialog-title-font-size` | `var(--mz-font-size-lg)` | Tamanho do `Dialog.Title` e do `AlertDialog.Title`. Defina junto com a altura de linha. |
+| `--mz-dialog-title-line-height` | `var(--mz-font-line-height-lg)` | Altura de linha do `Dialog.Title` e do `AlertDialog.Title`. |
 
 Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
 

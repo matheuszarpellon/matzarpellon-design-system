@@ -411,6 +411,62 @@ export const DefaultTokens: Story = {
   },
 };
 
+/*
+ * A theme set in a class of an area that changes semantic tokens. The alert dialog renders into the area
+ * through `container`, and its optional `--mz-dialog-*` tokens fall back to these tokens on the panel.
+ */
+const dialogAreaThemeCss = `
+.dialog-area-theme {
+  --mz-spacing-base: 0.3125rem;
+  --mz-shadow-lg: 6px 6px 0 var(--mz-color-fg-default);
+  --mz-font-size-lg: 1.5rem;
+  --mz-font-line-height-lg: 1.25;
+}
+`;
+
+function AreaThemeAlertDialog(props: AlertDialogRootProps) {
+  const [area, setArea] = useState<HTMLDivElement | null>(null);
+  return (
+    <>
+      <style>{dialogAreaThemeCss}</style>
+      <div ref={setArea} className="dialog-area-theme" />
+      {area && (
+        <AlertDialog.Root {...props}>
+          <AlertDialog.Content container={area}>
+            <AlertDialog.Header>
+              <AlertDialog.Title>{title}</AlertDialog.Title>
+              <AlertDialog.Description>{description}</AlertDialog.Description>
+            </AlertDialog.Header>
+            <AlertDialog.Footer>
+              <AlertDialog.Cancel />
+              <AlertDialog.Action onClick={onDelete}>Delete</AlertDialog.Action>
+            </AlertDialog.Footer>
+          </AlertDialog.Content>
+        </AlertDialog.Root>
+      )}
+    </>
+  );
+}
+
+/** A theme in a nested class that changes semantic tokens reaches the alert dialog. */
+export const AreaTheme: Story = {
+  args: { defaultOpen: true },
+  render: (args) => <AreaThemeAlertDialog {...args} />,
+  play: async () => {
+    const dialog = await screen.findByRole("alertdialog");
+    await expect(dialog.closest(".dialog-area-theme")).not.toBeNull();
+    const style = getComputedStyle(dialog);
+    // A 5px grid: 30px of padding and 20px between the parts.
+    await expect(style.paddingLeft).toBe("30px");
+    await expect(style.paddingTop).toBe("30px");
+    await expect(style.rowGap).toBe("20px");
+    await expect(style.boxShadow).toMatch(/6px 6px 0px/);
+    const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
+    await expect(heading.fontSize).toBe("24px");
+    await expect(heading.lineHeight).toBe("30px");
+  },
+};
+
 /**
  * `initialFocus={true}` moves the focus to the first focusable element instead of
  * Cancel. Here the footer is stacked with the action first, so the action gets the

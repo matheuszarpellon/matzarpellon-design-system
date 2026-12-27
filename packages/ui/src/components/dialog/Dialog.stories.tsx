@@ -689,6 +689,62 @@ export const ThemedTokens: Story = {
   },
 };
 
+/*
+ * A theme set in a class of an area: the class changes semantic tokens (the grid unit, the large shadow
+ * and the large text step) and the dialog renders into the area through `container`. The padding, gap,
+ * shadow and title tokens are optional, read with these semantic tokens as the fallback on the panel
+ * itself, so the panel follows the area.
+ */
+const dialogAreaThemeCss = `
+.dialog-area-theme {
+  --mz-spacing-base: 0.3125rem;
+  --mz-shadow-lg: 6px 6px 0 var(--mz-color-fg-default);
+  --mz-font-size-lg: 1.5rem;
+  --mz-font-line-height-lg: 1.25;
+}
+`;
+
+function AreaThemeDialog(args: DialogRootProps) {
+  const [area, setArea] = useState<HTMLDivElement | null>(null);
+  return (
+    <>
+      <style>{dialogAreaThemeCss}</style>
+      <div ref={setArea} className="dialog-area-theme" />
+      {area && (
+        <Dialog.Root {...args}>
+          <Dialog.Content container={area}>
+            <Dialog.Header>
+              <Dialog.Title>{title}</Dialog.Title>
+              <Dialog.Description>{description}</Dialog.Description>
+            </Dialog.Header>
+            <p className="text-sm">Your changes are saved when you confirm.</p>
+            <Dialog.Close />
+          </Dialog.Content>
+        </Dialog.Root>
+      )}
+    </>
+  );
+}
+
+/** A theme in a nested class that changes semantic tokens reaches the dialog's padding, gap, shadow and title. */
+export const AreaTheme: Story = {
+  args: { defaultOpen: true },
+  render: (args) => <AreaThemeDialog {...args} />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: title });
+    await expect(dialog.closest(".dialog-area-theme")).not.toBeNull();
+    const style = getComputedStyle(dialog);
+    // A 5px grid: 30px of padding and 20px between the parts.
+    await expect(style.paddingLeft).toBe("30px");
+    await expect(style.paddingTop).toBe("30px");
+    await expect(style.rowGap).toBe("20px");
+    await expect(style.boxShadow).toMatch(/6px 6px 0px/);
+    const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
+    await expect(heading.fontSize).toBe("24px");
+    await expect(heading.lineHeight).toBe("30px");
+  },
+};
+
 /**
  * `padding="none"` drops the padding and the gap of the panel, so the content reaches its
  * edges: here a colored band at the top of a full screen dialog on a phone. The content

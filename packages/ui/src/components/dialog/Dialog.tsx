@@ -19,13 +19,13 @@ const dialogVariants = tv({
     // component tokens, so a theme can change modal windows on their own.
     popup: [
       "fixed inset-4 m-auto flex h-fit flex-col overflow-y-auto",
-      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised text-fg shadow-(--mz-dialog-shadow)",
+      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised text-fg shadow-[shadow:var(--mz-dialog-shadow,var(--mz-shadow-lg))]",
       overlayLayer.modal,
       overlayMotion({ kind: "zoom" }),
     ],
     header: "flex flex-col gap-1.5 pr-8",
     title:
-      "font-display text-(length:--mz-dialog-title-font-size) leading-(--mz-dialog-title-line-height) font-semibold text-fg",
+      "font-display text-[length:var(--mz-dialog-title-font-size,var(--mz-font-size-lg))] leading-[var(--mz-dialog-title-line-height,var(--mz-font-line-height-lg))] font-semibold text-fg",
     description: "text-sm text-fg-muted",
     close: "absolute top-4 right-4",
   },
@@ -38,7 +38,7 @@ const dialogVariants = tv({
     // `none` drops the padding and the gap (and the safe area insets of the sheet and the
     // full screen layouts): the panel is only the surface, and its content sets the spacing.
     padding: {
-      default: { popup: "gap-(--mz-dialog-gap) px-(--mz-dialog-padding-x) py-(--mz-dialog-padding-y)" },
+      default: { popup: "gap-[var(--mz-dialog-gap,--spacing(4))] px-[var(--mz-dialog-padding-x,--spacing(6))] py-[var(--mz-dialog-padding-y,--spacing(6))]" },
       none: { popup: "p-0" },
     },
     mobile: {
@@ -76,7 +76,7 @@ const dialogVariants = tv({
       breakpoint: "sm",
       padding: "default",
       class: {
-        popup: "max-sm:pt-(--mz-dialog-sheet-padding-top) max-sm:pb-[calc(var(--mz-dialog-sheet-padding-bottom)+env(safe-area-inset-bottom))]",
+        popup: "max-sm:pt-[var(--mz-dialog-sheet-padding-top,--spacing(6))] max-sm:pb-[calc(var(--mz-dialog-sheet-padding-bottom,--spacing(6))+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -96,7 +96,7 @@ const dialogVariants = tv({
       breakpoint: "md",
       padding: "default",
       class: {
-        popup: "max-md:pt-(--mz-dialog-sheet-padding-top) max-md:pb-[calc(var(--mz-dialog-sheet-padding-bottom)+env(safe-area-inset-bottom))]",
+        popup: "max-md:pt-[var(--mz-dialog-sheet-padding-top,--spacing(6))] max-md:pb-[calc(var(--mz-dialog-sheet-padding-bottom,--spacing(6))+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -116,7 +116,7 @@ const dialogVariants = tv({
       breakpoint: "lg",
       padding: "default",
       class: {
-        popup: "max-lg:pt-(--mz-dialog-sheet-padding-top) max-lg:pb-[calc(var(--mz-dialog-sheet-padding-bottom)+env(safe-area-inset-bottom))]",
+        popup: "max-lg:pt-[var(--mz-dialog-sheet-padding-top,--spacing(6))] max-lg:pb-[calc(var(--mz-dialog-sheet-padding-bottom,--spacing(6))+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -135,7 +135,7 @@ const dialogVariants = tv({
       breakpoint: "sm",
       padding: "default",
       class: {
-        popup: "max-sm:pt-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-top))] max-sm:pb-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-bottom))]",
+        popup: "max-sm:pt-[calc(var(--mz-dialog-padding-y,--spacing(6))+env(safe-area-inset-top))] max-sm:pb-[calc(var(--mz-dialog-padding-y,--spacing(6))+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -154,7 +154,7 @@ const dialogVariants = tv({
       breakpoint: "md",
       padding: "default",
       class: {
-        popup: "max-md:pt-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-top))] max-md:pb-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-bottom))]",
+        popup: "max-md:pt-[calc(var(--mz-dialog-padding-y,--spacing(6))+env(safe-area-inset-top))] max-md:pb-[calc(var(--mz-dialog-padding-y,--spacing(6))+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -173,7 +173,7 @@ const dialogVariants = tv({
       breakpoint: "lg",
       padding: "default",
       class: {
-        popup: "max-lg:pt-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-top))] max-lg:pb-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-bottom))]",
+        popup: "max-lg:pt-[calc(var(--mz-dialog-padding-y,--spacing(6))+env(safe-area-inset-top))] max-lg:pb-[calc(var(--mz-dialog-padding-y,--spacing(6))+env(safe-area-inset-bottom))]",
       },
     },
   ],
@@ -269,7 +269,8 @@ export interface DialogContentProps extends Omit<BaseDialog.Popup.Props, "classN
    * `default` pads the panel with the `--mz-dialog-padding-x` and `--mz-dialog-padding-y`
    * tokens and spaces its parts with `--mz-dialog-gap` (the sheet uses
    * `--mz-dialog-sheet-padding-top` and `-bottom`, and the sheet and full screen layouts
-   * add the safe area insets). `none` drops all of it, so the content can reach the edges
+   * add the safe area insets). These tokens are optional (ADR 0032): unset, the panel reads
+   * 24px and 16px from `--mz-spacing-base`, resolved on the panel itself. `none` drops all of it, so the content can reach the edges
    * of the panel, for example a colored band at the top of a full screen dialog; the
    * content then sets its own spacing.
    * @default "default"

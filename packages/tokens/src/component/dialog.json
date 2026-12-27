@@ -8,22 +8,26 @@
     "padding-x": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 6)",
-      "$description": "Left and right padding of the Dialog and AlertDialog popups (24px by default, the same as p-6). Dialog.Content with padding=\"none\" ignores it."
+      "$description": "Left and right padding of the Dialog and AlertDialog popups (24px by default, the same as p-6). Dialog.Content with padding=\"none\" ignores it. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "padding-y": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 6)",
-      "$description": "Top and bottom padding of the Dialog and AlertDialog popups (24px by default). The full screen Dialog adds the safe area insets to it."
+      "$description": "Top and bottom padding of the Dialog and AlertDialog popups (24px by default). The full screen Dialog adds the safe area insets to it. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "gap": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 4)",
-      "$description": "Space between the parts of the Dialog and AlertDialog popups (header, content, footer). 16px by default, the same as gap-4."
+      "$description": "Space between the parts of the Dialog and AlertDialog popups (header, content, footer). 16px by default, the same as gap-4. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "shadow": {
       "$type": "shadow",
       "$value": "{shadow.lg}",
-      "$description": "Shadow of the Dialog and AlertDialog popups. Override it with any box-shadow, for example a hard offset shadow: 8px 8px 0 var(--mz-color-fg-default)."
+      "$description": "Shadow of the Dialog and AlertDialog popups. Override it with any box-shadow, for example a hard offset shadow: 8px 8px 0 var(--mz-color-fg-default). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "max-width-sm": {
       "$type": "dimension",
@@ -43,12 +47,14 @@
     "title-font-size": {
       "$type": "dimension",
       "$value": "{font.size.lg}",
-      "$description": "Font size of Dialog.Title and AlertDialog.Title. Set it together with --mz-dialog-title-line-height."
+      "$description": "Font size of Dialog.Title and AlertDialog.Title. Set it together with --mz-dialog-title-line-height. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "title-line-height": {
       "$type": "number",
       "$value": "{font.line-height.lg}",
-      "$description": "Line height of Dialog.Title and AlertDialog.Title, the one of the lg font size by default."
+      "$description": "Line height of Dialog.Title and AlertDialog.Title, the one of the lg font size by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "sheet-radius": {
       "$type": "dimension",
@@ -59,12 +65,14 @@
     "sheet-padding-top": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 6)",
-      "$description": "Top padding of the Dialog with mobile=\"sheet\", below its breakpoint (24px by default)."
+      "$description": "Top padding of the Dialog with mobile=\"sheet\", below its breakpoint (24px by default). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "sheet-padding-bottom": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 6)",
-      "$description": "Bottom padding of the Dialog with mobile=\"sheet\", below its breakpoint (24px by default). The bottom safe area inset is added to it."
+      "$description": "Bottom padding of the Dialog with mobile=\"sheet\", below its breakpoint (24px by default). The bottom safe area inset is added to it. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     }
   }
 }

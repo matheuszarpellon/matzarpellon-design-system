@@ -15,15 +15,15 @@ const alertDialogVariants = tv({
     // The radius, shadow, padding, gap, maximum widths and title size are the Dialog's
     // component tokens, so a theme changes both kinds of modal window at once.
     popup: [
-      "fixed inset-4 m-auto flex h-fit flex-col gap-(--mz-dialog-gap) overflow-y-auto",
-      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised px-(--mz-dialog-padding-x) py-(--mz-dialog-padding-y) text-fg shadow-(--mz-dialog-shadow)",
+      "fixed inset-4 m-auto flex h-fit flex-col gap-[var(--mz-dialog-gap,--spacing(4))] overflow-y-auto",
+      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised px-[var(--mz-dialog-padding-x,--spacing(6))] py-[var(--mz-dialog-padding-y,--spacing(6))] text-fg shadow-[shadow:var(--mz-dialog-shadow,var(--mz-shadow-lg))]",
       overlayLayer.modal,
       overlayMotion({ kind: "zoom" }),
     ],
     // No close button in the corner, so the header needs no room for one.
     header: "flex flex-col gap-1.5",
     title:
-      "font-display text-(length:--mz-dialog-title-font-size) leading-(--mz-dialog-title-line-height) font-semibold text-fg",
+      "font-display text-[length:var(--mz-dialog-title-font-size,var(--mz-font-size-lg))] leading-[var(--mz-dialog-title-line-height,var(--mz-font-line-height-lg))] font-semibold text-fg",
     description: "text-sm text-fg-muted",
   },
   variants: {
