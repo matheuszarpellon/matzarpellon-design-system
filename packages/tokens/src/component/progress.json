@@ -1,0 +1,29 @@
+{
+  "progress": {
+    "track-color": {
+      "$type": "color",
+      "$value": "{color.bg.muted}",
+      "$description": "Background of the Progress track, and of the gaps between stacked segments. Every fill tone keeps 3:1 against the default (bg.muted); a theme that changes it checks the fills again."
+    },
+    "border-color": {
+      "$type": "color",
+      "$value": "{color.border.strong}",
+      "$description": "Color of the Progress track border and of the line at the end of the indicator. Invisible by default, since both widths are 0px."
+    },
+    "track-border-width": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Width of the border around the Progress track. 0px by default (no border). The border sits inside the track height."
+    },
+    "indicator-border-width": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Width of the line at the end (right edge) of the single-value Progress indicator. 0px by default (no line)."
+    },
+    "indicator-radius": {
+      "$type": "dimension",
+      "$value": "{radius.full}",
+      "$description": "Corner radius of the single-value Progress indicator. A pill by default; set it to 0px for a square end, for example with an end line."
+    }
+  }
+}
