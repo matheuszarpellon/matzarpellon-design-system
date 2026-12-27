@@ -22,8 +22,8 @@ const tableVariants = tv({
     // element that takes keyboard focus in that case, so it carries the focus ring. Its
     // radius, border and shadow are component tokens (no border and no shadow by default).
     container: [
-      "w-full overflow-x-auto rounded-(--mz-table-radius) bg-surface",
-      "border-(length:--mz-table-border-width) border-(--mz-table-border-color) shadow-(--mz-table-shadow)",
+      "w-full overflow-x-auto rounded-[var(--mz-table-radius,var(--mz-radius-md))] bg-surface",
+      "border-(length:--mz-table-border-width) border-[color:var(--mz-table-border-color,var(--mz-color-border-default))] shadow-(--mz-table-shadow)",
       focusRing,
     ],
     // `border-separate` keeps the borders on the cells, so they move with a sticky
@@ -32,7 +32,7 @@ const tableVariants = tv({
     caption: "caption-top pb-3 text-start text-sm text-fg-muted",
     // The header background goes on the `<thead>`, so a background on a header row
     // (`className` on `Table.Row`) still paints over it.
-    header: "bg-(--mz-table-header-bg)",
+    header: "bg-[color:var(--mz-table-header-bg,var(--mz-color-bg-surface))]",
     body: "",
     footer: "",
     row: "group/row",
@@ -48,18 +48,18 @@ const tableVariants = tv({
     section: {
       head: {
         headerCell:
-          "border-b-(length:--mz-table-header-border-width) border-(--mz-table-header-border-color) align-bottom font-(--mz-table-header-font-weight) text-(--mz-table-header-fg)",
-        cell: "border-b-(length:--mz-table-header-border-width) border-(--mz-table-header-border-color) align-bottom text-(--mz-table-header-fg)",
+          "border-b-[length:var(--mz-table-header-border-width,var(--mz-border-width-divider))] border-[color:var(--mz-table-header-border-color,var(--mz-color-border-default))] align-bottom font-[number:var(--mz-table-header-font-weight,var(--mz-font-weight-medium))] text-[color:var(--mz-table-header-fg,var(--mz-color-fg-muted))]",
+        cell: "border-b-[length:var(--mz-table-header-border-width,var(--mz-border-width-divider))] border-[color:var(--mz-table-header-border-color,var(--mz-color-border-default))] align-bottom text-[color:var(--mz-table-header-fg,var(--mz-color-fg-muted))]",
       },
       body: {
         // A divider under every body row except the last one.
         headerCell:
-          "border-b-(length:--mz-border-width-divider) border-(--mz-table-divider-color) align-top text-fg [tr:last-child>&]:border-b-0",
-        cell: "border-b-(length:--mz-border-width-divider) border-(--mz-table-divider-color) align-top [tr:last-child>&]:border-b-0",
+          "border-b-(length:--mz-border-width-divider) border-[color:var(--mz-table-divider-color,var(--mz-color-border-default))] align-top text-fg [tr:last-child>&]:border-b-0",
+        cell: "border-b-(length:--mz-border-width-divider) border-[color:var(--mz-table-divider-color,var(--mz-color-border-default))] align-top [tr:last-child>&]:border-b-0",
       },
       foot: {
-        headerCell: "border-t-(length:--mz-border-width-divider) border-(--mz-table-divider-color) align-top text-fg",
-        cell: "border-t-(length:--mz-border-width-divider) border-(--mz-table-divider-color) align-top font-medium",
+        headerCell: "border-t-(length:--mz-border-width-divider) border-[color:var(--mz-table-divider-color,var(--mz-color-border-default))] align-top text-fg",
+        cell: "border-t-(length:--mz-border-width-divider) border-[color:var(--mz-table-divider-color,var(--mz-color-border-default))] align-top font-medium",
       },
     },
     // Declared after `section`, so it replaces the section's alignment (bottom in the
@@ -83,8 +83,8 @@ const tableVariants = tv({
     stickyFirstColumn: {
       true: {
         headerCell:
-          "first:sticky first:start-0 first:bg-surface first:group-data-dimmed/row:bg-(--mz-table-row-dimmed-bg) first:group-data-selected/row:bg-(--mz-table-row-selected-bg)",
-        cell: "first:sticky first:start-0 first:bg-surface first:group-data-dimmed/row:bg-(--mz-table-row-dimmed-bg) first:group-data-selected/row:bg-(--mz-table-row-selected-bg)",
+          "first:sticky first:start-0 first:bg-surface first:group-data-dimmed/row:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))] first:group-data-selected/row:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
+        cell: "first:sticky first:start-0 first:bg-surface first:group-data-dimmed/row:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))] first:group-data-selected/row:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
       },
     },
     highlightOnHover: {
@@ -93,14 +93,14 @@ const tableVariants = tv({
     // A dimmed row is tinted to look past or inactive (an expired item, for example).
     dimmed: {
       true: {
-        row: "bg-(--mz-table-row-dimmed-bg)",
+        row: "bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]",
       },
     },
     // A selected row is tinted with the primary color. Selection belongs to the host: the
     // row only shows it (the checkbox in the row is what screen readers announce).
     selected: {
       true: {
-        row: "bg-(--mz-table-row-selected-bg)",
+        row: "bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
       },
     },
   },
@@ -109,12 +109,12 @@ const tableVariants = tv({
     {
       section: "head",
       stickyFirstColumn: true,
-      class: { headerCell: "first:bg-(--mz-table-header-bg)", cell: "first:bg-(--mz-table-header-bg)" },
+      class: { headerCell: "first:bg-[color:var(--mz-table-header-bg,var(--mz-color-bg-surface))]", cell: "first:bg-[color:var(--mz-table-header-bg,var(--mz-color-bg-surface))]" },
     },
     { section: "body", highlightOnHover: true, class: { row: "transition-colors hover:bg-muted" } },
     // A dimmed or selected row keeps its tint under the pointer.
-    { section: "body", highlightOnHover: true, dimmed: true, class: { row: "hover:bg-(--mz-table-row-dimmed-bg)" } },
-    { section: "body", highlightOnHover: true, selected: true, class: { row: "hover:bg-(--mz-table-row-selected-bg)" } },
+    { section: "body", highlightOnHover: true, dimmed: true, class: { row: "hover:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]" } },
+    { section: "body", highlightOnHover: true, selected: true, class: { row: "hover:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]" } },
     {
       // The sticky cell paints its own background, so it follows the row highlight.
       section: "body",
@@ -122,8 +122,8 @@ const tableVariants = tv({
       stickyFirstColumn: true,
       class: {
         headerCell:
-          "first:group-hover/row:bg-muted first:group-hover/row:group-data-dimmed/row:bg-(--mz-table-row-dimmed-bg) first:group-hover/row:group-data-selected/row:bg-(--mz-table-row-selected-bg)",
-        cell: "first:group-hover/row:bg-muted first:group-hover/row:group-data-dimmed/row:bg-(--mz-table-row-dimmed-bg) first:group-hover/row:group-data-selected/row:bg-(--mz-table-row-selected-bg)",
+          "first:group-hover/row:bg-muted first:group-hover/row:group-data-dimmed/row:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))] first:group-hover/row:group-data-selected/row:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
+        cell: "first:group-hover/row:bg-muted first:group-hover/row:group-data-dimmed/row:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))] first:group-hover/row:group-data-selected/row:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
       },
     },
   ],

@@ -153,17 +153,7 @@ Nas tabelas, `-line-height` depois de um nome é o mesmo prefixo com outro final
 | `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. Na gaveta (`mobile="sheet"`), só os cantos de cima. |
 | `--mz-sortable-list-dragging-opacity` | `0.6` | Opacidade do item da `SortableList` enquanto é arrastado. |
 | `--mz-sortable-list-move-button-disabled-opacity` | `0.5` | Opacidade dos botões de mover da `SortableList` desligados (o "anterior" do primeiro item, o "próximo" do último). |
-| `--mz-table-border-color` | `var(--mz-color-border-default)` | Cor da borda em volta da `Table`. Só aparece com `--mz-table-border-width` maior que `0px`. |
 | `--mz-table-border-width` | `0px` | Espessura da borda em volta da `Table` (o contêiner que rola). Sem borda por padrão. |
-| `--mz-table-divider-color` | `var(--mz-color-border-default)` | Cor das linhas entre as linhas do corpo e acima do rodapé da `Table`, sem mudar `--mz-color-border-default`. |
-| `--mz-table-header-bg` | `var(--mz-color-bg-surface)` | Fundo do cabeçalho da `Table` (o `<thead>`). Um fundo posto na linha do cabeçalho continua por cima. |
-| `--mz-table-header-border-color` | `var(--mz-color-border-default)` | Cor da linha embaixo do cabeçalho da `Table`. Deixa essa linha mais forte que as divisórias. |
-| `--mz-table-header-border-width` | `var(--mz-border-width-divider)` | Espessura da linha embaixo do cabeçalho da `Table`. |
-| `--mz-table-header-fg` | `var(--mz-color-fg-muted)` | Cor do texto do cabeçalho da `Table`. |
-| `--mz-table-header-font-weight` | `var(--mz-font-weight-medium)` | Peso dos títulos de coluna da `Table`. Os títulos de linha, no corpo e no rodapé, continuam em `medium`. |
-| `--mz-table-radius` | `var(--mz-radius-md)` | Raio do contêiner da `Table`, sem mudar o dos botões e campos, que também usam `--mz-radius-md`. |
-| `--mz-table-row-dimmed-bg` | `var(--mz-color-bg-muted)` | Fundo da linha esmaecida (`Table.Row` com `dimmed`), para itens vencidos ou inativos. |
-| `--mz-table-row-selected-bg` | `var(--mz-color-primary-subtle)` | Fundo da linha selecionada (`Table.Row` com `selected`). |
 | `--mz-table-shadow` | sombra transparente | Sombra do contêiner da `Table`. |
 
 Com `stickyFirstColumn`, a célula fixa pinta o fundo da linha selecionada ou esmaecida: use cores opacas em `--mz-table-row-selected-bg` e `--mz-table-row-dimmed-bg`, senão as células que rolam por baixo aparecem através dela.
@@ -402,6 +392,16 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-field-label-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)`, `var(--mz-font-weight-medium)` | Tamanho, entrelinha e peso do `Field.Label`. |
 | `--mz-radio-pill-checked-bg` | `var(--mz-color-primary-default)` | Fundo e borda da opção escolhida no `Radio.Group` com `variant="pill"`. |
 | `--mz-radio-pill-checked-fg` | `var(--mz-color-primary-fg)` | Texto da opção escolhida na pílula. Confira o contraste com o fundo nos dois modos. |
+| `--mz-table-border-color` | `var(--mz-color-border-default)` | Cor da borda em volta da `Table`. Só aparece com `--mz-table-border-width` maior que `0px`. |
+| `--mz-table-divider-color` | `var(--mz-color-border-default)` | Cor das linhas entre as linhas do corpo e acima do rodapé da `Table`, sem mudar `--mz-color-border-default`. |
+| `--mz-table-header-bg` | `var(--mz-color-bg-surface)` | Fundo do cabeçalho da `Table` (o `<thead>`). Um fundo posto na linha do cabeçalho continua por cima. |
+| `--mz-table-header-border-color` | `var(--mz-color-border-default)` | Cor da linha embaixo do cabeçalho da `Table`. Deixa essa linha mais forte que as divisórias. |
+| `--mz-table-header-border-width` | `var(--mz-border-width-divider)` | Espessura da linha embaixo do cabeçalho da `Table`. |
+| `--mz-table-header-fg` | `var(--mz-color-fg-muted)` | Cor do texto do cabeçalho da `Table`. |
+| `--mz-table-header-font-weight` | `var(--mz-font-weight-medium)` | Peso dos títulos de coluna da `Table`. Os títulos de linha, no corpo e no rodapé, continuam em `medium`. |
+| `--mz-table-radius` | `var(--mz-radius-md)` | Raio do contêiner da `Table`, sem mudar o dos botões e campos, que também usam `--mz-radius-md`. |
+| `--mz-table-row-dimmed-bg` | `var(--mz-color-bg-muted)` | Fundo da linha esmaecida (`Table.Row` com `dimmed`), para itens vencidos ou inativos. |
+| `--mz-table-row-selected-bg` | `var(--mz-color-primary-subtle)` | Fundo da linha selecionada (`Table.Row` com `selected`). |
 
 Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
 

@@ -331,12 +331,12 @@ export const DimmedRows: Story = {
     const rows = canvas.getAllByRole("row");
     const overdue = rows[4]!;
     await expect(overdue).toHaveAttribute("data-dimmed");
-    await expect(overdue).toHaveClass("bg-(--mz-table-row-dimmed-bg)", "hover:bg-(--mz-table-row-dimmed-bg)");
+    await expect(overdue).toHaveClass("bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]", "hover:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]");
     // Selected and dimmed: only the selected tint.
     const first = rows[1]!;
     await expect(first).toHaveAttribute("data-selected");
     await expect(first).not.toHaveAttribute("data-dimmed");
-    await expect(first).not.toHaveClass("bg-(--mz-table-row-dimmed-bg)");
+    await expect(first).not.toHaveClass("bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]");
     await expect(rows[2]).not.toHaveAttribute("data-dimmed");
   },
 };
@@ -553,7 +553,7 @@ export const RowSelection: Story = {
     await userEvent.click(first);
     await expect(first).toBeChecked();
     await expect(firstRow).toHaveAttribute("data-selected");
-    await expect(firstRow).toHaveClass("bg-(--mz-table-row-selected-bg)");
+    await expect(firstRow).toHaveClass("bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]");
     await expect(selectAll).toHaveAttribute("aria-checked", "mixed");
     await expect(canvas.getByRole("group", { name: "Bulk actions" })).toHaveTextContent("1 selected");
 
@@ -624,3 +624,38 @@ export const DarkMode: Story = {
     await expect(document.documentElement.dataset.theme).toBe("dark");
   },
 };
+
+/**
+ * A theme set in a class of an area that changes only semantic tokens: the medium radius, the divider
+ * width, the muted text and the medium weight. The `--mz-table-*` tokens are optional and fall back to
+ * them on the table itself, so the container and the header follow the area.
+ */
+export const AreaTheme: Story = {
+  render: (args: TableRootProps) => (
+    <>
+      <style>{`.table-area-theme {
+  --mz-radius-md: 0px;
+  --mz-border-width-divider: 2px;
+  --mz-color-fg-muted: var(--mz-color-fg-default);
+  --mz-font-weight-medium: 800;
+}`}</style>
+      <div className="table-area-theme">
+        <Table.Root {...args} label="Area invoices">
+          <InvoiceHeader />
+          <Table.Body>
+            <InvoiceRows />
+          </Table.Body>
+        </Table.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const table = canvas.getByRole("table");
+    await expect(getComputedStyle(table.parentElement!).borderTopLeftRadius).toBe("0px");
+    const header = getComputedStyle(canvas.getByRole("columnheader", { name: "Invoice" }));
+    await expect(header.borderBottomWidth).toBe("2px");
+    await expect(header.fontWeight).toBe("800");
+    await expect(header.color).toBe(getComputedStyle(table).color);
+  },
+};
+
