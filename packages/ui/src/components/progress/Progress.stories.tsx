@@ -427,3 +427,44 @@ export const StackedNativeProps: Story = {
     await expect(group).toHaveClass("w-40");
   },
 };
+
+/**
+ * A theme set in a class of an area that changes semantic tokens (the muted background, the strong
+ * border, the full radius) and the declared border widths. The track color, the border color and the
+ * indicator radius are optional and fall back to the semantic tokens on the bar itself, so it follows
+ * the area.
+ */
+export const AreaTheme: Story = {
+  args: { value: 60, size: "xl", tone: "success", label: "Clippings used" },
+  render: (args) => (
+    <>
+      <style>{`.progress-area-theme {
+  --mz-color-bg-muted: var(--mz-color-bg-surface);
+  --mz-color-border-strong: var(--mz-color-fg-default);
+  --mz-radius-full: 0px;
+  --mz-progress-track-border-width: 3px;
+  --mz-progress-indicator-border-width: 3px;
+}`}</style>
+      <div className="progress-area-theme w-80">
+        <Progress {...args} />
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("progressbar", { name: "Clippings used" });
+    const trackElement = trackOf(bar);
+    const track = getComputedStyle(trackElement);
+    const indicator = getComputedStyle(indicatorOf(bar));
+    const probe = document.createElement("span");
+    probe.style.color = "var(--mz-color-bg-surface)";
+    trackElement.append(probe);
+    const surface = getComputedStyle(probe).color;
+    probe.style.color = "var(--mz-color-fg-default)";
+    const fg = getComputedStyle(probe).color;
+    probe.remove();
+    await expect(track.backgroundColor).toBe(surface);
+    await expect(track.borderTopColor).toBe(fg);
+    await expect(indicator.borderRightColor).toBe(fg);
+    await expect(indicator.borderTopRightRadius).toBe("0px");
+  },
+};

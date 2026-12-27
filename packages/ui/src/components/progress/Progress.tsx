@@ -36,13 +36,13 @@ const progressVariants = tv({
     // Component tokens: track color, and a border around the track and at the end of the
     // indicator. The borders are 0px by default; they sit inside the track height.
     track: [
-      "relative w-full overflow-hidden rounded-full bg-(--mz-progress-track-color)",
-      "border-(length:--mz-progress-track-border-width) border-(color:--mz-progress-border-color)",
+      "relative w-full overflow-hidden rounded-full bg-[color:var(--mz-progress-track-color,var(--mz-color-bg-muted))]",
+      "border-(length:--mz-progress-track-border-width) border-[color:var(--mz-progress-border-color,var(--mz-color-border-strong))]",
     ],
     indicator: [
       // Base UI sets the indicator's width from the value.
-      "h-full rounded-(--mz-progress-indicator-radius)",
-      "border-r-(length:--mz-progress-indicator-border-width) border-(color:--mz-progress-border-color)",
+      "h-full rounded-[var(--mz-progress-indicator-radius,var(--mz-radius-full))]",
+      "border-r-(length:--mz-progress-indicator-border-width) border-[color:var(--mz-progress-border-color,var(--mz-color-border-strong))]",
       "transition-[width] duration-(--mz-motion-duration-normal) ease-standard motion-reduce:transition-none",
     ],
     // Stacked: the segments sit side by side inside the track.
@@ -51,7 +51,7 @@ const progressVariants = tv({
       "h-full shrink-0",
       // A gap in the track color between two segments, so neighbors of similar colors
       // stay apart. The border is inside the segment width, which stays proportional.
-      "not-first:border-l-2 not-first:border-(color:--mz-progress-track-color)",
+      "not-first:border-l-2 not-first:border-[color:var(--mz-progress-track-color,var(--mz-color-bg-muted))]",
       "transition-[width] duration-(--mz-motion-duration-normal) ease-standard motion-reduce:transition-none",
     ],
     legend: "flex flex-wrap gap-x-4 gap-y-1 text-sm",

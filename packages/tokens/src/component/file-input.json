@@ -3,22 +3,26 @@
     "dropzone-radius": {
       "$type": "dimension",
       "$value": "{radius.lg}",
-      "$description": "Corner radius of the FileInput dropzone (variant=\"dropzone\"). Override it to round the dropzone without changing --mz-radius-lg, which cards and popovers also use."
+      "$description": "Corner radius of the FileInput dropzone (variant=\"dropzone\"). Override it to round the dropzone without changing --mz-radius-lg, which cards and popovers also use. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "dropzone-border-width": {
       "$type": "dimension",
       "$value": "{border.width.control}",
-      "$description": "Width of the dashed border of the FileInput dropzone. Follows the control border by default."
+      "$description": "Width of the dashed border of the FileInput dropzone. Follows the control border by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "dropzone-border-color": {
       "$type": "color",
       "$value": "{color.border.strong}",
-      "$description": "Color of the dashed border of the FileInput dropzone. Defaults to the form control border (3:1 non-text contrast)."
+      "$description": "Color of the dashed border of the FileInput dropzone. Defaults to the form control border (3:1 non-text contrast). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "dropzone-bg": {
       "$type": "color",
       "$value": "{color.bg.surface}",
-      "$description": "Background of the FileInput dropzone. Defaults to the surface of inputs and cards."
+      "$description": "Background of the FileInput dropzone. Defaults to the surface of inputs and cards. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "dropzone-shadow": {
       "$type": "shadow",
@@ -33,12 +37,14 @@
     "dropzone-font-size": {
       "$type": "dimension",
       "$value": "{font.size.base}",
-      "$description": "Text size of the FileInput dropzone's main text. The hint under it stays at the sm step."
+      "$description": "Text size of the FileInput dropzone's main text. The hint under it stays at the sm step. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "dropzone-font-weight": {
       "$type": "fontWeight",
       "$value": "{font.weight.medium}",
-      "$description": "Weight of the FileInput dropzone's main text."
+      "$description": "Weight of the FileInput dropzone's main text. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "dropzone-icon-size": {
       "$type": "dimension",

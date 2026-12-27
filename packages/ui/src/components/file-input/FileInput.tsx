@@ -49,10 +49,10 @@ const fileInputVariants = tv({
         // `variant="dropzone"` is new, so the defaults only have to fit the system.
         trigger: [
           "relative flex w-full flex-col items-center justify-center p-4 text-center text-fg select-none",
-          "min-h-(--mz-file-input-dropzone-min-height) rounded-(--mz-file-input-dropzone-radius)",
-          "border-(length:--mz-file-input-dropzone-border-width) border-dashed border-(color:--mz-file-input-dropzone-border-color)",
-          "bg-(--mz-file-input-dropzone-bg) shadow-(--mz-file-input-dropzone-shadow)",
-          "text-(length:--mz-file-input-dropzone-font-size) font-(--mz-file-input-dropzone-font-weight)",
+          "min-h-(--mz-file-input-dropzone-min-height) rounded-[var(--mz-file-input-dropzone-radius,var(--mz-radius-lg))]",
+          "border-[length:var(--mz-file-input-dropzone-border-width,var(--mz-border-width-control))] border-dashed border-[color:var(--mz-file-input-dropzone-border-color,var(--mz-color-border-strong))]",
+          "bg-[color:var(--mz-file-input-dropzone-bg,var(--mz-color-bg-surface))] shadow-(--mz-file-input-dropzone-shadow)",
+          "text-[length:var(--mz-file-input-dropzone-font-size,var(--mz-font-size-base))] font-[number:var(--mz-file-input-dropzone-font-weight,var(--mz-font-weight-medium))]",
           "transition-colors data-disabled:cursor-not-allowed data-disabled:opacity-50",
           // While files are dragged over it, the border turns solid in the focus color.
           "data-dragging:border-solid data-dragging:border-border-focus",

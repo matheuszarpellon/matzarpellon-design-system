@@ -579,3 +579,42 @@ export const DropzoneDarkMode: Story = {
     await expect(canvas.getByLabelText("Spreadsheet")).toBeInTheDocument();
   },
 };
+
+/**
+ * A theme set in a class of an area that changes only semantic tokens: the large radius, the control
+ * border width, the strong border, the surface, the base text step and the medium weight. The dropzone
+ * tokens that point to them are optional and fall back to them on the block itself, so it follows the area.
+ */
+export const DropzoneAreaTheme: Story = {
+  args: spreadsheetDropzone,
+  render: (args) => (
+    <>
+      <style>{`.file-input-area-theme {
+  --mz-radius-lg: 0px;
+  --mz-border-width-control: 3px;
+  --mz-color-border-strong: var(--mz-color-fg-default);
+  --mz-color-bg-surface: var(--mz-color-bg-muted);
+  --mz-font-size-base: 1.125rem;
+  --mz-font-weight-medium: 800;
+}`}</style>
+      <div className="file-input-area-theme w-96">
+        <FileInput {...args} hideFileName />
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const block = triggerOf(canvas.getByLabelText("Choose a file or drop it here"));
+    const style = getComputedStyle(block);
+    const probe = document.createElement("span");
+    probe.style.color = "var(--mz-color-bg-muted)";
+    block.append(probe);
+    const muted = getComputedStyle(probe).color;
+    probe.remove();
+    await expect(style.borderTopLeftRadius).toBe("0px");
+    await expect(style.borderTopWidth).toBe("3px");
+    await expect(style.borderTopColor).toBe(style.color);
+    await expect(style.backgroundColor).toBe(muted);
+    await expect(style.fontSize).toBe("18px");
+    await expect(style.fontWeight).toBe("800");
+  },
+};
