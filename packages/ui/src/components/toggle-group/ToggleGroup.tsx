@@ -88,8 +88,8 @@ const toggleGroupVariants = tv({
       chip: {
         root: "flex flex-wrap gap-2",
         item: [
-          "rounded-(--mz-toggle-group-chip-radius) border-(length:--mz-border-width-control) border-(--mz-toggle-group-chip-border-color) bg-surface text-fg",
-          "min-h-(--mz-toggle-group-chip-min-height) font-(--mz-toggle-group-chip-font-weight)",
+          "rounded-[var(--mz-toggle-group-chip-radius,var(--mz-radius-full))] border-(length:--mz-border-width-control) border-[color:var(--mz-toggle-group-chip-border-color,var(--mz-color-border-strong))] bg-surface text-fg",
+          "min-h-(--mz-toggle-group-chip-min-height) font-[number:var(--mz-toggle-group-chip-font-weight,var(--mz-font-weight-medium))]",
           "not-data-disabled:hover:bg-muted",
         ],
       },

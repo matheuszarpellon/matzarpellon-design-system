@@ -3,7 +3,8 @@
     "chip-radius": {
       "$type": "dimension",
       "$value": "{radius.full}",
-      "$description": "Corner radius of each item of the chip ToggleGroup. A pill by default. Override it to square the chips without changing --mz-radius-full."
+      "$description": "Corner radius of each item of the chip ToggleGroup. A pill by default. Override it to square the chips without changing --mz-radius-full. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "chip-min-height": {
       "$type": "dimension",
@@ -13,12 +14,14 @@
     "chip-font-weight": {
       "$type": "fontWeight",
       "$value": "{font.weight.medium}",
-      "$description": "Text weight of the items of the chip ToggleGroup."
+      "$description": "Text weight of the items of the chip ToggleGroup. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "chip-border-color": {
       "$type": "color",
       "$value": "{color.border.strong}",
-      "$description": "Border color of an item of the chip ToggleGroup that is not pressed. A pressed item takes the border of its tone."
+      "$description": "Border color of an item of the chip ToggleGroup that is not pressed. A pressed item takes the border of its tone. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     }
   }
 }

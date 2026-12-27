@@ -16,7 +16,7 @@ const badgeVariants = tv({
   base: [
     "inline-flex shrink-0 items-center justify-center gap-1 rounded-full whitespace-nowrap align-middle",
     // No border by default (0px): a theme outlines every badge through the Badge tokens.
-    "border-(length:--mz-badge-border-width) border-(--mz-badge-border-color)",
+    "border-(length:--mz-badge-border-width) border-[color:var(--mz-badge-border-color,var(--mz-color-fg-default))]",
     // Any icon library works: every <svg> inside the badge gets the size for its `size`.
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
@@ -37,15 +37,15 @@ const badgeVariants = tv({
       subtle: "",
       // The soft background of `subtle` with a dashed border in the text color, so the
       // badge stands apart from a filled one by its shape, not only by its color.
-      dashed: "border-(length:--mz-badge-dashed-border-width) border-dashed",
+      dashed: "border-[length:var(--mz-badge-dashed-border-width,var(--mz-border-width-default))] border-dashed",
     },
     size: {
       // No fixed height: the line height of `text-2xs` plus the vertical padding sets it.
       // The padding gives up the border width, so a theme border keeps the same height.
-      xs: "px-2 py-[calc(--spacing(0.75)-var(--mz-badge-border-width))] text-2xs font-(--mz-badge-xs-font-weight) [&_svg]:size-2.5",
-      sm: "h-5 px-2 text-xs font-(--mz-badge-font-weight) [&_svg]:size-3",
-      md: "h-6 px-2.5 text-sm font-(--mz-badge-font-weight) [&_svg]:size-3.5",
-      lg: "h-7 px-3 text-base font-(--mz-badge-font-weight) [&_svg]:size-4",
+      xs: "px-2 py-[calc(--spacing(0.75)-var(--mz-badge-border-width))] text-2xs font-[number:var(--mz-badge-xs-font-weight,var(--mz-font-weight-semibold))] [&_svg]:size-2.5",
+      sm: "h-5 px-2 text-xs font-[number:var(--mz-badge-font-weight,var(--mz-font-weight-medium))] [&_svg]:size-3",
+      md: "h-6 px-2.5 text-sm font-[number:var(--mz-badge-font-weight,var(--mz-font-weight-medium))] [&_svg]:size-3.5",
+      lg: "h-7 px-3 text-base font-[number:var(--mz-badge-font-weight,var(--mz-font-weight-medium))] [&_svg]:size-4",
     },
     uppercase: {
       true: "uppercase",
@@ -98,7 +98,7 @@ const badgeVariants = tv({
     { tone: "accent-3", variant: "dashed", class: "border-accent-3-text bg-accent-3-subtle text-accent-3-text" },
     // The xs badge has no fixed height: the padding gives up the dashed border width, so
     // the dashed badge is as tall as the others.
-    { variant: "dashed", size: "xs", class: "py-[calc(--spacing(0.75)-var(--mz-badge-dashed-border-width))]" },
+    { variant: "dashed", size: "xs", class: "py-[calc(--spacing(0.75)-var(--mz-badge-dashed-border-width,var(--mz-border-width-default)))]" },
   ],
   defaultVariants: {
     tone: "neutral",

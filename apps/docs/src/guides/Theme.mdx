@@ -130,11 +130,7 @@ Nas tabelas, `-line-height` depois de um nome é o mesmo prefixo com outro final
 
 | Token | Padrão | Para que serve |
 |---|---|---|
-| `--mz-badge-border-color` | `var(--mz-color-fg-default)` | Cor da borda do `Badge` sólido e do suave, a mesma em todos os tons. Só aparece com `--mz-badge-border-width` acima de `0px`. O `dashed` continua com a borda na cor do texto do tom. |
 | `--mz-badge-border-width` | `0px` | Espessura da borda do `Badge` sólido e do suave. Sem borda por padrão; o tema contorna todos os selos de uma vez. No `xs`, o padding cede a espessura da borda, e a altura não muda. |
-| `--mz-badge-dashed-border-width` | `var(--mz-border-width-default)` | Espessura do tracejado do `Badge` `dashed`, sem mudar o contorno dos cards e janelas. |
-| `--mz-badge-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Badge` nos tamanhos `sm`, `md` e `lg`. |
-| `--mz-badge-xs-font-weight` | `var(--mz-font-weight-semibold)` | Peso do texto do `Badge` `xs`, um passo acima dos outros tamanhos para o texto de 11px continuar legível. |
 | `--mz-button-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Button`, do `IconButton` e do `Link` com cara de botão. Troca o peso de todos os botões de uma vez. |
 | `--mz-button-active-shadow` | sombra transparente | Sombra do botão enquanto é apertado (`:active`). Quem define `--mz-button-shadow` define esta também, senão a sombra some ao apertar. |
 | `--mz-button-active-translate` | `0px` | Quanto o botão desce para a direita e para baixo enquanto é apertado, nos dois eixos. O movimento é instantâneo, sem transição. |
@@ -160,10 +156,7 @@ Nas tabelas, `-line-height` depois de um nome é o mesmo prefixo com outro final
 | `--mz-sortable-list-move-button-disabled-opacity` | `0.5` | Opacidade dos botões de mover da `SortableList` desligados (o "anterior" do primeiro item, o "próximo" do último). |
 | `--mz-table-border-width` | `0px` | Espessura da borda em volta da `Table` (o contêiner que rola). Sem borda por padrão. |
 | `--mz-table-shadow` | sombra transparente | Sombra do contêiner da `Table`. |
-| `--mz-toggle-group-chip-border-color` | `var(--mz-color-border-strong)` | Borda do item do `ToggleGroup` `chip` que não está apertado. O apertado continua com a borda do tom. |
-| `--mz-toggle-group-chip-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto dos itens do `ToggleGroup` `chip`. |
 | `--mz-toggle-group-chip-min-height` | `0px` | Altura mínima dos itens do `ToggleGroup` `chip`, por cima da altura do tamanho. Com `2.75rem`, todo chip fica com pelo menos 44px. |
-| `--mz-toggle-group-chip-radius` | `var(--mz-radius-full)` | Raio dos itens do `ToggleGroup` `chip`, sem mudar o `--mz-radius-full`. |
 
 Com `stickyFirstColumn`, a célula fixa pinta o fundo da linha selecionada ou esmaecida: use cores opacas em `--mz-table-row-selected-bg` e `--mz-table-row-dimmed-bg`, senão as células que rolam por baixo aparecem através dela.
 
@@ -334,6 +327,10 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-alert-<tom>-bg` | `var(--mz-color-<tom>-subtle)` | Fundo do `Alert` de cada tom (`info`, `success`, `warning`, `danger`), sem mudar o `subtle` que o `Badge` e outros também usam. |
 | `--mz-alert-<tom>-border-color` | `var(--mz-color-border-default)` | Borda do `Alert` de cada tom. Aponte para `var(--mz-color-border-danger)` no `danger` para a borda na cor do tom. |
 | `--mz-alert-<tom>-title-color` | `var(--mz-color-fg-default)` | Cor do `Alert.Title` de cada tom, por exemplo `var(--mz-color-danger-text)` no `danger`. |
+| `--mz-badge-border-color` | `var(--mz-color-fg-default)` | Cor da borda do `Badge` sólido e do suave, a mesma em todos os tons. Só aparece com `--mz-badge-border-width` acima de `0px`. O `dashed` continua com a borda na cor do texto do tom. |
+| `--mz-badge-dashed-border-width` | `var(--mz-border-width-default)` | Espessura do tracejado do `Badge` `dashed`, sem mudar o contorno dos cards e janelas. |
+| `--mz-badge-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Badge` nos tamanhos `sm`, `md` e `lg`. |
+| `--mz-badge-xs-font-weight` | `var(--mz-font-weight-semibold)` | Peso do texto do `Badge` `xs`, um passo acima dos outros tamanhos para o texto de 11px continuar legível. |
 | `--mz-button-height-<tamanho>` | `sm` 2rem, `md` 2.5rem, `touch` 2.75rem, `lg` 3rem, `xl` 3.25rem | Altura de cada tamanho do `Button` e do `Link` com cara de botão, e o lado do `IconButton`. |
 | `--mz-button-padding-x-<tamanho>` | `sm` 0.75rem, `md` e `touch` 1rem, `lg` 1.5rem, `xl` 1.75rem | Padding lateral de cada tamanho. |
 | `--mz-button-font-size-<tamanho>` | `var(--mz-font-size-sm)` até `touch`, `var(--mz-font-size-base)` em `lg` e `xl` | Tamanho do texto de cada tamanho. A altura de linha continua a do tamanho semântico. |
@@ -411,6 +408,9 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-table-radius` | `var(--mz-radius-md)` | Raio do contêiner da `Table`, sem mudar o dos botões e campos, que também usam `--mz-radius-md`. |
 | `--mz-table-row-dimmed-bg` | `var(--mz-color-bg-muted)` | Fundo da linha esmaecida (`Table.Row` com `dimmed`), para itens vencidos ou inativos. |
 | `--mz-table-row-selected-bg` | `var(--mz-color-primary-subtle)` | Fundo da linha selecionada (`Table.Row` com `selected`). |
+| `--mz-toggle-group-chip-border-color` | `var(--mz-color-border-strong)` | Borda do item do `ToggleGroup` `chip` que não está apertado. O apertado continua com a borda do tom. |
+| `--mz-toggle-group-chip-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto dos itens do `ToggleGroup` `chip`. |
+| `--mz-toggle-group-chip-radius` | `var(--mz-radius-full)` | Raio dos itens do `ToggleGroup` `chip`, sem mudar o `--mz-radius-full`. |
 
 Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
 

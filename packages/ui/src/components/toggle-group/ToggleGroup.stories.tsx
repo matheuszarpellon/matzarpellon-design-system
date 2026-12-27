@@ -750,3 +750,28 @@ export const NativePropsAndClassName: Story = {
     await expect(item).not.toHaveClass("px-3");
   },
 };
+
+/**
+ * A theme set in a class of an area that changes semantic tokens: the full radius, the medium weight and
+ * the strong border color. The chip tokens are optional and fall back to them on each chip, so the chips
+ * follow the area.
+ */
+export const ChipAreaTheme: Story = {
+  args: { variant: "chip", defaultValue: ["food"], "aria-label": "Category" },
+  render: (args) => (
+    <>
+      <style>{`.chip-area-theme {
+  --mz-radius-full: 0px;
+  --mz-font-weight-medium: 800;
+  --mz-color-border-strong: var(--mz-color-fg-default);
+}`}</style>
+      <div className="chip-area-theme">{Chip.render?.(args, {} as never)}</div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const transport = getComputedStyle(canvas.getByRole("button", { name: "Transport" }));
+    await expect(transport.borderTopLeftRadius).toBe("0px");
+    await expect(transport.fontWeight).toBe("800");
+    await expect(transport.borderTopColor).toBe(transport.color);
+  },
+};

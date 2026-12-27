@@ -465,3 +465,47 @@ export const NativePropsAndClassName: Story = {
     await expect(getComputedStyle(badge).borderTopLeftRadius).toBe("0px");
   },
 };
+
+/**
+ * A theme set in a class of an area that changes semantic tokens (the default border width, the medium
+ * and semibold weights, the default text color) and the declared `--mz-badge-border-width`. The other
+ * Badge tokens are optional and fall back to the semantic tokens on the badge itself, so the badges
+ * follow the area.
+ */
+export const AreaTheme: Story = {
+  render: (args) => (
+    <>
+      <style>{`.badge-area-theme {
+  --mz-border-width-default: 3px;
+  --mz-font-weight-medium: 800;
+  --mz-font-weight-semibold: 900;
+  --mz-color-fg-default: var(--mz-color-danger-text);
+  --mz-badge-border-width: 2px;
+}`}</style>
+      <div className="badge-area-theme flex items-center gap-3">
+        <Badge {...args} variant="solid">
+          solid
+        </Badge>
+        <Badge {...args} variant="dashed">
+          dashed
+        </Badge>
+        <Badge {...args} size="xs">
+          compact
+        </Badge>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const solid = canvas.getByText("solid");
+    const probe = document.createElement("span");
+    probe.style.color = "var(--mz-color-danger-text)";
+    solid.append(probe);
+    const danger = getComputedStyle(probe).color;
+    probe.remove();
+    await expect(getComputedStyle(solid).borderTopWidth).toBe("2px");
+    await expect(getComputedStyle(solid).borderTopColor).toBe(danger);
+    await expect(getComputedStyle(solid).fontWeight).toBe("800");
+    await expect(getComputedStyle(canvas.getByText("dashed")).borderTopWidth).toBe("3px");
+    await expect(getComputedStyle(canvas.getByText("compact")).fontWeight).toBe("900");
+  },
+};

@@ -8,22 +8,26 @@
     "border-color": {
       "$type": "color",
       "$value": "{color.fg.default}",
-      "$description": "Border color of the solid and subtle Badge, the same for every tone. Only visible when --mz-badge-border-width is above 0px. The dashed Badge keeps its border in the tone's text color."
+      "$description": "Border color of the solid and subtle Badge, the same for every tone. Only visible when --mz-badge-border-width is above 0px. The dashed Badge keeps its border in the tone's text color. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "dashed-border-width": {
       "$type": "dimension",
       "$value": "{border.width.default}",
-      "$description": "Width of the dashed border of the dashed Badge. Override it to change the dashed badges without changing the outline of cards and dialogs, which also use --mz-border-width-default."
+      "$description": "Width of the dashed border of the dashed Badge. Override it to change the dashed badges without changing the outline of cards and dialogs, which also use --mz-border-width-default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "font-weight": {
       "$type": "fontWeight",
       "$value": "{font.weight.medium}",
-      "$description": "Text weight of the sm, md and lg Badge. The compact xs size has its own token, --mz-badge-xs-font-weight."
+      "$description": "Text weight of the sm, md and lg Badge. The compact xs size has its own token, --mz-badge-xs-font-weight. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "xs-font-weight": {
       "$type": "fontWeight",
       "$value": "{font.weight.semibold}",
-      "$description": "Text weight of the xs Badge, a step heavier than the other sizes so its 11px text stays legible."
+      "$description": "Text weight of the xs Badge, a step heavier than the other sizes so its 11px text stays legible. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     }
   }
 }
