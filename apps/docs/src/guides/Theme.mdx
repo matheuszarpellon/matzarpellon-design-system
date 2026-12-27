@@ -138,14 +138,62 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | `--mz-button-link-padding-x` | `0px` | Padding lateral da variante `link`, no lugar do padding do tamanho. |
 | `--mz-button-link-hover-decoration-thickness` | `2px` | Espessura do sublinhado da variante `link` no hover, como no `Link` dentro do texto. `auto` deixa o link igual no hover. |
 | `--mz-button-inverse-shadow` | sombra transparente | Sombra do botão com `surface="inverse"` (numa barra escura), em repouso e apertado, no lugar da sombra do tamanho. Ele também não se mexe ao ser apertado. |
+| `--mz-action-bar-background` | `var(--mz-color-bg-surface)` | Fundo da `ActionBar`. |
+| `--mz-action-bar-border-width` | `var(--mz-border-width-divider)` | Espessura da borda de cima da `ActionBar`, sem engrossar as divisórias de tabela e de lista. |
+| `--mz-action-bar-gap` | `calc(var(--mz-spacing-base) * 2)` (8px) | Espaço entre as ações da `ActionBar`. |
+| `--mz-action-bar-padding-x` | `calc(var(--mz-spacing-base) * 4)` (16px) | Recuo dos lados da `ActionBar`. |
+| `--mz-action-bar-padding-y` | `calc(var(--mz-spacing-base) * 3)` (12px) | Recuo de cima e de baixo da `ActionBar`. Embaixo, a área segura do aparelho é somada a ele. |
 | `--mz-card-active-shadow` | sombra transparente | Sombra do `Card` com contorno usado como link (`render={<a href="…" />}`) enquanto é apertado. |
 | `--mz-card-active-translate` | `0px` | Quanto o `Card` usado como link desce enquanto é apertado, nos dois eixos. |
 | `--mz-card-border-color` | `var(--mz-color-border-default)` | Borda do `Card` com contorno. Deixa os cards com uma borda mais forte que as divisórias de dentro (linhas de tabela, de lista). |
+| `--mz-card-link-hover-color` | `var(--mz-color-fg-default)` | Cor do texto e do título do `Card` usado como link com o ponteiro em cima. O padrão é a cor do texto do card: nada muda no hover. |
 | `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
+| `--mz-card-radius-lg` | `var(--mz-card-radius)` | Raio do `Card` com `size="lg"`, por exemplo um card em destaque mais arredondado. |
 | `--mz-card-shadow` | sombra transparente | Sombra do `Card` com contorno. O `Card` elevado continua com `--mz-shadow-md`. |
+| `--mz-card-shadow-lg` | `var(--mz-card-shadow)` | Sombra do `Card` com contorno e `size="lg"`. |
+| `--mz-carousel-arrow-icon-size` | `calc(var(--mz-spacing-base) * 4)` (16px) | Ícone das setas do `Carousel` (`Previous` e `Next`) sem a prop `size`. |
+| `--mz-carousel-arrow-inset` | `calc(var(--mz-spacing-base) * 2)` (8px) | Distância das setas até as bordas do carrossel. |
+| `--mz-carousel-arrow-radius` | `var(--mz-button-radius)` | Raio das setas. `var(--mz-radius-full)` deixa as setas redondas. |
+| `--mz-carousel-arrow-shadow` | `var(--mz-button-shadow)` | Sombra das setas em repouso. |
+| `--mz-carousel-arrow-size` | `calc(var(--mz-spacing-base) * 10)` (40px) | Lado das setas sem a prop `size`. |
+| `--mz-carousel-indicator-border-color` | `var(--mz-color-border-strong)` | Cor da borda das bolinhas dos indicadores. |
+| `--mz-carousel-indicator-border-width` | `0px` | Borda das bolinhas, contada dentro do tamanho delas. |
+| `--mz-carousel-indicator-color` | `var(--mz-color-border-strong)` | Preenchimento das bolinhas que não são a atual. |
+| `--mz-carousel-indicator-current-color` | `var(--mz-color-primary-default)` | Preenchimento da bolinha do slide atual. |
+| `--mz-carousel-indicator-current-width` | `calc(var(--mz-spacing-base) * 5)` (20px) | Largura da bolinha do slide atual. |
+| `--mz-carousel-indicator-height` | `calc(var(--mz-spacing-base) * 2)` (8px) | Altura das bolinhas. |
+| `--mz-carousel-indicator-radius` | `var(--mz-radius-full)` | Raio das bolinhas. |
+| `--mz-carousel-indicator-target-size` | `calc(var(--mz-spacing-base) * 6)` (24px) | Lado do botão de cada indicador, a área que recebe o clique. 44px é o alvo de toque. |
+| `--mz-carousel-indicator-width` | `calc(var(--mz-spacing-base) * 2)` (8px) | Largura das bolinhas que não são a atual. |
+| `--mz-carousel-play-pause-active-shadow` | `var(--mz-button-active-shadow)` | Sombra do `Carousel.PlayPause` enquanto é apertado. |
+| `--mz-carousel-play-pause-shadow` | `var(--mz-button-shadow)` | Sombra do `Carousel.PlayPause` em repouso. |
 | `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. |
 | `--mz-sortable-list-dragging-opacity` | `0.6` | Opacidade do item da `SortableList` enquanto é arrastado. |
 | `--mz-sortable-list-move-button-disabled-opacity` | `0.5` | Opacidade dos botões de mover da `SortableList` desligados (o "anterior" do primeiro item, o "próximo" do último). |
+
+Os tokens de espaço e de tamanho partem de `--mz-spacing-base`, como as utilities do Tailwind, então acompanham um tema que muda a grade. Alguns tokens seguem outro token de componente (`--mz-card-radius-lg` segue `--mz-card-radius`, e as setas do `Carousel` seguem o raio e a sombra do botão): o tema que muda o primeiro muda os dois, desde que defina os tokens no `:root` e nos seletores de modo, como abaixo. Numa classe de [tema só numa área](#tema-só-numa-área), defina também os que seguem, porque eles já chegam resolvidos de fora.
+
+Um valor por tamanho de tela vai numa media query em volta das mesmas declarações. Por exemplo, cards de 16px no celular e de 18px a partir de 768px, com o card em destaque (`size="lg"`) a 20px:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"],
+[data-theme="system"] {
+  --mz-card-radius: 1rem;
+  --mz-card-radius-lg: 1rem;
+}
+
+@media (min-width: 48rem) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"],
+  [data-theme="system"] {
+    --mz-card-radius: 1.125rem;
+    --mz-card-radius-lg: 1.25rem;
+  }
+}
+```
 
 O peso e os raios não dependem do modo de cor, mas todo token de componente é declarado de novo em cada bloco de modo (ADR 0025). Defina-os no `:root` e também nos seletores de modo do exemplo abaixo, para valerem dentro de áreas aninhadas com `data-theme`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
 

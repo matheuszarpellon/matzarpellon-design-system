@@ -20,6 +20,7 @@ import {
 } from "react";
 import { tv } from "tailwind-variants";
 import { focusRing } from "../control/focusRing";
+import { Button } from "../button/Button";
 import { IconButton, type IconButtonProps } from "../icon-button/IconButton";
 import type { PartProps } from "../../utils/createPart";
 
@@ -44,18 +45,54 @@ const carouselVariants = tv({
     root: "relative",
     slides: "relative",
     slide: "",
-    previous: "absolute top-1/2 left-2 -mt-5",
-    next: "absolute top-1/2 right-2 -mt-5",
+    // The arrows: shape and shadow from component tokens, which follow the Button's tokens
+    // by default. Centered with a negative margin, not a translate, which the pressed
+    // state of a themed button may use.
+    step: "absolute top-1/2 rounded-(--mz-carousel-arrow-radius) shadow-(--mz-carousel-arrow-shadow)",
+    previous: "left-(--mz-carousel-arrow-inset)",
+    next: "right-(--mz-carousel-arrow-inset)",
+    // Without a `size` prop, the side and the icon come from component tokens (40px and
+    // 16px by default, the `md` IconButton).
+    stepTokenSize:
+      "size-(--mz-carousel-arrow-size) -mt-[calc(var(--mz-carousel-arrow-size)/2)] [&_svg]:size-(--mz-carousel-arrow-icon-size)",
+    stepPropSize: "-mt-5",
     indicators: "flex items-center justify-center gap-1",
-    // The button is the 24px target (WCAG 2.2 target size); the dot inside is the visual.
-    indicator: ["inline-flex size-6 cursor-pointer items-center justify-center rounded-full", focusRing],
-    dot: [
-      "h-2 w-2 rounded-full bg-border-strong",
-      "transition-[width,background-color] duration-(--mz-motion-duration-fast) ease-standard motion-reduce:transition-none",
-      "group-aria-current/indicator:w-5 group-aria-current/indicator:bg-primary",
+    // The button is the target (24px by default, the WCAG 2.2 target size); the dot inside
+    // is the visual. Sizes, border and colors are component tokens.
+    indicator: [
+      "inline-flex size-(--mz-carousel-indicator-target-size) cursor-pointer items-center justify-center rounded-full",
+      focusRing,
     ],
+    dot: [
+      "h-(--mz-carousel-indicator-height) w-(--mz-carousel-indicator-width) rounded-(--mz-carousel-indicator-radius)",
+      "border-(length:--mz-carousel-indicator-border-width) border-(--mz-carousel-indicator-border-color) bg-(--mz-carousel-indicator-color)",
+      "transition-[width,background-color] duration-(--mz-motion-duration-fast) ease-standard motion-reduce:transition-none",
+      "group-aria-current/indicator:w-(--mz-carousel-indicator-current-width) group-aria-current/indicator:bg-(--mz-carousel-indicator-current-color)",
+    ],
+    playPause:
+      "shadow-(--mz-carousel-play-pause-shadow) not-data-disabled:active:shadow-(--mz-carousel-play-pause-active-shadow)",
   },
 });
+
+/**
+ * PlayPause with visible text: a square, icon-only button below the breakpoint, and the
+ * icon plus the text from it on. Written out in full so Tailwind finds the classes.
+ */
+const squareBySize = {
+  sm: "size-8 px-0",
+  md: "size-10 px-0",
+  touch: "size-11 px-0",
+  lg: "size-12 px-0",
+  xl: "size-13 px-0",
+} as const;
+
+const widenAt = {
+  sm: { sm: "sm:w-auto sm:px-3", md: "sm:w-auto sm:px-4", touch: "sm:w-auto sm:px-4", lg: "sm:w-auto sm:px-6", xl: "sm:w-auto sm:px-7" },
+  md: { sm: "md:w-auto md:px-3", md: "md:w-auto md:px-4", touch: "md:w-auto md:px-4", lg: "md:w-auto md:px-6", xl: "md:w-auto md:px-7" },
+  lg: { sm: "lg:w-auto lg:px-3", md: "lg:w-auto lg:px-4", touch: "lg:w-auto lg:px-4", lg: "lg:w-auto lg:px-6", xl: "lg:w-auto lg:px-7" },
+} as const;
+
+const textFrom = { sm: "hidden sm:inline", md: "hidden md:inline", lg: "hidden lg:inline" } as const;
 
 const styles = carouselVariants();
 
@@ -357,39 +394,53 @@ function useStep(direction: -1 | 1) {
 /**
  * Shows the previous slide. A secondary icon button, placed by default over the left edge of the carousel,
  * vertically centered (move it with `className`). Not rendered when there is only one slide.
+ *
+ * Its look comes from component tokens a theme can override: `--mz-carousel-arrow-radius` and
+ * `--mz-carousel-arrow-shadow` (the Button's radius and shadow by default), `--mz-carousel-arrow-inset`
+ * (the distance to the edge, 8px) and, without a `size` prop, `--mz-carousel-arrow-size` and
+ * `--mz-carousel-arrow-icon-size` (40px and 16px, the `md` IconButton).
  */
-function CarouselPrevious({ label = "Previous slide", icon, variant = "secondary", className, disabled, ...props }: CarouselStepProps) {
+function CarouselPrevious({ label = "Previous slide", icon, variant = "secondary", size, className, disabled, ...props }: CarouselStepProps) {
   const step = useStep(-1);
   if (step.hidden) return null;
   return (
     <IconButton
       {...props}
       variant={variant}
+      size={size}
       label={label}
       icon={icon ?? <ChevronLeft />}
       disabled={disabled || step.disabled}
       onClick={step.go}
-      className={styles.previous({ className })}
+      className={stepClassName("previous", size, className)}
     />
   );
 }
 
+/** The classes of an arrow: placement, then the size from the tokens or from the `size` prop. */
+function stepClassName(side: "previous" | "next", size: CarouselStepProps["size"], className: string | undefined) {
+  const sizing = size === undefined ? styles.stepTokenSize() : styles.stepPropSize();
+  return styles.step({ className: [styles[side](), sizing, className] });
+}
+
 /**
  * Shows the next slide. A secondary icon button, placed by default over the right edge of the carousel,
- * vertically centered (move it with `className`). Not rendered when there is only one slide.
+ * vertically centered (move it with `className`). Not rendered when there is only one slide. Styled by the
+ * same tokens as `Carousel.Previous`.
  */
-function CarouselNext({ label = "Next slide", icon, variant = "secondary", className, disabled, ...props }: CarouselStepProps) {
+function CarouselNext({ label = "Next slide", icon, variant = "secondary", size, className, disabled, ...props }: CarouselStepProps) {
   const step = useStep(1);
   if (step.hidden) return null;
   return (
     <IconButton
       {...props}
       variant={variant}
+      size={size}
       label={label}
       icon={icon ?? <ChevronRight />}
       disabled={disabled || step.disabled}
       onClick={step.go}
-      className={styles.next({ className })}
+      className={stepClassName("next", size, className)}
     />
   );
 }
@@ -407,6 +458,10 @@ export interface CarouselIndicatorsProps extends Omit<ComponentPropsWithRef<"div
 /**
  * A row of dots, one button per slide, to jump to any slide. The current one is wider, in the primary color,
  * and marked `aria-current`. Each button is a 24px target. Not rendered when there is only one slide.
+ *
+ * A theme changes the target and the dots with component tokens: `--mz-carousel-indicator-target-size`,
+ * `-width`, `-height`, `-current-width`, `-radius`, `-border-width` (0px by default), `-border-color`,
+ * `-color` and `-current-color`, all after `--mz-carousel-indicator`.
  */
 function CarouselIndicators({ getLabel = (slide, total) => `Slide ${slide} of ${total}`, className, ...props }: CarouselIndicatorsProps) {
   const { index, total, goTo } = useCarouselContext("Indicators");
@@ -451,31 +506,81 @@ export interface CarouselPlayPauseProps
    * @default a play icon from lucide-react
    */
   playIcon?: ReactNode;
+  /**
+   * Shows a short text next to the icon. `true` always shows it; `"sm"`, `"md"` or `"lg"`
+   * shows it from that breakpoint on, with a square, icon-only button below it. The text is
+   * hidden from screen readers, which read `pauseLabel` or `playLabel`: start each label
+   * with its text, so speech users can say what they see (WCAG 2.5.3).
+   * @default false
+   */
+  showText?: boolean | "sm" | "md" | "lg";
+  /**
+   * The visible text while the slides rotate, with `showText`. Override it to localize the text.
+   * @default "Stop"
+   */
+  pauseText?: string;
+  /**
+   * The visible text while the rotation is stopped, with `showText`. Override it to localize the text.
+   * @default "Start"
+   */
+  playText?: string;
 }
 
 /**
  * Stops and restarts the automatic rotation. Put it first inside `Carousel.Root`, so it comes first in the
  * Tab order, before any slide content that moves (WAI-ARIA carousel pattern); place it visually with
  * `className`. Rendered only with `autoPlay` and more than one slide.
+ *
+ * An icon button by default; with `showText`, a button with the icon and a short text ("Stop", "Start").
+ * Its shadow comes from `--mz-carousel-play-pause-shadow` and `--mz-carousel-play-pause-active-shadow`,
+ * which follow the Button's shadows by default.
  */
 function CarouselPlayPause({
   pauseLabel = "Stop automatic slide show",
   playLabel = "Start automatic slide show",
   pauseIcon,
   playIcon,
+  showText = false,
+  pauseText = "Stop",
+  playText = "Start",
   variant = "secondary",
+  size,
+  className,
   ...props
 }: CarouselPlayPauseProps) {
   const { autoPlay, total, paused, togglePaused } = useCarouselContext("PlayPause");
   if (!autoPlay || total <= 1) return null;
+  const label = paused ? playLabel : pauseLabel;
+  const icon = paused ? (playIcon ?? <Play />) : (pauseIcon ?? <Pause />);
+  if (showText === false) {
+    return (
+      <IconButton
+        {...props}
+        variant={variant}
+        size={size}
+        label={label}
+        icon={icon}
+        onClick={togglePaused}
+        className={styles.playPause({ className })}
+      />
+    );
+  }
+  const sized = size ?? "md";
+  const responsive = showText === true ? [] : [squareBySize[sized], widenAt[showText][sized]];
   return (
-    <IconButton
+    <Button
       {...props}
       variant={variant}
-      label={paused ? playLabel : pauseLabel}
-      icon={paused ? (playIcon ?? <Play />) : (pauseIcon ?? <Pause />)}
+      size={size}
+      aria-label={label}
+      startIcon={icon}
       onClick={togglePaused}
-    />
+      className={styles.playPause({ className: [...responsive, className] })}
+    >
+      <span aria-hidden="true" className={showText === true ? undefined : textFrom[showText]}>
+        {paused ? playText : pauseText}
+      </span>
+    </Button>
   );
 }
 

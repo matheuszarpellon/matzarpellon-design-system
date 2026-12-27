@@ -10,13 +10,22 @@ const cardVariants = tv({
     // any part can be omitted or reordered without leaving uneven spacing behind.
     // The radius is a component token, so a theme can round cards on their own.
     root: [
-      "flex flex-col rounded-(--mz-card-radius) text-fg",
+      // `group/card` lets the title follow the card's hover state.
+      "group/card flex flex-col text-fg",
       // A card rendered as a link (`render={<a href />}`) moves while pressed. The component
       // token is 0px by default (no movement), and the move is instant, with no transition.
       "[&[href]]:active:translate-(--mz-card-active-translate)",
+      // Rendered as a link, the text takes the hover color token while the pointer is over
+      // it. It defaults to the card's own text color, so nothing changes on hover by default;
+      // without it, the root's `text-fg` would beat a host's `a:hover { color }` rule.
+      "[&[href]]:hover:text-(color:--mz-card-link-hover-color)",
     ],
     header: "flex flex-col gap-1.5",
-    title: "font-display text-lg font-semibold text-fg",
+    title: [
+      "font-display text-lg font-semibold text-fg",
+      // The title of a card rendered as a link follows the hover color too.
+      "group-[[href]]/card:group-hover/card:text-(color:--mz-card-link-hover-color)",
+    ],
     description: "text-sm text-fg-muted",
     body: "text-sm",
     footer: "flex flex-wrap items-center justify-end gap-2",
@@ -34,6 +43,12 @@ const cardVariants = tv({
     },
     // The gap grows with the padding, so the spacing between parts stays in proportion.
     // `none` drops both: the card is only the surface, and its content sets the spacing.
+    // The radius and the shadow are component tokens per size, so a theme can round a
+    // featured card more than the others. `lg` follows `md` by default.
+    size: {
+      md: { root: "rounded-(--mz-card-radius)" },
+      lg: { root: "rounded-(--mz-card-radius-lg)" },
+    },
     padding: {
       none: { root: "" },
       sm: { root: "gap-3 p-4" },
@@ -41,8 +56,12 @@ const cardVariants = tv({
       lg: { root: "gap-6 p-8" },
     },
   },
+  compoundVariants: [
+    { variant: "outlined", size: "lg", class: { root: "shadow-(--mz-card-shadow-lg)" } },
+  ],
   defaultVariants: {
     variant: "outlined",
+    size: "md",
     padding: "md",
   },
 });
@@ -51,6 +70,7 @@ const styles = cardVariants();
 
 type CardVariant = NonNullable<VariantProps<typeof cardVariants>["variant"]>;
 type CardPadding = NonNullable<VariantProps<typeof cardVariants>["padding"]>;
+type CardSize = NonNullable<VariantProps<typeof cardVariants>["size"]>;
 
 export interface CardRootProps extends PartProps<"div"> {
   /**
@@ -62,6 +82,14 @@ export interface CardRootProps extends PartProps<"div"> {
    * @default "outlined"
    */
   variant?: CardVariant;
+  /**
+   * Which radius and shadow tokens the card uses: `md` reads `--mz-card-radius` and
+   * `--mz-card-shadow`, `lg` reads `--mz-card-radius-lg` and `--mz-card-shadow-lg`. Both
+   * look the same until a theme sets the `lg` tokens, for example for a featured card that
+   * is rounder and casts a bigger shadow than the others. It does not change the padding.
+   * @default "md"
+   */
+  size?: CardSize;
   /**
    * Space around the content and between the parts. `none` removes both, so the card is
    * only the surface (background, border or shadow, radius): use it when the content
@@ -81,11 +109,11 @@ export interface CardRootProps extends PartProps<"div"> {
 }
 
 /** The card container. Groups related content on a surface, with a border or a shadow. */
-function CardRoot({ variant, padding, className, render, ...props }: CardRootProps) {
+function CardRoot({ variant, size, padding, className, render, ...props }: CardRootProps) {
   return useRender({
     render,
     defaultTagName: "div",
-    props: { ...props, className: cardVariants({ variant, padding }).root({ className }) },
+    props: { ...props, className: cardVariants({ variant, size, padding }).root({ className }) },
   });
 }
 

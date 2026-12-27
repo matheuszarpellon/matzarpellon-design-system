@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, userEvent } from "storybook/test";
 import { Button } from "../button/Button";
 import { Table } from "../table/Table";
 import { Card, type CardRootProps } from "./Card";
@@ -32,6 +32,19 @@ function colorOf(color: string, parent: Element = document.body) {
   const value = getComputedStyle(probe).color;
   probe.remove();
   return value;
+}
+
+/** Every style rule of the page, also the ones nested in `@media`, `@layer` or `@supports`. */
+function cssRules(): CSSRule[] {
+  const walk = (rules: CSSRuleList): CSSRule[] =>
+    Array.from(rules).flatMap((rule) => ("cssRules" in rule ? [rule, ...walk((rule as CSSGroupingRule).cssRules)] : [rule]));
+  return Array.from(document.styleSheets).flatMap((sheet) => {
+    try {
+      return walk(sheet.cssRules);
+    } catch {
+      return [];
+    }
+  });
 }
 
 /** The default variant: a border on the surface color, no shadow. */
@@ -353,5 +366,113 @@ export const BorderInNestedDarkArea: Story = {
     const card = canvas.getByTestId("card");
     await expect(getComputedStyle(card).borderTopColor).toBe(colorOf("var(--mz-color-border-default)", card));
     await expect(getComputedStyle(card).borderTopColor).not.toBe(colorOf("var(--mz-color-border-default)"));
+  },
+};
+
+/**
+ * `size` picks the radius and shadow tokens: `md` reads `--mz-card-radius` and
+ * `--mz-card-shadow`, `lg` reads `--mz-card-radius-lg` and `--mz-card-shadow-lg`. By default
+ * `lg` follows `md`, so both cards look the same.
+ */
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex gap-6 p-2">
+      <Card.Root className="w-56" data-testid="md">
+        <Card.Title>Regular card</Card.Title>
+      </Card.Root>
+      <Card.Root className="w-56" size="lg" data-testid="lg">
+        <Card.Title>Large card</Card.Title>
+      </Card.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const md = getComputedStyle(canvas.getByTestId("md"));
+    const lg = getComputedStyle(canvas.getByTestId("lg"));
+    await expect(canvas.getByTestId("lg")).toHaveClass("rounded-(--mz-card-radius-lg)", "shadow-(--mz-card-shadow-lg)");
+    await expect(lg.borderTopLeftRadius).toBe(md.borderTopLeftRadius);
+    await expect(lg.boxShadow).toBe(md.boxShadow);
+    // The size does not touch the padding.
+    await expect(canvas.getByTestId("lg")).toHaveClass("p-6");
+  },
+};
+
+/**
+ * A theme sets the size tokens to tell a featured card apart: here the regular card has a
+ * 16px radius and a 4px hard shadow, and the large one 20px and 6px. A theme can also
+ * change them per breakpoint, with a media query around the same declarations.
+ */
+export const ThemedSizes: Story = {
+  render: () => (
+    <div
+      className="flex gap-6 p-2"
+      style={
+        {
+          "--mz-card-radius": "1rem",
+          "--mz-card-shadow": "4px 4px 0 var(--mz-color-fg-default)",
+          "--mz-card-radius-lg": "1.25rem",
+          "--mz-card-shadow-lg": "6px 6px 0 var(--mz-color-fg-default)",
+        } as React.CSSProperties
+      }
+    >
+      <Card.Root className="w-56" data-testid="md">
+        <Card.Title>Regular card</Card.Title>
+      </Card.Root>
+      <Card.Root className="w-56" size="lg" data-testid="lg">
+        <Card.Title>Featured card</Card.Title>
+      </Card.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const md = getComputedStyle(canvas.getByTestId("md"));
+    const lg = getComputedStyle(canvas.getByTestId("lg"));
+    await expect(md.borderTopLeftRadius).toBe("16px");
+    await expect(md.boxShadow).toContain("4px 4px 0px 0px");
+    await expect(lg.borderTopLeftRadius).toBe("20px");
+    await expect(lg.boxShadow).toContain("6px 6px 0px 0px");
+  },
+};
+
+/**
+ * A card rendered as a link takes `--mz-card-link-hover-color` while the pointer is over it,
+ * on its text and on its title. By default it is the card's text color, so nothing changes;
+ * here a wrapper sets it to the primary text color. Hover the card to see it.
+ */
+export const LinkHoverColor: Story = {
+  render: () => (
+    <div style={{ "--mz-card-link-hover-color": "var(--mz-color-primary-text)" } as React.CSSProperties}>
+      <Card.Root className="w-64 no-underline" render={<a href="#product" />}>
+        <Card.Title>Space capybara</Card.Title>
+        <Card.Body>$ 49.90</Card.Body>
+      </Card.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: /Space capybara/ });
+    await expect(link).toHaveClass("[&[href]]:hover:text-(color:--mz-card-link-hover-color)");
+    await expect(canvas.getByRole("heading", { name: "Space capybara" })).toHaveClass(
+      "group-[[href]]/card:group-hover/card:text-(color:--mz-card-link-hover-color)",
+    );
+    // At rest the card keeps its text color.
+    await expect(getComputedStyle(link).color).toBe(colorOf("var(--mz-color-fg-default)", link));
+    // Tailwind generated both hover rules (the card's and the title's), behind `(hover: hover)`.
+    const hoverRules = cssRules().filter(
+      (rule) => rule instanceof CSSStyleRule && rule.style.color.includes("--mz-card-link-hover-color"),
+    );
+    await expect(hoverRules.length).toBeGreaterThanOrEqual(2);
+    await userEvent.hover(link);
+  },
+};
+
+/** The hover color token defaults to the card's text color: no change on hover by default. */
+export const LinkHoverColorDefault: Story = {
+  render: () => (
+    <Card.Root className="w-64 no-underline" render={<a href="#product" />} data-testid="card">
+      <Card.Title>Space capybara</Card.Title>
+    </Card.Root>
+  ),
+  play: async ({ canvas }) => {
+    const card = canvas.getByTestId("card");
+    await expect(getComputedStyle(card).getPropertyValue("--mz-card-link-hover-color").trim()).not.toBe("");
+    await expect(colorOf("var(--mz-card-link-hover-color)", card)).toBe(colorOf("var(--mz-color-fg-default)", card));
   },
 };

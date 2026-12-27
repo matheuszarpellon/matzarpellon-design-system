@@ -312,3 +312,157 @@ export const DarkMode: Story = {
     await expect(canvas.getByRole("region", { name: "Featured campaigns" })).toBeVisible();
   },
 };
+
+/**
+ * The default look comes from component tokens that reproduce the earlier fixed values: 40px arrows with the
+ * Button's radius and shadow, 8px from the edges, and 24px indicator targets with 8px dots (20px when current)
+ * and no border.
+ */
+export const DefaultTokens: Story = {
+  args: { autoPlay: true, interval: 60_000 },
+  play: async ({ canvas }) => {
+    const next = canvas.getByRole("button", { name: "Next slide" });
+    const nextStyle = getComputedStyle(next);
+    await expect(nextStyle.width).toBe("40px");
+    await expect(nextStyle.height).toBe("40px");
+    await expect(nextStyle.marginTop).toBe("-20px");
+    await expect(nextStyle.right).toBe("8px");
+    // The Button's radius (`--mz-button-radius`, `radius.md`) and no shadow.
+    await expect(nextStyle.borderTopLeftRadius).toBe("6px");
+    await expect(nextStyle.boxShadow).not.toMatch(/[1-9]px/);
+    await expect(getComputedStyle(next.querySelector("svg")!).width).toBe("16px");
+
+    const indicator = canvas.getByRole("button", { name: "Slide 2 of 3" });
+    await expect(getComputedStyle(indicator).width).toBe("24px");
+    const dot = getComputedStyle(indicator.firstElementChild!);
+    await expect(dot.width).toBe("8px");
+    await expect(dot.height).toBe("8px");
+    await expect(dot.borderTopWidth).toBe("0px");
+    const current = getComputedStyle(canvas.getByRole("button", { name: "Slide 1 of 3" }).firstElementChild!);
+    await expect(current.width).toBe("20px");
+
+    // The play/pause button is still an icon button by default, with no visible text.
+    const stop = canvas.getByRole("button", { name: "Stop automatic slide show" });
+    // Its only text is the screen-reader label.
+    await expect(stop).toHaveTextContent(/^Stop automatic slide show$/);
+  },
+};
+
+/**
+ * A theme reshapes the controls with tokens only: round 56px arrows with a 24px icon and a smaller hard
+ * shadow, 24px from the edges, and 44px indicator targets with bordered 16×14px dots (34px when current).
+ */
+export const ThemedControls: Story = {
+  args: { autoPlay: true, interval: 60_000 },
+  render: (args) => (
+    <div
+      style={
+        {
+          "--mz-carousel-arrow-size": "3.5rem",
+          "--mz-carousel-arrow-icon-size": "1.5rem",
+          "--mz-carousel-arrow-radius": "var(--mz-radius-full)",
+          "--mz-carousel-arrow-shadow": "3px 3px 0 var(--mz-color-fg-default)",
+          "--mz-carousel-arrow-inset": "1.5rem",
+          "--mz-carousel-indicator-target-size": "2.75rem",
+          "--mz-carousel-indicator-width": "1rem",
+          "--mz-carousel-indicator-height": "0.875rem",
+          "--mz-carousel-indicator-current-width": "2.125rem",
+          "--mz-carousel-indicator-border-width": "3px",
+          "--mz-carousel-indicator-color": "var(--mz-color-bg-surface)",
+          "--mz-carousel-indicator-current-color": "var(--mz-color-fg-default)",
+          "--mz-carousel-indicator-border-color": "var(--mz-color-fg-default)",
+          "--mz-carousel-play-pause-shadow": "none",
+        } as React.CSSProperties
+      }
+    >
+      {meta.render(args)}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const previous = getComputedStyle(canvas.getByRole("button", { name: "Previous slide" }));
+    await expect(previous.width).toBe("56px");
+    await expect(previous.marginTop).toBe("-28px");
+    await expect(previous.left).toBe("24px");
+    await expect(previous.boxShadow).toContain("3px 3px 0px 0px");
+    await expect(Number.parseFloat(previous.borderTopLeftRadius)).toBeGreaterThanOrEqual(28);
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "Previous slide" }).querySelector("svg")!).width).toBe("24px");
+
+    const indicator = canvas.getByRole("button", { name: "Slide 2 of 3" });
+    await expect(getComputedStyle(indicator).width).toBe("44px");
+    const dot = getComputedStyle(indicator.firstElementChild!);
+    await expect(dot.width).toBe("16px");
+    await expect(dot.height).toBe("14px");
+    await expect(dot.borderTopWidth).toBe("3px");
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "Slide 1 of 3" }).firstElementChild!).width).toBe("34px");
+
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "Stop automatic slide show" })).boxShadow).toBe("none");
+  },
+};
+
+/**
+ * `showText` adds a short visible text to the play/pause button ("Stop" and "Start" by default, replaced with
+ * `pauseText` and `playText`). Screen readers still read the label, which starts with the same word.
+ */
+export const PlayPauseWithText: Story = {
+  args: { autoPlay: true, interval: 60_000 },
+  render: (args) => (
+    <Carousel.Root {...args} className="flex w-md flex-col gap-2">
+      <Carousel.PlayPause className="self-start" showText />
+      <div className="relative">
+        <Slides />
+        <Carousel.Previous />
+        <Carousel.Next />
+      </div>
+      <Carousel.Indicators />
+    </Carousel.Root>
+  ),
+  play: async ({ canvas }) => {
+    const stop = canvas.getByRole("button", { name: "Stop automatic slide show" });
+    await expect(stop).toHaveTextContent("Stop");
+    // Keyboard: Tab reaches it first, Enter stops the rotation and the text follows the state.
+    await userEvent.tab();
+    await expect(stop).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    const start = canvas.getByRole("button", { name: "Start automatic slide show" });
+    await expect(start).toHaveTextContent("Start");
+    await expect(start).toHaveFocus();
+  },
+};
+
+/**
+ * With a breakpoint, the text shows only from it on (here `md`): below it the button is square, icon only.
+ * The texts and labels are localized by props.
+ */
+export const PlayPauseTextFromBreakpoint: Story = {
+  args: { autoPlay: true, interval: 60_000 },
+  render: (args) => (
+    <Carousel.Root {...args} className="flex w-md flex-col gap-2">
+      <Carousel.PlayPause
+        className="self-start"
+        size="touch"
+        showText="md"
+        pauseText="Pausar"
+        playText="Retomar"
+        pauseLabel="Pausar a troca automática dos banners"
+        playLabel="Retomar a troca automática dos banners"
+      />
+      <div className="relative">
+        <Slides />
+      </div>
+    </Carousel.Root>
+  ),
+  play: async ({ canvas }) => {
+    const pause = canvas.getByRole("button", { name: "Pausar a troca automática dos banners" });
+    await expect(pause).toHaveTextContent("Pausar");
+    const text = Array.from(pause.querySelectorAll("span"))
+      .filter((span) => span.textContent === "Pausar")
+      .at(-1)!;
+    await expect(text).toHaveClass("hidden", "md:inline");
+    await expect(pause).toHaveClass("size-11", "px-0", "md:w-auto", "md:px-4");
+    const wide = matchMedia("(min-width: 48rem)").matches;
+    // A flex item is blockified, so a visible text reports `block`.
+    await expect(getComputedStyle(text).display === "none").toBe(!wide);
+    await userEvent.click(pause);
+    await expect(canvas.getByRole("button", { name: "Retomar a troca automática dos banners" })).toHaveTextContent("Retomar");
+  },
+};

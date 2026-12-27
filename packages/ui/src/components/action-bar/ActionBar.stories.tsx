@@ -21,13 +21,33 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** The computed `rgb()` of a CSS color, to compare it with an element's computed color. */
+function colorOf(color: string, parent: Element = document.body) {
+  const probe = document.createElement("span");
+  probe.style.color = color;
+  parent.append(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}
+
 /** The default layout: actions aligned to the end, on the surface color with a top border. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     const bar = canvas.getByTestId("action-bar");
-    await expect(bar).toHaveClass("border-t-(length:--mz-border-width-divider)", "border-border", "bg-surface", "justify-end");
-    // The bottom padding adds the device safe area to the spacing scale.
+    await expect(bar).toHaveClass("border-t-(length:--mz-action-bar-border-width)", "border-border", "bg-(--mz-action-bar-background)", "justify-end");
+    // The bottom padding adds the device safe area to the regular padding.
     await expect(bar.className).toContain("env(safe-area-inset-bottom)");
+    // The component tokens reproduce the earlier fixed values: the divider width, the
+    // surface color, 16px at the sides, 12px above and below, and 8px between the actions.
+    const style = getComputedStyle(bar);
+    await expect(style.borderTopWidth).toBe("1px");
+    await expect(style.backgroundColor).toBe(colorOf("var(--mz-color-bg-surface)", bar));
+    await expect(style.paddingLeft).toBe("16px");
+    await expect(style.paddingRight).toBe("16px");
+    await expect(style.paddingTop).toBe("12px");
+    await expect(style.paddingBottom).toBe("12px");
+    await expect(style.columnGap).toBe("8px");
     await expect(canvas.getByRole("button", { name: "Cancel" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Save" })).toBeVisible();
   },
@@ -154,5 +174,42 @@ export const DarkMode: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByTestId("action-bar")).toBeVisible();
     await expect(document.documentElement.dataset.theme).toBe("dark");
+  },
+};
+
+/**
+ * A theme restyles the bar with its component tokens only: a 3px top border (while the
+ * table dividers keep `--mz-border-width-divider`), another background, 14px at the sides,
+ * 10px above and below, and 12px between the actions.
+ */
+export const ThemedTokens: Story = {
+  args: { align: "stretch", className: "w-80" },
+  render: (args: ActionBarProps) => (
+    <div
+      style={
+        {
+          "--mz-action-bar-border-width": "3px",
+          "--mz-action-bar-background": "var(--mz-color-bg-canvas)",
+          "--mz-action-bar-padding-x": "0.875rem",
+          "--mz-action-bar-padding-y": "0.625rem",
+          "--mz-action-bar-gap": "0.75rem",
+        } as React.CSSProperties
+      }
+    >
+      <ActionBar {...args}>
+        <Button variant="secondary">Cancel</Button>
+        <Button>Save</Button>
+      </ActionBar>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const bar = canvas.getByTestId("action-bar");
+    const style = getComputedStyle(bar);
+    await expect(style.borderTopWidth).toBe("3px");
+    await expect(style.backgroundColor).toBe(colorOf("var(--mz-color-bg-canvas)", bar));
+    await expect(style.paddingLeft).toBe("14px");
+    await expect(style.paddingTop).toBe("10px");
+    await expect(style.paddingBottom).toBe("10px");
+    await expect(style.columnGap).toBe("12px");
   },
 };

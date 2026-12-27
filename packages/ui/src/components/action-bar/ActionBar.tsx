@@ -6,12 +6,15 @@ import type { PartProps } from "../../utils/createPart";
 
 const actionBarVariants = tv({
   base: [
-    "flex items-center gap-2 border-t-(length:--mz-border-width-divider) border-border bg-surface text-fg",
-    "px-4 pt-3",
+    // Border width, background, padding and gap are component tokens, so a theme can
+    // restyle the bar without touching the dividers (`--mz-border-width-divider`) or the
+    // surfaces (`--mz-color-bg-surface`) that the defaults point to.
+    "flex items-center gap-(--mz-action-bar-gap) border-t-(length:--mz-action-bar-border-width) border-border bg-(--mz-action-bar-background) text-fg",
+    "px-(--mz-action-bar-padding-x) pt-(--mz-action-bar-padding-y)",
     // Keeps the actions above the device's home indicator: the regular bottom padding
     // plus the safe area inset (zero on devices without one). Needs
     // `viewport-fit=cover` in the page's viewport meta tag to take effect.
-    "pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))]",
+    "pb-[calc(var(--mz-action-bar-padding-y)+env(safe-area-inset-bottom))]",
   ],
   variants: {
     position: {
@@ -63,7 +66,9 @@ export interface ActionBarProps extends PartProps<"div"> {
  * A bar pinned to the bottom of the screen that holds the actions of a form or screen
  * on narrow viewports, such as "Cancel" and "Save". It draws the surface color with a
  * top border, and its bottom padding includes the device safe area
- * (`env(safe-area-inset-bottom)`).
+ * (`env(safe-area-inset-bottom)`). A theme changes the border width, the background, the
+ * padding and the gap with `--mz-action-bar-border-width`, `--mz-action-bar-background`,
+ * `--mz-action-bar-padding-x`, `--mz-action-bar-padding-y` and `--mz-action-bar-gap`.
  *
  * A fixed bar covers the end of the page, so add bottom padding to the page (at least
  * the bar's height) to keep the last content reachable. The bar does not hide itself at
