@@ -53,7 +53,31 @@
     "title-line-height": {
       "$type": "number",
       "$value": "{font.line-height.lg}",
-      "$description": "Line height of Dialog.Title and AlertDialog.Title, the one of the lg font size by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$description": "Line height of Dialog.Title and AlertDialog.Title, the one of the lg font size by default. A ratio that gives a fraction of a pixel at the chosen font size (1.1 at 28px is 30.8px) makes the popup's height fractional too; a length such as 31px avoids it. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "description-font-size": {
+      "$type": "dimension",
+      "$value": "{font.size.sm}",
+      "$description": "Font size of Dialog.Description and AlertDialog.Description (14px by default, the same as text-sm). Set it together with --mz-dialog-description-line-height. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "description-line-height": {
+      "$type": "number",
+      "$value": "{font.line-height.sm}",
+      "$description": "Line height of Dialog.Description and AlertDialog.Description, the one of the sm font size by default (20px at 14px). A ratio that gives a fraction of a pixel at the chosen font size (1.5 at 15px is 22.5px) makes the popup's height fractional too; a length such as 22px avoids it. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "description-color": {
+      "$type": "color",
+      "$value": "{color.fg.muted}",
+      "$description": "Text color of Dialog.Description and AlertDialog.Description. Optional: not declared in tokens.css, the description falls back to the semantic token in $value. Like the semantic colors, a theme sets it in the selectors of each mode.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "motion-duration": {
+      "$type": "duration",
+      "$value": "{motion.duration.normal}",
+      "$description": "Duration of the enter and exit animation of the Dialog and AlertDialog popups and their backdrops (the fade and zoom, and the slide of the sheet and full screen layouts). 0ms turns the animation off; it is off in any case when the user prefers reduced motion. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
       "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "sheet-radius": {
