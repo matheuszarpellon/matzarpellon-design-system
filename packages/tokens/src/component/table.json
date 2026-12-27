@@ -73,6 +73,82 @@
         "$description": "Background of a dimmed row (Table.Row with dimmed), for rows that are past or inactive (an expired item). A selected row shows the selected tint instead. Use an opaque color with stickyFirstColumn. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
         "$extensions": { "com.matzarpellon": { "optional": true } }
       }
+    },
+    "font-size": {
+      "$type": "dimension",
+      "$value": "{font.size.sm}",
+      "$description": "Text size of the table (header, body and footer cells). The caption keeps --mz-font-size-sm. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "line-height": {
+      "$type": "number",
+      "$value": "{font.line-height.sm}",
+      "$description": "Line height of the table text, as a ratio to its size. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "cell": {
+      "padding-x": {
+        "default": {
+          "$type": "dimension",
+          "$value": "calc({spacing.base} * 4)",
+          "$description": "Inline padding of every cell with density=\"default\". Defaults to 4 grid units (px-4). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+          "$extensions": { "com.matzarpellon": { "optional": true } }
+        },
+        "comfortable": {
+          "$type": "dimension",
+          "$value": "calc({spacing.base} * 3)",
+          "$description": "Inline padding of every cell with density=\"comfortable\". Defaults to 3 grid units (px-3). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+          "$extensions": { "com.matzarpellon": { "optional": true } }
+        },
+        "compact": {
+          "$type": "dimension",
+          "$value": "calc({spacing.base} * 3)",
+          "$description": "Inline padding of every cell with density=\"compact\". Defaults to 3 grid units (px-3). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+          "$extensions": { "com.matzarpellon": { "optional": true } }
+        }
+      },
+      "padding-y": {
+        "default": {
+          "$type": "dimension",
+          "$value": "calc({spacing.base} * 3)",
+          "$description": "Block padding of a Table.Cell with density=\"default\". Defaults to 3 grid units (py-3). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+          "$extensions": { "com.matzarpellon": { "optional": true } }
+        },
+        "comfortable": {
+          "$type": "dimension",
+          "$value": "calc({spacing.base} * 2)",
+          "$description": "Block padding of a Table.Cell with density=\"comfortable\". Defaults to 2 grid units (py-2). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+          "$extensions": { "com.matzarpellon": { "optional": true } }
+        },
+        "compact": {
+          "$type": "dimension",
+          "$value": "calc({spacing.base} * 1.5)",
+          "$description": "Block padding of a Table.Cell with density=\"compact\". Defaults to 1.5 grid units (py-1.5). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+          "$extensions": { "com.matzarpellon": { "optional": true } }
+        }
+      }
+    },
+    "header-cell": {
+      "padding-y": {
+        "default": {
+          "$type": "dimension",
+          "$value": "calc({spacing.base} * 3)",
+          "$description": "Block padding of a Table.HeaderCell (a column header, or a row header in the body or footer) with density=\"default\". Defaults to 3 grid units (py-3). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+          "$extensions": { "com.matzarpellon": { "optional": true } }
+        },
+        "comfortable": {
+          "$type": "dimension",
+          "$value": "calc({spacing.base} * 2.5)",
+          "$description": "Block padding of a Table.HeaderCell (a column header, or a row header in the body or footer) with density=\"comfortable\". Defaults to 2.5 grid units (py-2.5). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+          "$extensions": { "com.matzarpellon": { "optional": true } }
+        },
+        "compact": {
+          "$type": "dimension",
+          "$value": "calc({spacing.base} * 1.5)",
+          "$description": "Block padding of a Table.HeaderCell (a column header, or a row header in the body or footer) with density=\"compact\". Defaults to 1.5 grid units (py-1.5). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+          "$extensions": { "com.matzarpellon": { "optional": true } }
+        }
+      }
     }
   }
 }
