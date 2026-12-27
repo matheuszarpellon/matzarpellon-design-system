@@ -36,7 +36,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0030](0030-scope-extension-empty-state-error-summary.md) | Ampliação do escopo: EmptyState e ErrorSummary | Aceito |
 | [0031](0031-sortable-list.md) | Ampliação do escopo: lista reordenável (SortableList) | Aceito |
 | [0032](0032-optional-component-tokens.md) | Tokens de componente opcionais, lidos com reserva | Proposto |
-| [0032](0032-file-input-dropzone.md) | FileInput: área de soltar em bloco | Proposto |
+| [0033](0033-file-input-dropzone.md) | FileInput: área de soltar em bloco | Proposto |
 
 ## Modelo
 
