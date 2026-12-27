@@ -1,5 +1,66 @@
 # @matzarpellon/ui
 
+## 0.9.0
+
+### Minor Changes
+
+- 91aa6c6: `Alert`, `ErrorSummary` e `EmptyState`: novos tokens opcionais de recuo, espaço, cor dos links, fundo e fonte do título (#110).
+  
+  - `Alert`: `--mz-alert-padding-x` e `--mz-alert-padding-y` (sem valor, seguem o `--mz-alert-padding`, então o tema pode mudar só um eixo) e `--mz-alert-content-gap`, o espaço entre o título, a descrição e as ações (sem valor, `calc(var(--mz-spacing-base) * 1)`, os 4px de antes).
+  - `ErrorSummary`: `--mz-error-summary-link-color`, a cor dos links de erro (sem valor, `var(--mz-color-danger-text)`). Os marcadores da lista continuam na cor do perigo.
+  - `EmptyState`: `--mz-empty-state-bg`, o fundo (sem valor, `transparent`: sem fundo, como antes), e `--mz-empty-state-title-font-family`, a fonte do `EmptyState.Title` (sem valor, `inherit`: a fonte de onde ele está, como antes).
+  
+  São todos opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): não vêm no `tokens.css`, e o componente os lê com o valor de antes como reserva, resolvida no próprio elemento. Sem valor, nada muda. O `--mz-empty-state-bg` é o primeiro token de cor cuja reserva é `transparent`, e não um semântico, porque nenhum token semântico quer dizer "sem cor"; o tema que o define aponta para um semântico de fundo em cada modo.
+- 8f4d659: `Badge`: tamanhos por tokens de componente, o tom `surface` e borda por tom (#105).
+  
+  - Tamanhos: `--mz-badge-<tamanho>-font-size`, `--mz-badge-<tamanho>-line-height` e `--mz-badge-<tamanho>-padding-x` em `xs`, `sm`, `md` e `lg`, `--mz-badge-<tamanho>-height` em `sm`, `md` e `lg` e `--mz-badge-xs-padding-y` no `xs`, que não tem altura fixa. Definidos dentro de um `@media`, fazem os selos crescerem a partir de um ponto de quebra, por exemplo no `md`.
+  - Tom `surface`: fundo da superfície (`--mz-color-bg-surface`), texto e borda na tinta (`--mz-color-fg-default`), com borda por padrão (`--mz-border-width-default`) nas três variantes; o `dashed` deixa a borda tracejada. Para selos brancos sobre uma foto ou uma área colorida. A borda muda com `--mz-badge-surface-border-color` e `--mz-badge-surface-border-width`.
+  - Borda por tom: `--mz-badge-<tom>-border-color` e `--mz-badge-<tom>-border-width` em cada um dos outros tons, no sólido e no suave, para contornar um tom só (por exemplo o `danger` com borda vermelha). Sem valor, voltam para `--mz-badge-border-color` e `--mz-badge-border-width`. O `dashed` continua com `--mz-badge-dashed-border-width` e a borda na cor do texto do tom.
+  
+  Todos são opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): não vêm no `tokens.css`, e o componente os lê com o valor de antes como reserva, resolvida no próprio elemento. Sem valor, os tons e tamanhos que já existiam saem iguais. Uma mudança pequena: o tamanho e a entrelinha do texto passam a ler `--mz-font-size-*` e `--mz-font-line-height-*` no próprio selo, então um tema numa classe de uma área que muda esses semânticos agora chega ao `Badge`.
+- 0bfa3fb: `Button`: entrelinha por tamanho, cor do texto no hover como link e distância do sublinhado do `link` (#104).
+  
+  - Tokens opcionais `--mz-button-line-height-<tamanho>` (`sm`, `md`, `touch`, `lg`, `xl`), com reserva na entrelinha do passo de texto de cada tamanho (`--mz-font-line-height-sm` até o `touch`, `--mz-font-line-height-base` no `lg` e no `xl`). Valem também para o `IconButton` e o `Link` com cara de botão.
+  - Token opcional `--mz-button-link-underline-offset` (reserva `2px`, como antes) na variante `link`.
+  - Um botão renderizado como link (`render={<a href />}`, e o `Link` com `variant="button"`) mantém no hover a cor do texto da variante, então uma regra da página como `a:hover { color: … }` não o pinta mais. Num `<button>` nada muda. Quem troca a cor do texto pela `className` passa também `[&[href]]:hover:text-…`, que substitui a da variante. A página atual da `Pagination` com `getHref` já faz isso.
+  - A documentação do `Button` mostra como cobrir mais alturas que os cinco tamanhos (o `--mz-button-height-<tamanho>` numa classe de uma área) e como trocar a variante numa largura de tela (dois botões com `md:hidden` e `hidden md:inline-flex`).
+- a0cb8bb: `Checkbox`: tokens opcionais `--mz-checkbox-size` (lado da caixa, reserva `calc(var(--mz-spacing-base) * 4)`, 16px) e `--mz-checkbox-icon-size` (tamanho da marca, reserva `calc(var(--mz-spacing-base) * 3)`, 12px). Sem tema, a caixa sai como antes; um tema pode, por exemplo, deixá-la com 24px no celular e 26px a partir de uma largura, com a borda de `--mz-border-width-control` por dentro do tamanho.
+- 6769498: Correção: `Input`, `NativeSelect`, `Select.Trigger` e `Combobox.Input` sem a prop `size` ficavam sem altura (o `<Input />` saía com uns 23px a 26px), porque o tamanho padrão `md` não chegava às classes de altura e de texto compartilhadas dos controles. Agora, sem `size`, eles têm o tamanho `md`, como diz a documentação: 40px de altura, o texto e o espaçamento do `md`. Quem usava esses controles sem `size` vê o campo mudar de altura e de texto: essa é a correção esperada, e o visual passa a ser o mesmo do `size="md"`. O `Textarea`, o `Checkbox`, o `Radio` e o `Switch` não mudam.
+  
+  Novos tokens dos campos, que não mudam nada enquanto o tema não os define:
+  
+  - peso por tipo de campo, opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)), lidos com `--mz-control-font-weight` como reserva: `--mz-control-input-font-weight` (`Input`), `--mz-control-date-font-weight` (`Input` de data e hora, com reserva no peso do `Input`), `--mz-control-textarea-font-weight`, `--mz-control-select-font-weight` (`NativeSelect` e gatilho do `Select`; o `pill` continua médio) e `--mz-control-combobox-font-weight`;
+  - `--mz-control-placeholder-color`, opcional, com reserva `var(--mz-color-fg-muted)`: cor do placeholder do `Input`, do `Textarea`, do `Combobox` e do gatilho do `Select`;
+  - `--mz-control-shadow`, declarado e transparente: sombra da caixa do `Input`, do `Textarea`, do `NativeSelect`, do gatilho do `Select` e do `Combobox`.
+  
+  O guia de Tema explica como mudar as medidas dos campos a partir de uma largura de tela (o `md:` do Tailwind), no `:root` ou numa classe de um grupo de campos.
+- b005824: `Dialog` e `AlertDialog`: duração da animação e tamanho, entrelinha e cor da descrição por token (#108).
+  
+  - Token opcional `--mz-dialog-motion-duration` (reserva `--mz-motion-duration-normal`, 200ms, como antes) na animação de entrada e saída do painel e do fundo. `0ms` desliga a animação; com `prefers-reduced-motion` ela continua desligada, qualquer que seja o valor.
+  - Tokens opcionais `--mz-dialog-description-font-size`, `--mz-dialog-description-line-height` e `--mz-dialog-description-color` (reservas `--mz-font-size-sm`, `--mz-font-line-height-sm` e `--mz-color-fg-muted`, o `text-sm text-fg-muted` de antes) no `Dialog.Description` e no `AlertDialog.Description`.
+  - O guia de Tema mostra como mudar os tokens do `Dialog` a partir do `md` numa janela só (uma classe no `Dialog.Content` com a media query) e explica a fração de pixel que uma entrelinha em proporção (`1.1` num título de 28px dá 30,8px) deixa na altura da janela. Sem tema, a altura continua um número inteiro de pixels.
+- eaf7a6e: `Progress` ganha os tokens opcionais da espessura de cada tamanho, `--mz-progress-height-sm`, `-md`, `-lg` e `-xl` ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)), por exemplo para uma barra de 22px no `xl`. Eles não vêm no `tokens.css`: sem eles, o `Progress` usa a espessura de antes (4px, 8px, 12px e 20px, a partir do `--mz-spacing-base`), lida no próprio elemento. Nada muda sem o tema.
+  
+  `SortableList` ganha os tokens opcionais do tamanho da alça: `--mz-sortable-list-handle-size-sm`, `-md` e `-touch` (o lado do quadrado: 32px, 40px e 44px) e `--mz-sortable-list-handle-width-slim` (a largura da faixa, 24px), por exemplo para uma alça de 20px, e `--mz-sortable-list-handle-icon-width` e `--mz-sortable-list-handle-icon-height`, a largura e a altura do ícone dentro dela (16px no `sm`, 20px nos outros), para um ícone que não é quadrado. Também opcionais e fora do `tokens.css`: sem eles, a alça usa o tamanho de antes, lido nela mesma. Nada muda sem o tema.
+- 9fd6b81: A `Table` e o `ToggleGroup` `chip` ganham tokens opcionais de tamanho do texto, e a `Table`, de recuo das células por `density` (#106). São opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): não entram no `tokens.css`, e enquanto o tema não os define vale o mesmo de antes.
+  
+  - Texto da `Table`: `--mz-table-font-size` (`var(--mz-font-size-sm)`) e `--mz-table-line-height` (`var(--mz-font-line-height-sm)`). A legenda continua em `sm`.
+  - Recuo das células da `Table`, para cada `density` (`default`, `comfortable`, `compact`): `--mz-table-cell-padding-x-<density>` (16px, 12px, 12px), `--mz-table-cell-padding-y-<density>` (12px, 8px, 6px, no `Table.Cell`) e `--mz-table-header-cell-padding-y-<density>` (12px, 10px, 6px, no `Table.HeaderCell`). As reservas seguem a grade (`--mz-spacing-base`), como antes.
+  - Texto do chip: `--mz-toggle-group-chip-font-size-sm`, `-md` (`var(--mz-font-size-sm)`) e `-lg` (`var(--mz-font-size-base)`). A altura de linha continua a do tamanho semântico.
+  - Os tokens do chip são lidos em cada item, então um grupo só pode ter raio, borda ou texto próprios com os tokens no `className` do `ToggleGroup.Root` dele. A story `ChipPerGroupTokens` mostra como.
+
+### Patch Changes
+
+- Updated dependencies [91aa6c6]
+- Updated dependencies [8f4d659]
+- Updated dependencies [0bfa3fb]
+- Updated dependencies [a0cb8bb]
+- Updated dependencies [6769498]
+- Updated dependencies [b005824]
+- Updated dependencies [eaf7a6e]
+- Updated dependencies [9fd6b81]
+  - @matzarpellon/tokens@0.6.0
+
 ## 0.8.0
 
 ### Minor Changes
