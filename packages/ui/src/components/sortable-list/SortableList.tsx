@@ -60,9 +60,10 @@ type FocusTarget = "previous" | "next" | "handle";
 /*
  * Theme tokens. Two are declared in @matzarpellon/tokens, with raw values:
  *   --mz-sortable-list-dragging-opacity (0.6), --mz-sortable-list-move-button-disabled-opacity (0.5).
- * The others are optional: unset by default, read with a fallback to the token the list used before them,
- * because they follow tokens that a theme may change only in an area of the page (a class inside the
- * element with data-theme). A token declared on :root would resolve its fallback there and miss that area.
+ * The others are optional (ADR 0032: marked in the JSON, only in tokens.json): unset by default, read
+ * with a fallback to the token the list used before them, because they follow tokens that a theme may
+ * change only in an area of the page (a class inside the element with data-theme). A token declared on
+ * :root would resolve its fallback there and miss that area.
  *   --mz-sortable-list-list-gap, --mz-sortable-list-grid-gap (Tailwind's gap-2 and gap-3),
  *   --mz-sortable-list-handle-color (--mz-color-fg-muted),
  *   --mz-sortable-list-move-button-radius, -shadow, -active-shadow, -active-translate (the Button tokens),

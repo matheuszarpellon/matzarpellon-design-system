@@ -224,7 +224,7 @@ Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm
 
 ### Tokens opcionais da SortableList
 
-A `SortableList` também lê tokens que **não têm valor no `tokens.css`**. Sem eles, ela usa o mesmo valor de antes, lido no próprio componente: assim os botões de mover continuam seguindo os tokens do `Button` (e o espaço, o `--mz-spacing-base`) até num tema aplicado só numa área da página. Defina-os onde quiser, no `:root`, nos seletores de modo ou numa classe.
+A `SortableList` também lê tokens opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)), que **não têm valor no `tokens.css`** e aparecem no `tokens.json` com o valor da reserva. Sem eles, ela usa o mesmo valor de antes, lido no próprio componente: assim os botões de mover continuam seguindo os tokens do `Button` (e o espaço, o `--mz-spacing-base`) até num tema aplicado só numa área da página. Defina-os onde quiser, no `:root`, nos seletores de modo ou numa classe.
 
 | Token | Sem valor, usa | Para que serve |
 |---|---|---|

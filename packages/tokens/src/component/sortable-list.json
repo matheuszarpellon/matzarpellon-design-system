@@ -5,11 +5,59 @@
       "$value": 0.6,
       "$description": "Opacity of the item while it is dragged."
     },
+    "list-gap": {
+      "$type": "dimension",
+      "$value": "0.5rem",
+      "$description": "Gap between the items with layout=\"list\". Optional (ADR 0032): read with the fallback --spacing(2).",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "grid-gap": {
+      "$type": "dimension",
+      "$value": "0.75rem",
+      "$description": "Gap between the items with layout=\"grid\". Optional (ADR 0032): read with the fallback --spacing(3).",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "handle-color": {
+      "$type": "color",
+      "$value": "{color.fg.muted}",
+      "$description": "Color of the handle icon, the button one and the decorative one. Optional (ADR 0032): read with the fallback --mz-color-fg-muted.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
     "move-button": {
       "disabled-opacity": {
         "$type": "number",
         "$value": 0.5,
         "$description": "Opacity of a disabled SortableList move button (the first item's previous, the last item's next). 0.5 by default, like every disabled button."
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{button.radius}",
+        "$description": "Radius of the move buttons. Optional (ADR 0032): read with the fallback --mz-button-radius.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{border.width.control}",
+        "$description": "Border width of the move buttons in the outlined variants. Optional (ADR 0032): read with the fallback --mz-border-width-control.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "shadow": {
+        "$type": "shadow",
+        "$value": "{button.shadow}",
+        "$description": "Resting shadow of the move buttons. Optional (ADR 0032): read with the fallback --mz-button-shadow.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "active-shadow": {
+        "$type": "shadow",
+        "$value": "{button.active-shadow}",
+        "$description": "Shadow of the move buttons while pressed. Optional (ADR 0032): read with the fallback --mz-button-active-shadow.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "active-translate": {
+        "$type": "dimension",
+        "$value": "{button.active-translate}",
+        "$description": "How far the move buttons move down while pressed. Optional (ADR 0032): read with the fallback --mz-button-active-translate.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       }
     }
   }
