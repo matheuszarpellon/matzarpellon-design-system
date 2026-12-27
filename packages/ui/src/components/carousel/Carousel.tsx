@@ -101,14 +101,16 @@ const playPauseShadowBySize: Record<ButtonSize, string> = {
 
 /**
  * PlayPause with visible text: a square, icon-only button below the breakpoint, and the
- * icon plus the text from it on. Written out in full so Tailwind finds the classes.
+ * icon plus the text from it on. The side follows the Button's height of the same size
+ * (`--mz-button-height-<size>`, optional, read with today's value as the fallback, as the
+ * IconButton does). Written out in full so Tailwind finds the classes.
  */
 const squareBySize = {
-  sm: "size-8 px-0",
-  md: "size-10 px-0",
-  touch: "size-11 px-0",
-  lg: "size-12 px-0",
-  xl: "size-13 px-0",
+  sm: "size-[var(--mz-button-height-sm,--spacing(8))] px-0",
+  md: "size-[var(--mz-button-height-md,--spacing(10))] px-0",
+  touch: "size-[var(--mz-button-height-touch,--spacing(11))] px-0",
+  lg: "size-[var(--mz-button-height-lg,--spacing(12))] px-0",
+  xl: "size-[var(--mz-button-height-xl,--spacing(13))] px-0",
 } as const;
 
 const widenAt = {

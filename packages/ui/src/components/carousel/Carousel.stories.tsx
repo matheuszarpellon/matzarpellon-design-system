@@ -471,8 +471,10 @@ export const PlayPauseTextFromBreakpoint: Story = {
       .filter((span) => span.textContent === "Pausar")
       .at(-1)!;
     await expect(text).toHaveClass("hidden", "md:inline");
-    await expect(pause).toHaveClass("size-11", "px-0", "md:w-auto", "md:px-4");
+    await expect(pause).toHaveClass("size-[var(--mz-button-height-touch,--spacing(11))]", "px-0", "md:w-auto", "md:px-4");
     const wide = matchMedia("(min-width: 48rem)").matches;
+    // Below the breakpoint, the square keeps the 44px of the touch size.
+    if (!wide) await expect(getComputedStyle(pause).width).toBe("44px");
     // A flex item is blockified, so a visible text reports `block`.
     await expect(getComputedStyle(text).display === "none").toBe(!wide);
     await userEvent.click(pause);
@@ -600,5 +602,35 @@ export const SemanticAreaTheme: Story = {
     const current = getComputedStyle(canvas.getByRole("button", { name: "Slide 1 of 3" }).firstElementChild!);
     await expect(current.width).toBe("25px");
     await expect(current.backgroundColor).toBe(colorOf("var(--mz-color-fg-default)", area));
+  },
+};
+
+/**
+ * The square PlayPause (with `showText` from a breakpoint) follows the Button's height token of its size:
+ * a theme that sets `--mz-button-height-md` makes the square that big too, also in a class of an area.
+ */
+export const PlayPauseSquareFollowsButtonHeight: Story = {
+  // A phone viewport, below the `lg` breakpoint, so the button is the square.
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  args: { autoPlay: true, interval: 60_000 },
+  render: (args) => (
+    <>
+      <style>{`.carousel-button-height-theme { --mz-button-height-md: 3rem; }`}</style>
+      <div className="carousel-button-height-theme">
+        <Carousel.Root {...args} className="flex w-md flex-col gap-2">
+          <Carousel.PlayPause className="self-start" showText="lg" />
+          <div className="relative">
+            <Slides />
+          </div>
+        </Carousel.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const stop = canvas.getByRole("button", { name: "Stop automatic slide show" });
+    await expect(stop).toHaveClass("size-[var(--mz-button-height-md,--spacing(10))]", "lg:w-auto");
+    await expect(matchMedia("(min-width: 64rem)").matches).toBe(false);
+    await expect(getComputedStyle(stop).height).toBe("48px");
+    await expect(getComputedStyle(stop).width).toBe("48px");
   },
 };
