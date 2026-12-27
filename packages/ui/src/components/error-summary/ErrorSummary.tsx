@@ -36,7 +36,7 @@ const errorSummaryVariants = tv({
     list: "flex flex-col gap-1",
     item: "",
     link: [
-      "cursor-pointer rounded-sm font-[number:var(--mz-error-summary-link-font-weight,var(--mz-font-weight-medium))] text-danger-text underline underline-offset-2 hover:decoration-2",
+      "cursor-pointer rounded-sm font-[number:var(--mz-error-summary-link-font-weight,var(--mz-font-weight-medium))] text-[color:var(--mz-error-summary-link-color,var(--mz-color-danger-text))] underline underline-offset-2 hover:decoration-2",
       focusRing,
     ],
   },

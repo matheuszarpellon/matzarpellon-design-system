@@ -219,7 +219,8 @@ export const ClassNameMerge: Story = {
   play: async ({ canvas }) => {
     const alert = canvas.getByRole("status");
     await expect(alert).toHaveClass("p-6");
-    await expect(alert).not.toHaveClass("p-[var(--mz-alert-padding,--spacing(4))]");
+    await expect(alert).not.toHaveClass("px-[var(--mz-alert-padding-x,var(--mz-alert-padding,--spacing(4)))]");
+    await expect(alert).not.toHaveClass("py-[var(--mz-alert-padding-y,var(--mz-alert-padding,--spacing(4)))]");
     await expect(alert).toHaveAttribute("id", "notice");
   },
 };
@@ -244,7 +245,10 @@ function RefProbe(props: AlertRootProps) {
   );
 }
 
-/** By default the icon has its own column, with 16px of padding, 12px of gap and a 6px radius. */
+/**
+ * By default the icon has its own column, with 16px of padding, 12px of gap, 4px between
+ * the title and the description and a 6px radius.
+ */
 export const DefaultLayout: Story = {
   args: { tone: "danger" },
   play: async ({ canvas }) => {
@@ -252,7 +256,11 @@ export const DefaultLayout: Story = {
     const style = getComputedStyle(alert);
     await expect(style.display).toBe("flex");
     await expect(style.paddingTop).toBe("16px");
+    await expect(style.paddingBottom).toBe("16px");
+    await expect(style.paddingLeft).toBe("16px");
+    await expect(style.paddingRight).toBe("16px");
     await expect(style.columnGap).toBe("12px");
+    await expect(getComputedStyle(canvas.getByText("Heads up").parentElement as HTMLElement).rowGap).toBe("4px");
     await expect(style.borderTopLeftRadius).toBe("6px");
     await expect(style.fontSize).toBe("14px");
     const title = getComputedStyle(canvas.getByText("Heads up"));
@@ -281,6 +289,7 @@ export const IconInTitle: Story = {
   play: async ({ canvas }) => {
     const alert = canvas.getByRole("alert");
     await expect(getComputedStyle(alert).display).toBe("grid");
+    await expect(getComputedStyle(alert).rowGap).toBe("4px");
     const icon = canvasIcon(alert)?.parentElement as HTMLElement;
     const title = canvas.getByText("Payment failed");
     const description = canvas.getByText("Check your card details and try again.");
@@ -294,7 +303,8 @@ export const IconInTitle: Story = {
 };
 
 /**
- * A theme changes the radius, the padding, the text, the title and the colors of each
+ * A theme changes the radius, the padding (all sides, or `-padding-x` and `-padding-y`),
+ * the space between the title and the description, the text, the title and the colors of each
  * tone with the `--mz-alert-*` tokens. Here: a white box with a border in the tone's
  * color, the title in the body font and the tone's color, and larger text.
  */
@@ -306,6 +316,9 @@ export const Themed: Story = {
         {
           "--mz-alert-radius": "0.875rem",
           "--mz-alert-gap": "calc(var(--mz-spacing-base) * 2)",
+          "--mz-alert-padding-x": "calc(var(--mz-spacing-base) * 3.5)",
+          "--mz-alert-padding-y": "calc(var(--mz-spacing-base) * 3)",
+          "--mz-alert-content-gap": "calc(var(--mz-spacing-base) * 0.5)",
           "--mz-alert-font-size": "0.9375rem",
           "--mz-alert-line-height": "1.45",
           "--mz-alert-title-font-family": "var(--mz-font-family-sans)",
@@ -332,6 +345,11 @@ export const Themed: Story = {
     const danger = canvas.getByRole("alert");
     const style = getComputedStyle(danger);
     await expect(style.borderTopLeftRadius).toBe("14px");
+    await expect(style.paddingLeft).toBe("14px");
+    await expect(style.paddingRight).toBe("14px");
+    await expect(style.paddingTop).toBe("12px");
+    await expect(style.paddingBottom).toBe("12px");
+    await expect(style.rowGap).toBe("2px");
     await expect(style.fontSize).toBe("15px");
     await expect(style.backgroundColor).toBe(resolvedColor(danger, "--mz-color-bg-surface"));
     await expect(style.borderTopColor).toBe(resolvedColor(danger, "--mz-color-border-danger"));
@@ -373,8 +391,34 @@ export const AreaTheme: Story = {
     await expect(style.borderTopColor).toBe(resolvedColor(danger, "--mz-color-fg-default"));
     await expect(style.borderTopLeftRadius).toBe("0px");
     await expect(style.paddingTop).toBe("20px");
+    await expect(style.paddingLeft).toBe("20px");
+    await expect(getComputedStyle(canvas.getByText("Payment failed").parentElement as HTMLElement).rowGap).toBe("5px");
     const title = getComputedStyle(canvas.getByText("Payment failed"));
     await expect(title.fontFamily).toContain("Georgia");
     await expect(title.fontWeight).toBe("700");
+  },
+};
+
+/**
+ * `--mz-alert-padding-x` and `--mz-alert-padding-y` fall back to `--mz-alert-padding`, so a
+ * theme can set the padding on every side and change only one axis.
+ */
+export const PaddingAxes: Story = {
+  render: () => (
+    <div
+      className="w-96"
+      style={{ "--mz-alert-padding": "0.625rem", "--mz-alert-padding-x": "1.25rem" } as CSSProperties}
+    >
+      <Alert.Root>
+        <Alert.Description>Changes are saved automatically.</Alert.Description>
+      </Alert.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const style = getComputedStyle(canvas.getByRole("status"));
+    await expect(style.paddingTop).toBe("10px");
+    await expect(style.paddingBottom).toBe("10px");
+    await expect(style.paddingLeft).toBe("20px");
+    await expect(style.paddingRight).toBe("20px");
   },
 };

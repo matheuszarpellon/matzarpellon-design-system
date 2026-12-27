@@ -68,6 +68,12 @@
         "$value": "{font.weight.medium}",
         "$description": "Weight of the error links (ErrorSummary.Item). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
         "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{color.danger.text}",
+        "$description": "Color of the error links (ErrorSummary.Item). The list bullets keep the danger text color. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       }
     }
   }

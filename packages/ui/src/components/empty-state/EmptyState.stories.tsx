@@ -7,6 +7,16 @@ import { EmptyState, type EmptyStateRootProps } from "./EmptyState";
 
 const onClear = fn();
 
+/** The computed color of a `--mz-*` color token inside `element`. */
+function resolvedColor(element: HTMLElement, token: string) {
+  const probe = document.createElement("span");
+  probe.style.color = `var(${token})`;
+  element.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
 const meta = {
   title: "Feedback/EmptyState",
   component: EmptyState.Root,
@@ -228,7 +238,10 @@ function RefProbe(props: EmptyStateRootProps) {
   );
 }
 
-/** By default it is centered, with 24px × 40px of padding, an 8px radius and a muted 14px description. */
+/**
+ * By default it is centered, with 24px × 40px of padding, an 8px radius, no background, a
+ * title in the font around it and a muted 14px description.
+ */
 export const DefaultLayout: Story = {
   args: { variant: "dashed" },
   play: async ({ canvas }) => {
@@ -241,6 +254,8 @@ export const DefaultLayout: Story = {
     await expect(style.paddingTop).toBe("40px");
     await expect(style.rowGap).toBe("16px");
     await expect(style.borderTopLeftRadius).toBe("8px");
+    await expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(canvas.getByRole("heading")).fontFamily).toBe(style.fontFamily);
     const description = getComputedStyle(canvas.getByText("Try another search or clear the filters."));
     await expect(description.fontSize).toBe("14px");
     await expect(getComputedStyle(canvas.getByRole("button").parentElement as HTMLElement).justifyContent).toBe("center");
@@ -282,9 +297,10 @@ export const CompactStart: Story = {
 };
 
 /**
- * A theme changes the radius, the dashed border, the compact padding and the
- * description with the `--mz-empty-state-*` tokens. Here: a larger radius, a border
- * and a description in the text color, and 15px text.
+ * A theme changes the radius, the dashed border, the compact padding, the background,
+ * the title font and the description with the `--mz-empty-state-*` tokens. Here: a larger
+ * radius, a muted background, a serif title, a border and a description in the text color,
+ * and 15px text.
  */
 export const Themed: Story = {
   args: { variant: "dashed", density: "compact", align: "start" },
@@ -297,10 +313,13 @@ export const Themed: Story = {
           "--mz-empty-state-padding-compact": "calc(var(--mz-spacing-base) * 3.5)",
           "--mz-empty-state-description-color": "var(--mz-color-fg-default)",
           "--mz-empty-state-description-font-size": "0.9375rem",
+          "--mz-empty-state-bg": "var(--mz-color-bg-muted)",
+          "--mz-empty-state-title-font-family": "Georgia, serif",
         } as CSSProperties
       }
     >
       <EmptyState.Root {...args}>
+        <EmptyState.Title>No backgrounds removed</EmptyState.Title>
         <EmptyState.Description>No one has removed a background yet.</EmptyState.Description>
       </EmptyState.Root>
     </div>
@@ -311,9 +330,21 @@ export const Themed: Story = {
     await expect(style.borderTopLeftRadius).toBe("14px");
     await expect(style.paddingTop).toBe("14px");
     await expect(style.borderTopColor).toBe(style.color);
+    await expect(style.backgroundColor).toBe(resolvedColor(root, "--mz-color-bg-muted"));
+    await expect(getComputedStyle(canvas.getByRole("heading", { name: "No backgrounds removed" })).fontFamily).toContain("Georgia");
     const description = getComputedStyle(canvas.getByText("No one has removed a background yet."));
     await expect(description.fontSize).toBe("15px");
     await expect(description.color).toBe(style.color);
+  },
+};
+
+/** The themed empty state in dark mode; axe checks the contrast on the themed background there too. */
+export const ThemedDark: Story = {
+  ...Themed,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await Themed.play?.(context);
   },
 };
 

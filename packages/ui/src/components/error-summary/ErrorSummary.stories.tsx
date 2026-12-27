@@ -8,6 +8,16 @@ import { Input } from "../input/Input";
 import { NativeSelect } from "../native-select/NativeSelect";
 import { ErrorSummary, type ErrorSummaryRootProps } from "./ErrorSummary";
 
+/** The computed color of a `--mz-*` color token inside `element`. */
+function resolvedColor(element: HTMLElement, token: string) {
+  const probe = document.createElement("span");
+  probe.style.color = `var(${token})`;
+  element.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
 const meta = {
   title: "Forms/ErrorSummary",
   component: ErrorSummary.Root,
@@ -334,7 +344,10 @@ function RefProbe(props: ErrorSummaryRootProps) {
   );
 }
 
-/** By default: 16px of padding, 12px of gap, a 6px radius, a bulleted list and a semibold title. */
+/**
+ * By default: 16px of padding, 12px of gap, a 6px radius, a bulleted list, a semibold title
+ * and links in the danger text color.
+ */
 export const DefaultLayout: Story = {
   play: async ({ canvas }) => {
     const summary = canvas.getByRole("group");
@@ -351,7 +364,9 @@ export const DefaultLayout: Story = {
     const list = canvas.getByRole("list");
     await expect(getComputedStyle(list).listStyleType).toBe("disc");
     await expect(list).not.toHaveAttribute("role");
-    await expect(getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement).fontWeight).toBe("500");
+    const link = getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement);
+    await expect(link.fontWeight).toBe("500");
+    await expect(link.color).toBe(resolvedColor(summary, "--mz-color-danger-text"));
   },
 };
 
@@ -386,7 +401,7 @@ export const PlainListWithIcon: Story = {
 /**
  * A theme changes the box, the title and the links with the `--mz-error-summary-*`
  * tokens. Here: a tighter box with a larger radius, a title in the danger color and
- * larger, extrabold links.
+ * larger, extrabold links in the text color.
  */
 export const Themed: Story = {
   render: (args: ErrorSummaryRootProps) => (
@@ -400,6 +415,7 @@ export const Themed: Story = {
           "--mz-error-summary-font-size": "0.9375rem",
           "--mz-error-summary-title-color": "var(--mz-color-danger-text)",
           "--mz-error-summary-link-font-weight": "var(--mz-font-weight-extrabold)",
+          "--mz-error-summary-link-color": "var(--mz-color-fg-default)",
         } as CSSProperties
       }
     >
@@ -423,16 +439,27 @@ export const Themed: Story = {
     await expect(style.rowGap).toBe("6px");
     const title = canvas.getByText("2 required fields are missing").parentElement as HTMLElement;
     await expect(title.tagName).toBe("STRONG");
-    await expect(getComputedStyle(title).color).toBe(getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement).color);
+    await expect(getComputedStyle(title).color).toBe(resolvedColor(summary, "--mz-color-danger-text"));
     const link = getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement);
+    await expect(link.color).toBe(resolvedColor(summary, "--mz-color-fg-default"));
     await expect(link.fontSize).toBe("15px");
     await expect(link.fontWeight).toBe("800");
   },
 };
 
+/** The themed summary in dark mode; axe checks the contrast of the themed links there too. */
+export const ThemedDark: Story = {
+  ...Themed,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await Themed.play?.(context);
+  },
+};
+
 /**
  * A theme set in a class of an area that changes only semantic tokens: the medium radius, the grid unit,
- * the semibold weight and the default text color. The `--mz-error-summary-*` tokens are optional and fall
+ * the semibold weight, the danger text color (of the links) and the default text color. The `--mz-error-summary-*` tokens are optional and fall
  * back to them on the summary itself, so it follows the area.
  */
 export const AreaTheme: Story = {
@@ -442,6 +469,7 @@ export const AreaTheme: Story = {
   --mz-radius-md: 0px;
   --mz-spacing-base: 0.3125rem;
   --mz-font-weight-semibold: 800;
+  --mz-color-danger-text: var(--mz-color-primary-text);
   --mz-color-fg-default: var(--mz-color-danger-text);
 }`}</style>
       <div className="error-summary-area-theme">
@@ -464,5 +492,6 @@ export const AreaTheme: Story = {
     const title = getComputedStyle(canvas.getByRole("heading", { name: "2 required fields are missing" }));
     await expect(title.fontWeight).toBe("800");
     await expect(title.color).toBe(getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement).color);
+    await expect(title.color).toBe(resolvedColor(summary, "--mz-color-primary-text"));
   },
 };

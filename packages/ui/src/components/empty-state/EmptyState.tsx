@@ -6,10 +6,10 @@ import { createPart, type PartProps } from "../../utils/createPart";
 
 const emptyStateVariants = tv({
   slots: {
-    root: "flex flex-col rounded-[var(--mz-empty-state-radius,var(--mz-radius-lg))] text-fg",
+    root: "flex flex-col rounded-[var(--mz-empty-state-radius,var(--mz-radius-lg))] bg-[color:var(--mz-empty-state-bg,transparent)] text-fg",
     media: "flex shrink-0 items-center justify-center",
     // The text block keeps a readable line length even when the root is wide.
-    title: "max-w-prose text-lg font-semibold text-fg",
+    title: "max-w-prose font-[family-name:var(--mz-empty-state-title-font-family,inherit)] text-lg font-semibold text-fg",
     description: [
       "max-w-prose text-[length:var(--mz-empty-state-description-font-size,var(--mz-font-size-sm))] leading-[var(--mz-empty-state-description-line-height,var(--mz-font-line-height-sm))]",
       "text-[color:var(--mz-empty-state-description-color,var(--mz-color-fg-muted))]",

@@ -6,6 +6,12 @@
       "$description": "Corner radius of the EmptyState (visible with the dashed variant). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
       "$extensions": { "com.matzarpellon": { "optional": true } }
     },
+    "bg": {
+      "$type": "color",
+      "$value": "transparent",
+      "$description": "Background of the EmptyState. Transparent by default (no background): no semantic token means \"no color\". A theme points it to a semantic background, such as var(--mz-color-bg-surface), in each mode. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
     "border-color": {
       "$type": "color",
       "$value": "{color.border.strong}",
@@ -17,6 +23,14 @@
       "$value": "calc({spacing.base} * 3)",
       "$description": "Inner space of the compact EmptyState (density=\"compact\"), on every side. Defaults to 3 grid units. The default density keeps px-6 py-10. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
       "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "title": {
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": "inherit",
+        "$description": "Font of EmptyState.Title. Inherits the font around it by default; point it to var(--mz-font-family-display) to set the title in the display font. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
     },
     "description": {
       "color": {

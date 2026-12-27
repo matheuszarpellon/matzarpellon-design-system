@@ -108,11 +108,14 @@ describe("optional component tokens", () => {
   });
 
   // A color names the token of its fallback: a semantic one or a declared token of the same
-  // component, never a primitive, so the default follows the theme in both modes.
+  // component, never a primitive, so the default follows the theme in both modes. The one
+  // exception is `transparent`, for a color the component did not paint (the EmptyState's
+  // background): no semantic token means "no color", and it looks the same in both modes.
   it.each(optionalNames.filter((name) => componentTypes.get(name) === "color"))(
     "%s (color) points to a semantic token",
     (name) => {
       const source = componentSourceValues.get(name);
+      if (source === "transparent") return;
       const ref = typeof source === "string" ? /^\{([^}]+)\}$/.exec(source)?.[1] : undefined;
       expect(ref, `expected ${name} to hold a {reference}`).toBeDefined();
       const target = `mz-${(ref as string).replaceAll(".", "-")}`;
