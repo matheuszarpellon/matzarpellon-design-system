@@ -133,6 +133,11 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | `--mz-button-active-translate` | `0px` | Quanto o botão desce para a direita e para baixo enquanto é apertado, nos dois eixos. O movimento é instantâneo, sem transição. |
 | `--mz-button-radius` | `var(--mz-radius-md)` | Raio do `Button`, do `IconButton` e do `Link` com cara de botão, sem mudar o dos campos, que também usam `--mz-radius-md`. |
 | `--mz-button-shadow` | sombra transparente | Sombra do `Button`, do `IconButton` e do `Link` com cara de botão em repouso. Aceita qualquer `box-shadow`, por exemplo uma sombra dura deslocada. |
+| `--mz-button-filled-border-width` | `0px` | Borda das variantes cheias (`primary`, `danger`, `accent`, `accent-2`, `accent-3`). Com `3px`, elas ganham o contorno que as variantes de contorno já têm. |
+| `--mz-button-disabled-opacity` | `0.5` | Opacidade do botão desabilitado. O botão carregando continua opaco. |
+| `--mz-button-link-padding-x` | `0px` | Padding lateral da variante `link`, no lugar do padding do tamanho. |
+| `--mz-button-link-hover-decoration-thickness` | `2px` | Espessura do sublinhado da variante `link` no hover, como no `Link` dentro do texto. `auto` deixa o link igual no hover. |
+| `--mz-button-inverse-shadow` | sombra transparente | Sombra do botão com `surface="inverse"` (numa barra escura), em repouso e apertado, no lugar da sombra do tamanho. Ele também não se mexe ao ser apertado. |
 | `--mz-card-active-shadow` | sombra transparente | Sombra do `Card` com contorno usado como link (`render={<a href="…" />}`) enquanto é apertado. |
 | `--mz-card-active-translate` | `0px` | Quanto o `Card` usado como link desce enquanto é apertado, nos dois eixos. |
 | `--mz-card-border-color` | `var(--mz-color-border-default)` | Borda do `Card` com contorno. Deixa os cards com uma borda mais forte que as divisórias de dentro (linhas de tabela, de lista). |
@@ -176,6 +181,44 @@ Uma sombra que usa uma cor semântica também vai nos seletores de cada modo. Po
 ```
 
 Apontar para outro token semântico, como acima, já acompanha o modo de cor. Com um valor próprio (um hex), defina um valor para o claro e outro para o escuro, como nas cores do tema global.
+
+### Tokens opcionais
+
+Alguns tokens de componente são opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): não vêm declarados no `tokens.css`, e o componente os lê com o valor de hoje como reserva, `var(--mz-button-height-md, <altura de hoje>)`. Enquanto o tema não os define, nada muda. Como não são declarados de novo nos blocos de modo, o tema que usa um valor fixo pode defini-los só no `:root` (ou numa classe de uma área, ou dentro de um `@media`). Os de cor que apontam para um token semântico seguem a regra das cores: defina nos seletores de cada modo. Eles aparecem no `tokens.json` com o valor da reserva.
+
+| Token | Reserva | Para que serve |
+|---|---|---|
+| `--mz-button-height-<tamanho>` | `sm` 2rem, `md` 2.5rem, `touch` 2.75rem, `lg` 3rem, `xl` 3.25rem | Altura de cada tamanho do `Button` e do `Link` com cara de botão, e o lado do `IconButton`. |
+| `--mz-button-padding-x-<tamanho>` | `sm` 0.75rem, `md` e `touch` 1rem, `lg` 1.5rem, `xl` 1.75rem | Padding lateral de cada tamanho. |
+| `--mz-button-font-size-<tamanho>` | `var(--mz-font-size-sm)` até `touch`, `var(--mz-font-size-base)` em `lg` e `xl` | Tamanho do texto de cada tamanho. A altura de linha continua a do tamanho semântico. |
+| `--mz-button-radius-<tamanho>` | `var(--mz-button-radius)` | Raio de um tamanho só, por exemplo os botões grandes mais arredondados. |
+| `--mz-button-shadow-<tamanho>` | `var(--mz-button-shadow)` | Sombra em repouso de um tamanho só. Defina `none` para um tamanho sem sombra. |
+| `--mz-button-filled-border-color` | `var(--mz-color-border-strong)` | Cor da borda das variantes cheias, vista quando `--mz-button-filled-border-width` tem espessura. |
+| `--mz-button-secondary-hover-bg` | `var(--mz-color-bg-muted)` | Fundo do `secondary` no hover. Aponte para `--mz-color-bg-surface` para um botão que não muda no hover. |
+| `--mz-button-ghost-hover-bg` | `var(--mz-color-bg-muted)` | Fundo do `ghost` no hover (`transparent` para não mudar). |
+| `--mz-button-primary-outline-hover-bg` | `var(--mz-color-primary-subtle)` | Fundo do `primary-outline` no hover. |
+| `--mz-button-danger-outline-hover-bg` | `var(--mz-color-danger-subtle)` | Fundo do `danger-outline` no hover. |
+| `--mz-button-link-color` | `var(--mz-color-primary-text)` | Texto da variante `link`. |
+| `--mz-button-link-font-weight` | `var(--mz-button-font-weight)` | Peso do texto da variante `link`. |
+| `--mz-button-inverse-border-color` | `var(--mz-color-fg-inverse)` | Borda dos botões com `surface="inverse"`. |
+| `--mz-button-inverse-link-color` | `var(--mz-color-fg-inverse)` | Texto da variante `link` com `surface="inverse"`. |
+
+Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
+
+```css
+:root {
+  --mz-button-height-lg: 3.5rem;
+  --mz-button-font-size-lg: 1.0625rem;
+  --mz-button-radius-lg: 0.875rem;
+  --mz-button-shadow-sm: none;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --mz-button-height-lg: 3.625rem;
+  }
+}
+```
 
 ## Tema só numa área
 

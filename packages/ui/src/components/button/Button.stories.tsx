@@ -14,6 +14,7 @@ const variants = [
   "accent",
   "accent-2",
   "accent-3",
+  "link",
 ] as const satisfies ButtonProps["variant"][];
 const sizes = ["sm", "md", "touch", "lg", "xl"] as const satisfies ButtonProps["size"][];
 
@@ -46,6 +47,7 @@ const meta = {
   argTypes: {
     variant: { control: "inline-radio", options: variants },
     size: { control: "inline-radio", options: sizes },
+    surface: { control: "inline-radio", options: ["default", "inverse"] },
   },
   parameters: {
     docs: {
@@ -62,12 +64,40 @@ Dispara uma ação. Para navegar, use o \`Link\` com \`variant="button"\`, que a
 - \`primary-outline\`: contorno na cor primária. Use quando uma ação precisa se destacar das \`secondary\` sem competir com a \`primary\` preenchida.
 - \`danger-outline\`: contorno na cor de perigo. Use para a ação destrutiva **antes** da confirmação; a confirmação usa \`danger\`.
 - \`accent\`, \`accent-2\`, \`accent-3\`: preenchidas com as cores de destaque do tema (\`--mz-color-accent-*\`, [ADR 0029](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0029-accent-colors.md)). Use quando a marca separa ações por cor além da primária, por exemplo uma cor para "Pedir" e outra para "Limpar busca". A cor não basta para explicar a ação: o texto do botão precisa dizer o que ele faz.
+- \`link\`: um botão de texto sublinhado, para a ação discreta ao lado de outras ("Cancelar", "Limpar seleção"). Mantém a altura do tamanho (a área de toque continua), sem fundo, borda, sombra nem padding.
 
 As variantes de contorno usam o token \`*-text\` na borda e no texto, e o \`*-subtle\` no fundo do hover: os pares passam no contraste WCAG AA nos dois modos, e um tema que troca a cor primária as ajusta sozinho.
 
 **Tamanhos**
 
 \`sm\` 32px, \`md\` 40px, \`touch\` 44px, \`lg\` 48px e \`xl\` 52px. O \`touch\` é o \`md\` com a altura mínima de área de toque: prefira-o em telas de celular.
+
+O tema pode mapear cada tamanho para os da marca com tokens opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): \`--mz-button-height-<tamanho>\`, \`--mz-button-padding-x-<tamanho>\`, \`--mz-button-font-size-<tamanho>\`, \`--mz-button-radius-<tamanho>\` e \`--mz-button-shadow-<tamanho>\`. Eles não vêm declarados: enquanto o tema não os define, valem os valores acima, o \`--mz-button-radius\` e o \`--mz-button-shadow\`. Para um tamanho que cresce numa largura de tela, defina o token dentro de um \`@media\`:
+
+\`\`\`css
+:root {
+  --mz-button-height-lg: 3.5rem;
+  --mz-button-font-size-lg: 1.0625rem;
+  --mz-button-radius-lg: 0.875rem;
+}
+@media (min-width: 48rem) {
+  :root { --mz-button-height-lg: 3.625rem; }
+}
+\`\`\`
+
+O \`IconButton\` usa a altura do tamanho como lado do quadrado.
+
+**Borda nas variantes cheias**
+
+As variantes cheias (\`primary\`, \`danger\`, \`accent\`, \`accent-2\`, \`accent-3\`) não têm borda por padrão. \`--mz-button-filled-border-width\` (padrão \`0px\`) e \`--mz-button-filled-border-color\` (opcional, cai em \`--mz-color-border-strong\`) dão a elas a borda que as variantes de contorno já têm, por exemplo \`3px\` na cor do texto.
+
+**Hover e desabilitado**
+
+O fundo do hover do \`secondary\`, do \`ghost\` e das variantes de contorno vem de tokens opcionais: \`--mz-button-secondary-hover-bg\`, \`--mz-button-ghost-hover-bg\`, \`--mz-button-primary-outline-hover-bg\` e \`--mz-button-danger-outline-hover-bg\`. Para um botão que não muda no hover, aponte cada um para o fundo em repouso da variante; nas cheias, faça o mesmo com os tokens semânticos \`*-hover\`. A opacidade do botão desabilitado vem de \`--mz-button-disabled-opacity\` (padrão \`0.5\`).
+
+**Sobre fundo escuro**
+
+\`surface="inverse"\` é para o botão numa barra escura (\`bg-inverse\`, como uma barra de seleção): as bordas usam \`--mz-button-inverse-border-color\`, o \`link\` usa \`--mz-button-inverse-link-color\` (os dois caem em \`--mz-color-fg-inverse\`) e a sombra é \`--mz-button-inverse-shadow\` (nenhuma, por padrão), sem afundar ao apertar. Use com as variantes cheias, o \`secondary\` ou o \`link\`; o \`ghost\` e os contornos coloridos não foram pensados para fundo escuro.
 
 **Peso do texto**
 
@@ -192,8 +222,16 @@ export const Outline: Story = {
   play: async ({ canvas }) => {
     // Full class names (not built from parts), so Tailwind generates them for the probes.
     const cases = [
-      { name: "Export", text: "text-primary-text", hover: "bg-primary-subtle" },
-      { name: "Delete", text: "text-danger-text", hover: "bg-danger-subtle" },
+      {
+        name: "Export",
+        text: "text-primary-text",
+        hover: "bg-[color:var(--mz-button-primary-outline-hover-bg,var(--mz-color-primary-subtle))]",
+      },
+      {
+        name: "Delete",
+        text: "text-danger-text",
+        hover: "bg-[color:var(--mz-button-danger-outline-hover-bg,var(--mz-color-danger-subtle))]",
+      },
     ] as const;
     for (const { name, text, hover } of cases) {
       const button = canvas.getByRole("button", { name });
@@ -323,6 +361,177 @@ export const ShadowTokens: Story = {
     await expect(style("No shadow").boxShadow).toMatch(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px/);
     await expect(style("Hard shadow").boxShadow).toContain("4px 4px 0px 0px");
     await expect(style("Hard shadow").translate).toBe("none");
+  },
+};
+
+/**
+ * With no theme, the size tokens fall back to today's values: padding from the spacing scale,
+ * the semantic label size, `--mz-button-radius`, and no border on the filled variants.
+ */
+export const SizeTokenDefaults: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args} size="sm">
+        Small
+      </Button>
+      <Button {...args} size="xl">
+        Extra large
+      </Button>
+      <Button {...args} disabled>
+        Disabled
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rem = rootFontSize();
+    const style = (name: string) => getComputedStyle(canvas.getByRole("button", { name }));
+    await expect(Number.parseFloat(style("Small").paddingLeft)).toBeCloseTo(0.75 * rem, 1);
+    await expect(Number.parseFloat(style("Small").fontSize)).toBeCloseTo(0.875 * rem, 1);
+    await expect(Number.parseFloat(style("Small").lineHeight)).toBeCloseTo(1.25 * rem, 1);
+    await expect(Number.parseFloat(style("Extra large").paddingLeft)).toBeCloseTo(1.75 * rem, 1);
+    await expect(Number.parseFloat(style("Extra large").fontSize)).toBeCloseTo(rem, 1);
+    await expect(Number.parseFloat(style("Extra large").lineHeight)).toBeCloseTo(1.5 * rem, 1);
+    // `--mz-radius-md` (0.375rem) through `--mz-button-radius`.
+    await expect(Number.parseFloat(style("Small").borderTopLeftRadius)).toBeCloseTo(0.375 * rem, 1);
+    await expect(style("Small").borderTopWidth).toBe("0px");
+    await expect(style("Disabled").opacity).toBe("0.5");
+  },
+};
+
+/**
+ * A theme maps the sizes and the filled border with tokens alone. Here a wrapper sets a 3px
+ * border on the filled variants, a taller `lg` with its own radius, label size and shadow,
+ * a `secondary` that does not change on hover and a 60% disabled opacity.
+ */
+export const ThemedSizeTokens: Story = {
+  render: (args) => (
+    <div
+      className="flex items-center gap-4 p-2"
+      style={
+        {
+          "--mz-button-filled-border-width": "3px",
+          "--mz-button-filled-border-color": "var(--mz-color-fg-default)",
+          "--mz-button-height-lg": "3.5rem",
+          "--mz-button-padding-x-lg": "1.25rem",
+          "--mz-button-font-size-lg": "1.1875rem",
+          "--mz-button-radius-lg": "0.875rem",
+          "--mz-button-shadow-lg": "5px 5px 0 var(--mz-color-fg-default)",
+          "--mz-button-secondary-hover-bg": "var(--mz-color-bg-surface)",
+          "--mz-button-disabled-opacity": "0.6",
+        } as CSSProperties
+      }
+    >
+      <Button {...args} size="lg">
+        Order
+      </Button>
+      <Button {...args} variant="secondary">
+        Back
+      </Button>
+      <Button {...args} variant="accent" disabled>
+        Unavailable
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rem = rootFontSize();
+    const order = canvas.getByRole("button", { name: "Order" });
+    const style = getComputedStyle(order);
+    await expect(order.getBoundingClientRect().height).toBeCloseTo(3.5 * rem, 0);
+    await expect(Number.parseFloat(style.paddingLeft)).toBeCloseTo(1.25 * rem, 1);
+    await expect(Number.parseFloat(style.fontSize)).toBeCloseTo(1.1875 * rem, 1);
+    await expect(Number.parseFloat(style.borderTopLeftRadius)).toBeCloseTo(0.875 * rem, 1);
+    await expect(style.boxShadow).toContain("5px 5px 0px 0px");
+    await expect(style.borderTopWidth).toBe("3px");
+    await expect(style.borderTopColor).toBe(colorOf("text-fg", "color"));
+    // Only `lg` changed: the `md` secondary keeps its height and the global radius.
+    const back = canvas.getByRole("button", { name: "Back" });
+    await expect(back.getBoundingClientRect().height).toBeCloseTo(2.5 * rem, 0);
+    await expect(back).toHaveClass(
+      "not-data-disabled:hover:bg-[color:var(--mz-button-secondary-hover-bg,var(--mz-color-bg-muted))]",
+    );
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "Unavailable" })).opacity).toBe("0.6");
+  },
+};
+
+/**
+ * `variant="link"`: an underlined text button for a low-emphasis action, with the height of
+ * its size (the touch target stays) and no padding, fill, border nor shadow.
+ */
+export const LinkVariant: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args}>Save</Button>
+      <Button {...args} variant="link" size="touch">
+        Cancel
+      </Button>
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const rem = rootFontSize();
+    const cancel = canvas.getByRole("button", { name: "Cancel" });
+    const style = getComputedStyle(cancel);
+    await expect(style.textDecorationLine).toBe("underline");
+    await expect(style.color).toBe(colorOf("text-primary-text", "color"));
+    await expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(style.paddingLeft).toBe("0px");
+    await expect(style.borderTopWidth).toBe("0px");
+    await expect(cancel.getBoundingClientRect().height).toBeCloseTo(2.75 * rem, 0);
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(cancel).toHaveFocus();
+    await expect(style.outlineStyle).toBe("solid");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
+};
+
+/**
+ * `surface="inverse"` on a dark bar: borders and the link text use `fg-inverse`, and there is
+ * no shadow, even when the theme gives the other buttons one.
+ */
+export const InverseSurface: Story = {
+  render: (args) => (
+    <div
+      className="flex items-center gap-3 rounded-lg bg-inverse p-3 text-fg-inverse"
+      style={
+        {
+          "--mz-button-filled-border-width": "3px",
+          "--mz-button-shadow": "4px 4px 0 var(--mz-color-fg-default)",
+        } as CSSProperties
+      }
+    >
+      <span className="text-sm">3 selected</span>
+      <Button {...args} surface="inverse" variant="link">
+        Clear selection
+      </Button>
+      <Button {...args} surface="inverse" variant="accent">
+        Apply
+      </Button>
+      <Button {...args} surface="inverse" variant="secondary">
+        Remove
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const style = (name: string) => getComputedStyle(canvas.getByRole("button", { name }));
+    const inverse = colorOf("text-fg-inverse", "color");
+    await expect(style("Clear selection").color).toBe(inverse);
+    await expect(style("Apply").borderTopWidth).toBe("3px");
+    await expect(style("Apply").borderTopColor).toBe(inverse);
+    await expect(style("Remove").borderTopColor).toBe(inverse);
+    for (const name of ["Clear selection", "Apply", "Remove"]) {
+      await expect(style(name).boxShadow).toMatch(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px|none/);
+    }
+  },
+};
+
+/** The inverse surface in dark mode, where `bg-inverse` is light and `fg-inverse` dark. */
+export const InverseSurfaceDark: Story = {
+  ...InverseSurface,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await InverseSurface.play?.(context);
   },
 };
 

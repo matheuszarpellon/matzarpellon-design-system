@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Plus, Settings, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { IconButton, type IconButtonProps } from "./IconButton";
 
@@ -267,6 +267,21 @@ export const KeyboardActivation: Story = {
     await expect(args.onClick).toHaveBeenCalledTimes(1);
     await userEvent.keyboard(" ");
     await expect(args.onClick).toHaveBeenCalledTimes(2);
+  },
+};
+
+/** The side follows `--mz-button-height-<size>`, so a theme resizes Button and IconButton together. */
+export const HeightToken: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3" style={{ "--mz-button-height-md": "3rem" } as CSSProperties}>
+      <IconButton {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const { width, height } = canvas.getByRole("button", { name: "Settings" }).getBoundingClientRect();
+    await expect(width).toBeCloseTo(3 * rem, 0);
+    await expect(height).toBeCloseTo(3 * rem, 0);
   },
 };
 

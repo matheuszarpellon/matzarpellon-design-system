@@ -5,16 +5,17 @@ import { tv } from "tailwind-variants";
 import { Button, type ButtonProps } from "../button/Button";
 
 // Only makes the Button square: variants, colors, focus ring, icon size and the
-// loading/disabled behavior all come from Button itself.
+// loading/disabled behavior all come from Button itself. The side is the button height,
+// so a theme that sets `--mz-button-height-<size>` resizes both.
 const iconButtonVariants = tv({
   base: "px-0",
   variants: {
     size: {
-      sm: "size-8",
-      md: "size-10",
-      touch: "size-11",
-      lg: "size-12",
-      xl: "size-13",
+      sm: "size-[var(--mz-button-height-sm,--spacing(8))]",
+      md: "size-[var(--mz-button-height-md,--spacing(10))]",
+      touch: "size-[var(--mz-button-height-touch,--spacing(11))]",
+      lg: "size-[var(--mz-button-height-lg,--spacing(12))]",
+      xl: "size-[var(--mz-button-height-xl,--spacing(13))]",
     },
   },
   defaultVariants: {

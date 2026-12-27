@@ -7,23 +7,30 @@ import { focusRing } from "../control/focusRing";
 import { Spinner } from "../spinner/Spinner";
 
 /**
+ * Optional component tokens (ADR 0032) are read with a fallback, `var(--mz-button-…, <today's
+ * value>)`, and are not declared in tokens.css: a theme can set them anywhere (also in a class
+ * on a nested area) and nothing changes until it does.
+ */
+const filledBorder =
+  "border-(length:--mz-button-filled-border-width) border-[color:var(--mz-button-filled-border-color,var(--mz-color-border-strong))]";
+
+/**
  * Button styles, shared with IconButton and the button-styled Link so they look the same.
  * Internal: not exported from the package root.
  */
 export const buttonVariants = tv({
   slots: {
     root: [
-      "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-(--mz-button-radius) whitespace-nowrap select-none",
-      // Component tokens: a host project changes the weight and the radius of every button in one place.
+      "relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none",
+      // Component tokens: a host project changes the weight of every button in one place. The
+      // radius and the shadow at rest come with the size (see `size`).
       "font-(--mz-button-font-weight)",
-      // Component tokens: shadow at rest and the pressed state (move and shadow). They have
-      // no effect by default. The press is instant (only colors transition), so it is not
-      // motion for prefers-reduced-motion.
-      "shadow-(--mz-button-shadow)",
+      // Component tokens: the pressed state (move and shadow). No effect by default. The press
+      // is instant (only colors transition), so it is not motion for prefers-reduced-motion.
       "not-data-disabled:active:translate-(--mz-button-active-translate) not-data-disabled:active:shadow-(--mz-button-active-shadow)",
       "transition-colors",
       focusRing,
-      "data-disabled:cursor-not-allowed data-disabled:opacity-50",
+      "data-disabled:cursor-not-allowed data-disabled:opacity-(--mz-button-disabled-opacity)",
       // Any icon library works: every <svg> inside the button gets the size for its `size`.
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
     ],
@@ -35,39 +42,122 @@ export const buttonVariants = tv({
   },
   variants: {
     variant: {
-      primary: { root: "bg-primary text-primary-fg not-data-disabled:hover:bg-primary-hover" },
-      secondary: { root: "border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg not-data-disabled:hover:bg-muted" },
-      ghost: { root: "bg-transparent text-fg not-data-disabled:hover:bg-muted" },
-      danger: { root: "bg-danger text-danger-fg not-data-disabled:hover:bg-danger-hover" },
+      // The filled variants get a border only when a theme sets --mz-button-filled-border-width.
+      primary: { root: `${filledBorder} bg-primary text-primary-fg not-data-disabled:hover:bg-primary-hover` },
+      secondary: {
+        root: "border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg not-data-disabled:hover:bg-[color:var(--mz-button-secondary-hover-bg,var(--mz-color-bg-muted))]",
+      },
+      ghost: {
+        root: "bg-transparent text-fg not-data-disabled:hover:bg-[color:var(--mz-button-ghost-hover-bg,var(--mz-color-bg-muted))]",
+      },
+      danger: { root: `${filledBorder} bg-danger text-danger-fg not-data-disabled:hover:bg-danger-hover` },
       // Outlined in the status color. Border and text use the `*-text` token, which passes
       // 4.5:1 on every surface in both modes (so the border passes 3:1 too), and the hover
       // tints the fill with `*-subtle`, where the `*-text` color still passes 4.5:1.
       "primary-outline": {
-        root: "border-(length:--mz-border-width-control) border-primary-text bg-surface text-primary-text not-data-disabled:hover:bg-primary-subtle",
+        root: "border-(length:--mz-border-width-control) border-primary-text bg-surface text-primary-text not-data-disabled:hover:bg-[color:var(--mz-button-primary-outline-hover-bg,var(--mz-color-primary-subtle))]",
       },
       "danger-outline": {
-        root: "border-(length:--mz-border-width-control) border-danger-text bg-surface text-danger-text not-data-disabled:hover:bg-danger-subtle",
+        root: "border-(length:--mz-border-width-control) border-danger-text bg-surface text-danger-text not-data-disabled:hover:bg-[color:var(--mz-button-danger-outline-hover-bg,var(--mz-color-danger-subtle))]",
       },
       // The theme's extra brand colors (ADR 0029), filled like `primary`.
-      accent: { root: "bg-accent text-accent-fg not-data-disabled:hover:bg-accent-hover" },
-      "accent-2": { root: "bg-accent-2 text-accent-2-fg not-data-disabled:hover:bg-accent-2-hover" },
-      "accent-3": { root: "bg-accent-3 text-accent-3-fg not-data-disabled:hover:bg-accent-3-hover" },
+      accent: { root: `${filledBorder} bg-accent text-accent-fg not-data-disabled:hover:bg-accent-hover` },
+      "accent-2": { root: `${filledBorder} bg-accent-2 text-accent-2-fg not-data-disabled:hover:bg-accent-2-hover` },
+      "accent-3": { root: `${filledBorder} bg-accent-3 text-accent-3-fg not-data-disabled:hover:bg-accent-3-hover` },
+      // An underlined text button ("Cancel", "Clear selection"): the height of its size (so the
+      // touch target stays), but no fill, border nor shadow, and no padding by default.
+      link: {
+        root: [
+          "bg-transparent text-[color:var(--mz-button-link-color,var(--mz-color-primary-text))] underline underline-offset-2",
+          "font-[weight:var(--mz-button-link-font-weight,var(--mz-button-font-weight))]",
+          "not-data-disabled:hover:decoration-(length:--mz-button-link-hover-decoration-thickness)",
+        ],
+      },
     },
+    // Each size reads its optional tokens (height, padding, label size, radius and shadow at
+    // rest), falling back to the spacing scale, the semantic size and the global button tokens.
+    // Written out in full, so Tailwind finds every class.
     size: {
-      sm: { root: "h-8 px-3 text-sm [&_svg]:size-4", content: "gap-1.5" },
-      md: { root: "h-10 px-4 text-sm [&_svg]:size-4", content: "gap-2" },
+      sm: {
+        root: [
+          "h-[var(--mz-button-height-sm,--spacing(8))] px-[var(--mz-button-padding-x-sm,--spacing(3))]",
+          "text-[length:var(--mz-button-font-size-sm,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+          "rounded-[var(--mz-button-radius-sm,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-sm,var(--mz-button-shadow))]",
+          "[&_svg]:size-4",
+        ],
+        content: "gap-1.5",
+      },
+      md: {
+        root: [
+          "h-[var(--mz-button-height-md,--spacing(10))] px-[var(--mz-button-padding-x-md,--spacing(4))]",
+          "text-[length:var(--mz-button-font-size-md,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+          "rounded-[var(--mz-button-radius-md,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-md,var(--mz-button-shadow))]",
+          "[&_svg]:size-4",
+        ],
+        content: "gap-2",
+      },
       // Same as `md`, but 44px tall: the minimum touch target (WCAG 2.5.5 AAA, Apple HIG).
-      touch: { root: "h-11 px-4 text-sm [&_svg]:size-4", content: "gap-2" },
-      lg: { root: "h-12 px-6 text-base [&_svg]:size-5", content: "gap-2" },
-      xl: { root: "h-13 px-7 text-base [&_svg]:size-5", content: "gap-2" },
+      touch: {
+        root: [
+          "h-[var(--mz-button-height-touch,--spacing(11))] px-[var(--mz-button-padding-x-touch,--spacing(4))]",
+          "text-[length:var(--mz-button-font-size-touch,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+          "rounded-[var(--mz-button-radius-touch,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-touch,var(--mz-button-shadow))]",
+          "[&_svg]:size-4",
+        ],
+        content: "gap-2",
+      },
+      lg: {
+        root: [
+          "h-[var(--mz-button-height-lg,--spacing(12))] px-[var(--mz-button-padding-x-lg,--spacing(6))]",
+          "text-[length:var(--mz-button-font-size-lg,var(--mz-font-size-base))] leading-(--mz-font-line-height-base)",
+          "rounded-[var(--mz-button-radius-lg,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-lg,var(--mz-button-shadow))]",
+          "[&_svg]:size-5",
+        ],
+        content: "gap-2",
+      },
+      xl: {
+        root: [
+          "h-[var(--mz-button-height-xl,--spacing(13))] px-[var(--mz-button-padding-x-xl,--spacing(7))]",
+          "text-[length:var(--mz-button-font-size-xl,var(--mz-font-size-base))] leading-(--mz-font-line-height-base)",
+          "rounded-[var(--mz-button-radius-xl,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-xl,var(--mz-button-shadow))]",
+          "[&_svg]:size-5",
+        ],
+        content: "gap-2",
+      },
+    },
+    // The surface the button sits on. `inverse` is a dark bar (bg-inverse): the borders turn to
+    // --mz-button-inverse-border-color and the shadow to --mz-button-inverse-shadow.
+    surface: {
+      default: {},
+      inverse: {
+        root: [
+          "border-[color:var(--mz-button-inverse-border-color,var(--mz-color-fg-inverse))]",
+          "shadow-(--mz-button-inverse-shadow) not-data-disabled:active:shadow-(--mz-button-inverse-shadow) not-data-disabled:active:translate-0",
+        ],
+      },
     },
     loading: {
       true: { root: "data-disabled:cursor-progress data-disabled:opacity-100", content: "opacity-0" },
     },
   },
+  compoundVariants: [
+    // After the size classes, so the link keeps its own padding and never gets a shadow.
+    {
+      variant: "link",
+      class: {
+        root: "px-(--mz-button-link-padding-x) shadow-none not-data-disabled:active:shadow-none not-data-disabled:active:translate-0",
+      },
+    },
+    {
+      variant: "link",
+      surface: "inverse",
+      class: { root: "text-[color:var(--mz-button-inverse-link-color,var(--mz-color-fg-inverse))]" },
+    },
+  ],
   defaultVariants: {
     variant: "primary",
     size: "md",
+    surface: "default",
   },
 });
 
@@ -90,19 +180,34 @@ export interface ButtonProps
    * - `accent`, `accent-2`, `accent-3`: filled with one of the theme's extra brand
    *   colors (`--mz-color-accent-*`), for actions the brand sets apart from the
    *   primary one.
+   * - `link`: an underlined text button, for a low-emphasis action next to others
+   *   ("Cancel", "Clear selection"). It keeps the height of its `size`, with no fill,
+   *   border, shadow nor padding.
    *
    * The label weight comes from the `--mz-button-font-weight` component token. The
    * shadow and the pressed state come from `--mz-button-shadow`,
    * `--mz-button-active-shadow` and `--mz-button-active-translate` (no effect by default).
+   * The filled variants get a border from `--mz-button-filled-border-width` (0px by default).
    * @default "primary"
    */
   variant?: VariantProps<typeof buttonVariants>["variant"];
   /**
    * Height, padding, text and icon size: `sm` 32px, `md` 40px, `touch` 44px (the same as
-   * `md`, at the minimum touch target height), `lg` 48px and `xl` 52px.
+   * `md`, at the minimum touch target height), `lg` 48px and `xl` 52px. A theme maps each
+   * size to its own height, padding, label size, radius and shadow with the
+   * `--mz-button-{height,padding-x,font-size,radius,shadow}-<size>` tokens.
    * @default "md"
    */
   size?: VariantProps<typeof buttonVariants>["size"];
+  /**
+   * The surface the button sits on. `inverse` is for a dark bar (`bg-inverse`, such as a
+   * selection bar): borders use `--mz-button-inverse-border-color`, the `link` variant uses
+   * `--mz-button-inverse-link-color`, and the shadow is `--mz-button-inverse-shadow` (none
+   * by default, and the button does not move when pressed). Use it with the filled
+   * variants, `secondary` or `link`.
+   * @default "default"
+   */
+  surface?: VariantProps<typeof buttonVariants>["surface"];
   /**
    * Shows a spinner in place of the content and blocks activation, while keeping the
    * button width and its place in the Tab order (focus is not lost when loading starts).
@@ -144,6 +249,7 @@ export interface ButtonProps
 export function Button({
   variant,
   size,
+  surface,
   loading = false,
   loadingLabel = "Loading…",
   startIcon,
@@ -154,7 +260,7 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const styles = buttonVariants({ variant, size, loading });
+  const styles = buttonVariants({ variant, size, surface, loading });
 
   return (
     <BaseButton
