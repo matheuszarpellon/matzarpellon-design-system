@@ -14,6 +14,7 @@ const buttonVariants = [
   "accent",
   "accent-2",
   "accent-3",
+  "link",
 ] as const satisfies LinkProps["buttonVariant"][];
 const sizes = ["sm", "md", "touch", "lg", "xl"] as const satisfies LinkProps["size"][];
 
@@ -94,6 +95,29 @@ export const ButtonStyleVariants: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("link")).toHaveLength(buttonVariants.length * sizes.length);
     await expect(canvas.queryAllByRole("button")).toHaveLength(0);
+  },
+};
+
+/**
+ * `buttonSurface="inverse"` puts a button-styled link on a dark bar, as Button's
+ * `surface="inverse"`: the same border and shadow as the Button next to it.
+ */
+export const ButtonStyleInverseSurface: Story = {
+  args: { variant: "button", buttonVariant: "secondary", buttonSurface: "inverse", href: "#see", children: "See all" },
+  render: (args) => (
+    <div className="flex items-center gap-3 rounded-lg bg-inverse p-3">
+      <Link {...args} />
+      <Button variant="secondary" surface="inverse">
+        Reference
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const link = getComputedStyle(canvas.getByRole("link", { name: "See all" }));
+    const button = getComputedStyle(canvas.getByRole("button", { name: "Reference" }));
+    await expect(link.borderTopColor).toBe(button.borderTopColor);
+    await expect(link.boxShadow).toBe(button.boxShadow);
+    await expect(link.height).toBe(button.height);
   },
 };
 

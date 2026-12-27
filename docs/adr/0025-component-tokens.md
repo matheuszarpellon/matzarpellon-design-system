@@ -1,6 +1,6 @@
 # 0025. Tokens de componente: quando existem e como os temas os usam
 
-- Status: Aceito
+- Status: Aceito, ampliado por [0032](0032-optional-component-tokens.md)
 - Data: 2026-12-26
 - Amplia: [0003](0003-design-tokens.md)
 

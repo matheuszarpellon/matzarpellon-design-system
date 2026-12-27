@@ -1,17 +1,34 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { componentNames, componentTypes, declaredIn, primitiveNames } from "./helpers";
+import {
+  componentNames,
+  componentSourceValues,
+  componentTypes,
+  declaredIn,
+  optionalComponentNames,
+  primitiveNames,
+} from "./helpers";
 
 const read = (file: string) => readFileSync(new URL(`../dist/${file}`, import.meta.url), "utf8");
 const tokens = JSON.parse(read("tokens.json")) as Record<"light" | "dark", Record<string, unknown>>;
 const tokensCss = read("tokens.css");
 const themeCss = read("theme.css");
-const names = [...componentNames];
+// Declared tokens are in tokens.css; optional ones (ADR 0032) are only in tokens.json.
+const names = [...componentNames].filter((name) => !optionalComponentNames.has(name));
+const optionalNames = [...optionalComponentNames];
 // A color always follows a semantic color, so the theme's light and dark values reach it.
 // Other tokens may hold a neutral raw value instead (a transparent shadow, 0px) when they
 // add an effect the component did not have and no semantic token means "no effect".
 const colorNames = names.filter((name) => componentTypes.get(name) === "color");
 const referencing = names.filter((name) => referenceOf(name) !== undefined);
+// The declared tokens that point to a semantic token: the ones of ADR 0025, before ADR 0032.
+const declaredReferencing = [
+  "mz-button-font-weight",
+  "mz-button-radius",
+  "mz-card-border-color",
+  "mz-card-radius",
+  "mz-dialog-radius",
+];
 
 /** The `var(--mz-*)` a token holds in the `:root` block, or undefined for a raw value. */
 function referenceOf(name: string): string | undefined {
@@ -50,4 +67,45 @@ describe("component tokens", () => {
   it.each(names)("%s has no Tailwind utility", (name) => {
     expect(themeCss).not.toContain(`var(--${name})`);
   });
+
+  // A declared token is resolved on :root and in the mode blocks, so a theme set in a class of
+  // an area (which changes the semantic token) would not reach the component. A new token that
+  // points to a semantic one, directly or inside calc(), is optional instead (ADR 0032). These
+  // five predate that rule and stay declared.
+  it.each(names)("%s is declared only if it holds a raw value or predates ADR 0032", (name) => {
+    const rootBlock = tokensCss.slice(tokensCss.indexOf(":root {"), tokensCss.indexOf("}"));
+    const value = new RegExp(`--${name}:\\s*([^;]+);`).exec(rootBlock)?.[1] ?? "";
+    if (/var\(--mz-/.test(value)) expect(declaredReferencing, `${name}: ${value}`).toContain(name);
+  });
+});
+
+describe("optional component tokens", () => {
+  it("finds optional tokens", () => {
+    expect(optionalNames).toContain("mz-button-height-md");
+  });
+
+  // Not declared anywhere in the CSS: the component's fallback applies until a theme sets them.
+  it.each(optionalNames)("%s is not declared in tokens.css nor theme.css", (name) => {
+    expect(tokensCss).not.toMatch(new RegExp(`--${name}\\s*:`));
+    expect(themeCss).not.toContain(`--${name}`);
+  });
+
+  it.each(optionalNames)("%s is in tokens.json for both modes", (name) => {
+    expect(tokens.light[name]).toBeDefined();
+    expect(tokens.dark[name]).toBeDefined();
+  });
+
+  // A color names the token of its fallback: a semantic one or a declared token of the same
+  // component, never a primitive, so the default follows the theme in both modes.
+  it.each(optionalNames.filter((name) => componentTypes.get(name) === "color"))(
+    "%s (color) points to a semantic token",
+    (name) => {
+      const source = componentSourceValues.get(name);
+      const ref = typeof source === "string" ? /^\{([^}]+)\}$/.exec(source)?.[1] : undefined;
+      expect(ref, `expected ${name} to hold a {reference}`).toBeDefined();
+      const target = `mz-${(ref as string).replaceAll(".", "-")}`;
+      expect(primitiveNames.has(target)).toBe(false);
+      expect(optionalComponentNames.has(target)).toBe(false);
+    },
+  );
 });

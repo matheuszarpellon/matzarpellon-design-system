@@ -24,6 +24,234 @@
       "$type": "dimension",
       "$value": "0px",
       "$description": "How far a button moves right and down while it is pressed (:active), applied to both axes so it follows an offset shadow. 0px by default (no movement). The move is instant, with no transition, so it is not motion for prefers-reduced-motion."
+    },
+    "filled-border-width": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Border width of the filled variants (primary, danger, accent, accent-2, accent-3). 0px by default (no border). Override it, with --mz-button-filled-border-color, to outline the filled buttons like the outlined ones."
+    },
+    "filled-border-color": {
+      "$type": "color",
+      "$value": "{color.border.strong}",
+      "$description": "Border color of the filled variants, seen only when --mz-button-filled-border-width is set. Optional: not declared in tokens.css, the button falls back to --mz-color-border-strong.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "disabled-opacity": {
+      "$type": "number",
+      "$value": 0.5,
+      "$description": "Opacity of a disabled button (not of a loading one, which stays opaque)."
+    },
+    "secondary-hover-bg": {
+      "$type": "color",
+      "$value": "{color.bg.muted}",
+      "$description": "Fill of the secondary variant on hover. Optional: not declared in tokens.css, the button falls back to the semantic token in $value. Set it to the variant's resting fill for a button that does not change on hover. The filled variants use the semantic *-hover tokens instead.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "ghost-hover-bg": {
+      "$type": "color",
+      "$value": "{color.bg.muted}",
+      "$description": "Fill of the ghost variant on hover. Optional: not declared in tokens.css, the button falls back to the semantic token in $value. Set it to the variant's resting fill for a button that does not change on hover. The filled variants use the semantic *-hover tokens instead.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "primary-outline-hover-bg": {
+      "$type": "color",
+      "$value": "{color.primary.subtle}",
+      "$description": "Fill of the primary-outline variant on hover. Optional: not declared in tokens.css, the button falls back to the semantic token in $value. Set it to the variant's resting fill for a button that does not change on hover. The filled variants use the semantic *-hover tokens instead.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "danger-outline-hover-bg": {
+      "$type": "color",
+      "$value": "{color.danger.subtle}",
+      "$description": "Fill of the danger-outline variant on hover. Optional: not declared in tokens.css, the button falls back to the semantic token in $value. Set it to the variant's resting fill for a button that does not change on hover. The filled variants use the semantic *-hover tokens instead.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "height": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "2rem",
+        "$description": "32px.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "2.5rem",
+        "$description": "40px.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "touch": {
+        "$type": "dimension",
+        "$value": "2.75rem",
+        "$description": "44px.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "3rem",
+        "$description": "48px.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "3.25rem",
+        "$description": "52px.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "$description": "Height of each button size (also the side of the IconButton). Optional: not declared in tokens.css, the button falls back to the Tailwind spacing scale (h-8, h-10, h-11, h-12, h-13)."
+    },
+    "padding-x": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "0.75rem",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "1rem",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "touch": {
+        "$type": "dimension",
+        "$value": "1rem",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "1.5rem",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "1.75rem",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "$description": "Inline padding of each button size. Optional: not declared in tokens.css, the button falls back to the Tailwind spacing scale (px-3, px-4, px-4, px-6, px-7)."
+    },
+    "font-size": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "touch": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{font.size.base}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "{font.size.base}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "$description": "Label size of each button size. Optional: not declared in tokens.css, the button falls back to the semantic size in $value. The line height stays the one of that semantic size."
+    },
+    "radius-sm": {
+      "$type": "dimension",
+      "$value": "{button.radius}",
+      "$description": "Corner radius of the sm size. Optional: not declared in tokens.css, the button falls back to --mz-button-radius, so a theme can round one size apart from the others.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "radius-md": {
+      "$type": "dimension",
+      "$value": "{button.radius}",
+      "$description": "Corner radius of the md size. Optional: not declared in tokens.css, the button falls back to --mz-button-radius, so a theme can round one size apart from the others.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "radius-touch": {
+      "$type": "dimension",
+      "$value": "{button.radius}",
+      "$description": "Corner radius of the touch size. Optional: not declared in tokens.css, the button falls back to --mz-button-radius, so a theme can round one size apart from the others.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "radius-lg": {
+      "$type": "dimension",
+      "$value": "{button.radius}",
+      "$description": "Corner radius of the lg size. Optional: not declared in tokens.css, the button falls back to --mz-button-radius, so a theme can round one size apart from the others.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "radius-xl": {
+      "$type": "dimension",
+      "$value": "{button.radius}",
+      "$description": "Corner radius of the xl size. Optional: not declared in tokens.css, the button falls back to --mz-button-radius, so a theme can round one size apart from the others.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "shadow-sm": {
+      "$type": "shadow",
+      "$value": "{button.shadow}",
+      "$description": "Shadow at rest of the sm size. Optional: not declared in tokens.css, the button falls back to --mz-button-shadow. The link variant and the inverse surface ignore it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "shadow-md": {
+      "$type": "shadow",
+      "$value": "{button.shadow}",
+      "$description": "Shadow at rest of the md size. Optional: not declared in tokens.css, the button falls back to --mz-button-shadow. The link variant and the inverse surface ignore it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "shadow-touch": {
+      "$type": "shadow",
+      "$value": "{button.shadow}",
+      "$description": "Shadow at rest of the touch size. Optional: not declared in tokens.css, the button falls back to --mz-button-shadow. The link variant and the inverse surface ignore it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "shadow-lg": {
+      "$type": "shadow",
+      "$value": "{button.shadow}",
+      "$description": "Shadow at rest of the lg size. Optional: not declared in tokens.css, the button falls back to --mz-button-shadow. The link variant and the inverse surface ignore it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "shadow-xl": {
+      "$type": "shadow",
+      "$value": "{button.shadow}",
+      "$description": "Shadow at rest of the xl size. Optional: not declared in tokens.css, the button falls back to --mz-button-shadow. The link variant and the inverse surface ignore it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "link-color": {
+      "$type": "color",
+      "$value": "{color.primary.text}",
+      "$description": "Text of the link variant (an underlined text button). Optional: not declared in tokens.css, the button falls back to --mz-color-primary-text.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "link-font-weight": {
+      "$type": "fontWeight",
+      "$value": "{button.font-weight}",
+      "$description": "Label weight of the link variant. Optional: not declared in tokens.css, the button falls back to --mz-button-font-weight.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "link-padding-x": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Inline padding of the link variant, in place of the size padding. 0px by default, so the text lines up with the text around it."
+    },
+    "link-hover-decoration-thickness": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "Underline thickness of the link variant on hover, as in the inline Link. Set it to auto for a link that does not change on hover."
+    },
+    "inverse-border-color": {
+      "$type": "color",
+      "$value": "{color.fg.inverse}",
+      "$description": "Border of the bordered variants (and of the filled ones, when --mz-button-filled-border-width is set) with surface=\"inverse\", on a dark bar. Optional: not declared in tokens.css, the button falls back to --mz-color-fg-inverse.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "inverse-link-color": {
+      "$type": "color",
+      "$value": "{color.fg.inverse}",
+      "$description": "Text of the link variant with surface=\"inverse\". Optional: not declared in tokens.css, the button falls back to --mz-color-fg-inverse.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "inverse-shadow": {
+      "$type": "shadow",
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" },
+      "$description": "Shadow of a button with surface=\"inverse\", at rest and pressed, in place of the size shadow. Transparent by default (no shadow), and the button does not move when pressed."
     }
   }
 }

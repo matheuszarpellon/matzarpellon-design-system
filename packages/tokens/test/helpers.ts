@@ -31,15 +31,20 @@ export const primitiveNames = tokenNamesIn("primitive");
 /** Names of the component tokens (`mz-card-border-color`...), read from the DTCG source. */
 export const componentNames = tokenNamesIn("component");
 
-/** `$type` of every component token (`mz-button-shadow` → `shadow`), inherited from its group. */
-export const componentTypes: ReadonlyMap<string, string> = (() => {
+const componentWalk = (() => {
   const dir = fileURLToPath(new URL("../src/component/", import.meta.url));
   const types = new Map<string, string>();
+  const optional = new Set<string>();
+  const values = new Map<string, unknown>();
   const walk = (node: unknown, path: string[], inherited?: string) => {
     if (typeof node !== "object" || node === null) return;
     const own = "$type" in node && typeof node.$type === "string" ? node.$type : inherited;
     if ("$value" in node) {
-      types.set(["mz", ...path].join("-"), own ?? "");
+      const name = ["mz", ...path].join("-");
+      types.set(name, own ?? "");
+      values.set(name, node.$value);
+      const extensions = "$extensions" in node ? (node.$extensions as Record<string, { optional?: boolean }>) : {};
+      if (extensions["com.matzarpellon"]?.optional === true) optional.add(name);
       return;
     }
     for (const [key, child] of Object.entries(node)) {
@@ -49,8 +54,20 @@ export const componentTypes: ReadonlyMap<string, string> = (() => {
   for (const file of readdirSync(dir, { recursive: true }).map(String)) {
     if (file.endsWith(".json")) walk(JSON.parse(readFileSync(join(dir, file), "utf8")), []);
   }
-  return types;
+  return { types, optional, values };
 })();
+
+/** `$type` of every component token (`mz-button-shadow` → `shadow`), inherited from its group. */
+export const componentTypes: ReadonlyMap<string, string> = componentWalk.types;
+
+/**
+ * Optional component tokens (ADR 0032): `$extensions["com.matzarpellon"].optional`. They are
+ * not declared in tokens.css; the component reads them with a fallback.
+ */
+export const optionalComponentNames: ReadonlySet<string> = componentWalk.optional;
+
+/** Raw DTCG `$value` of every component token, before references are resolved. */
+export const componentSourceValues: ReadonlyMap<string, unknown> = componentWalk.values;
 
 /** Custom property names declared inside the first `selector { ... }` block of `css`. */
 export function declaredIn(css: string, selector: string): Set<string> {

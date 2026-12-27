@@ -58,6 +58,13 @@ export interface LinkProps extends Omit<useRender.ComponentProps<"a">, "classNam
    */
   size?: ButtonVariantProps["size"];
   /**
+   * Button surface used when `variant="button"`. Same values as Button's `surface`:
+   * `inverse` for a link-button on a dark bar.
+   * Ignored by the other variants.
+   * @default "default"
+   */
+  buttonSurface?: ButtonVariantProps["surface"];
+  /**
    * Marks a link to another site: opens it in a new tab (`target="_blank"` with
    * `rel="noopener noreferrer"`), shows an icon after the text and appends
    * `externalLabel` for screen readers. An explicit `target` wins; an explicit `rel` is
@@ -84,6 +91,7 @@ export function Link({
   variant = "inline",
   buttonVariant,
   size,
+  buttonSurface,
   external = false,
   externalLabel = "(opens in a new tab)",
   className,
@@ -95,7 +103,7 @@ export function Link({
 }: LinkProps) {
   const styles = linkVariants({ variant });
   const isButton = variant === "button";
-  const button = buttonVariants({ variant: buttonVariant, size });
+  const button = buttonVariants({ variant: buttonVariant, size, surface: buttonSurface });
 
   const content = external ? (
     <>

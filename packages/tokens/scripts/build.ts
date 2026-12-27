@@ -9,6 +9,11 @@
 //                 (bg-surface, text-fg-muted, rounded-md...). Primitives are NOT mapped,
 //                 so utilities can only reach semantic tokens.
 //   tokens.json - resolved values per mode, for tests and other platforms.
+//
+// Optional component tokens (`$extensions["com.matzarpellon"].optional`, ADR 0032) are left
+// out of the CSS: the component reads them with a fallback (`var(--mz-button-height-md, …)`),
+// so a theme can set them anywhere, also in a nested class, and nothing changes until it does.
+// They are still in tokens.json, with the value of their fallback.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +29,7 @@ interface BuiltToken {
   layer: Layer;
   value: unknown;
   cssValue: string;
+  optional: boolean;
 }
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,6 +62,7 @@ async function loadMode(mode: Mode): Promise<BuiltToken[]> {
     layer: layerOf(token.filePath),
     value: token.$value,
     cssValue: cssValueOf(token),
+    optional: isOptional(token),
   }));
   return tokens.map((token) => (isLineHeight(token) ? { ...token, cssValue: lineHeightCss(token, tokens) } : token));
 }
@@ -75,6 +82,11 @@ function lineHeightCss(token: BuiltToken, tokens: BuiltToken[]): string {
   if (!rem) throw new Error(`No rem font size for line-height step "${step}"`);
   const height = Math.round(Number(token.value) * Number(rem) * 4) / 4;
   return `calc(${height} / ${rem})`;
+}
+
+function isOptional(token: TransformedToken): boolean {
+  const extensions = token.$extensions as { "com.matzarpellon"?: { optional?: boolean } } | undefined;
+  return extensions?.["com.matzarpellon"]?.optional === true;
 }
 
 function layerOf(filePath: string): Layer {
@@ -188,11 +200,12 @@ ${lines.join("\n")}
 const resolved = (tokens: BuiltToken[]) => Object.fromEntries(tokens.map((t) => [t.name, t.value]));
 
 const [light, dark] = (await Promise.all(MODES.map(loadMode))) as [BuiltToken[], BuiltToken[]];
+const declared = (tokens: BuiltToken[]) => tokens.filter((t) => !t.optional);
 
 await mkdir(dist, { recursive: true });
 await Promise.all([
-  writeFile(join(dist, "tokens.css"), buildTokensCss(light, dark)),
-  writeFile(join(dist, "theme.css"), buildThemeCss(light)),
+  writeFile(join(dist, "tokens.css"), buildTokensCss(declared(light), declared(dark))),
+  writeFile(join(dist, "theme.css"), buildThemeCss(declared(light))),
   writeFile(
     join(dist, "tokens.json"),
     `${JSON.stringify({ light: resolved(light), dark: resolved(dark) }, null, 2)}\n`,
