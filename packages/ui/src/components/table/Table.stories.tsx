@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
+import { ActionBar } from "../action-bar/ActionBar";
+import { Button } from "../button/Button";
+import { Checkbox } from "../checkbox/Checkbox";
 import { Table, type TableRootProps } from "./Table";
 
 const invoices = [
@@ -315,6 +319,146 @@ export const PerCellBackground: Story = {
     await expect(cells[0]?.style.backgroundColor).not.toBe("");
     // An explicit `align` wins over the end alignment of `numeric`.
     await expect(cells[0]).toHaveClass("text-center", "tabular-nums");
+  },
+};
+
+function SelectableInvoices(args: TableRootProps) {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const allSelected = selected.size === invoices.length;
+  const someSelected = selected.size > 0 && !allSelected;
+
+  function toggle(id: string, checked: boolean) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  return (
+    <div className="flex flex-col">
+      <Table.Root {...args}>
+        <Table.Caption>Invoices</Table.Caption>
+        <Table.Header>
+          <Table.Row>
+            <Table.HeaderCell className="w-px">
+              <Checkbox
+                aria-label="Select all invoices"
+                checked={allSelected}
+                indeterminate={someSelected}
+                onCheckedChange={(checked) => setSelected(checked ? new Set(invoices.map(({ id }) => id)) : new Set())}
+              />
+            </Table.HeaderCell>
+            <Table.HeaderCell>Invoice</Table.HeaderCell>
+            <Table.HeaderCell>Customer</Table.HeaderCell>
+            <Table.HeaderCell numeric>Amount</Table.HeaderCell>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {invoices.map((invoice) => (
+            <Table.Row key={invoice.id} selected={selected.has(invoice.id)}>
+              <Table.Cell>
+                <Checkbox
+                  aria-label={`Select ${invoice.id}`}
+                  checked={selected.has(invoice.id)}
+                  onCheckedChange={(checked) => toggle(invoice.id, checked)}
+                />
+              </Table.Cell>
+              <Table.Cell>{invoice.id}</Table.Cell>
+              <Table.Cell>{invoice.customer}</Table.Cell>
+              <Table.Cell numeric>{currency.format(invoice.amount)}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table.Root>
+      {selected.size > 0 && (
+        <ActionBar position="static" align="between" role="group" aria-label="Bulk actions">
+          <p className="text-sm" aria-live="polite">
+            {selected.size} selected
+          </p>
+          <Button size="sm" variant="secondary" onClick={() => setSelected(new Set())}>
+            Clear selection
+          </Button>
+        </ActionBar>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Row selection, built by the host: the table keeps no selection state (ADR 0022). A
+ * `Checkbox` in the first cell of each row, named by `aria-label`, toggles the row, and
+ * `selected` on `Table.Row` tints it. The header checkbox selects every row and shows the
+ * mixed state (`indeterminate`) when only some are selected. An `ActionBar` with the bulk
+ * actions appears while there is a selection.
+ */
+export const RowSelection: Story = {
+  render: (args: TableRootProps) => <SelectableInvoices {...args} />,
+  play: async ({ canvas }) => {
+    const selectAll = canvas.getByRole("checkbox", { name: "Select all invoices" });
+    const first = canvas.getByRole("checkbox", { name: "Select INV-001" });
+    const firstRow = canvas.getAllByRole("row")[1]!;
+    await expect(canvas.queryByRole("group", { name: "Bulk actions" })).toBeNull();
+    await expect(firstRow).not.toHaveAttribute("data-selected");
+
+    await userEvent.click(first);
+    await expect(first).toBeChecked();
+    await expect(firstRow).toHaveAttribute("data-selected");
+    await expect(firstRow).toHaveClass("bg-primary-subtle");
+    await expect(selectAll).toHaveAttribute("aria-checked", "mixed");
+    await expect(canvas.getByRole("group", { name: "Bulk actions" })).toHaveTextContent("1 selected");
+
+    // Keyboard: Space on the header checkbox selects every row.
+    selectAll.focus();
+    await userEvent.keyboard(" ");
+    await expect(selectAll).toBeChecked();
+    for (const checkbox of canvas.getAllByRole("checkbox", { name: /^Select INV/ })) {
+      await expect(checkbox).toBeChecked();
+    }
+    await expect(canvas.getByRole("group", { name: "Bulk actions" })).toHaveTextContent("4 selected");
+
+    // Tab moves from the header checkbox to the first row's checkbox.
+    await userEvent.tab();
+    await expect(first).toHaveFocus();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Clear selection" }));
+    await expect(selectAll).not.toBeChecked();
+    await expect(selectAll).not.toHaveAttribute("aria-checked", "mixed");
+    await waitFor(() => expect(canvas.queryByRole("group", { name: "Bulk actions" })).toBeNull());
+  },
+};
+
+/** A selected row keeps its tint in the sticky first column, also in dark mode. */
+export const RowSelectionDarkMode: Story = {
+  globals: { theme: "dark" },
+  args: { stickyFirstColumn: true },
+  render: (args: TableRootProps) => (
+    <div className="bg-canvas p-4">
+      <Table.Root {...args} label="Selected invoices">
+        <InvoiceHeader />
+        <Table.Body>
+          {invoices.map((invoice, index) => (
+            <Table.Row key={invoice.id} selected={index === 1}>
+              <Table.Cell>{invoice.id}</Table.Cell>
+              <Table.Cell>{invoice.customer}</Table.Cell>
+              <Table.Cell>{invoice.status}</Table.Cell>
+              <Table.Cell numeric>{currency.format(invoice.amount)}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const row = canvas.getAllByRole("row")[2]!;
+    const firstCell = row.querySelector("td")!;
+    await expect(row).toHaveAttribute("data-selected");
+    // The sticky cell paints the row's tint, not the plain surface. The row's color
+    // transitions when the theme switches, so wait for it to settle.
+    await waitFor(() =>
+      expect(getComputedStyle(firstCell).backgroundColor).toBe(getComputedStyle(row).backgroundColor),
+    );
   },
 };
 
