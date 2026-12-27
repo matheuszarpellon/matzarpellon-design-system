@@ -15,8 +15,18 @@ describe("line heights", () => {
   // A unitless ratio follows the font size; a fixed length (rem) does not.
   it.each(lineHeights)("%s is a unitless ratio", (name) => {
     expect(typeof tokens.light[name]).toBe("number");
+  });
+
+  // Written as Tailwind writes it, `calc(height / size)`, and not as a rounded decimal: 12px × 1.3333333333333333 is
+  // 15.99999px, which the browser rounds down, so a page of such lines ends up shorter than with Tailwind's own scale.
+  it.each(lineHeights)("%s is declared in CSS as the exact height / size division", (name) => {
+    const step = name.slice("mz-font-line-height-".length);
+    const size = Number(/^([\d.]+)rem$/.exec(String(tokens.light[`mz-font-size-${step}`]))?.[1]);
     const declared = new RegExp(`--${name}:\\s*([^;]+);`).exec(tokensCss)?.[1]?.trim();
-    expect(declared).toMatch(/^\d+(\.\d+)?$/);
+    const division = /^calc\(([\d.]+) \/ ([\d.]+)\)$/.exec(declared ?? "");
+    expect(division, `${name} is declared as ${declared}`).not.toBeNull();
+    expect(Number(division?.[2])).toBe(size);
+    expect(Number(division?.[1]) / Number(division?.[2])).toBeCloseTo(tokens.light[name] as number, 12);
   });
 
   it.each(lineHeights)("%s keeps the absolute height of its size step", (name) => {

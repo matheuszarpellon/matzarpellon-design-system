@@ -62,7 +62,7 @@
     "xl": { "$value": "0.75rem" },
     "2xl": { "$value": "1rem" },
     "3xl": { "$value": "1.5rem" },
-    "full": { "$value": "9999px" }
+    "full": { "$value": "calc(infinity * 1px)", "$description": "As large as possible, like Tailwind's rounded-full: a pill whatever its size." }
   },
   "border": {
     "width": {
