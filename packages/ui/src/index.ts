@@ -195,6 +195,17 @@ export {
   type SidebarRootProps,
 } from "./components/sidebar/Sidebar";
 export { Skeleton, type SkeletonProps } from "./components/skeleton/Skeleton";
+export {
+  SortableList,
+  type SortableListChangeDetails,
+  type SortableListChangeReason,
+  type SortableListCommitDetails,
+  type SortableListHandleProps,
+  type SortableListItemProps,
+  type SortableListMoveButtonsProps,
+  type SortableListRootProps,
+  type SortableListValue,
+} from "./components/sortable-list/SortableList";
 export { Spinner, type SpinnerProps } from "./components/spinner/Spinner";
 export { Switch, type SwitchProps } from "./components/switch/Switch";
 export {
