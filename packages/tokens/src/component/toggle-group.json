@@ -22,6 +22,26 @@
       "$value": "{color.border.strong}",
       "$description": "Border color of an item of the chip ToggleGroup that is not pressed. A pressed item takes the border of its tone. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
       "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "chip-font-size": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$description": "Text size of the items of the chip ToggleGroup with size=\"sm\". The line height stays --mz-font-line-height-sm. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$description": "Text size of the items of the chip ToggleGroup with size=\"md\". The line height stays --mz-font-line-height-sm. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{font.size.base}",
+        "$description": "Text size of the items of the chip ToggleGroup with size=\"lg\". The line height stays --mz-font-line-height-base. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
     }
   }
 }

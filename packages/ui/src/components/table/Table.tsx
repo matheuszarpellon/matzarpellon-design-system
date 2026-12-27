@@ -28,7 +28,10 @@ const tableVariants = tv({
     ],
     // `border-separate` keeps the borders on the cells, so they move with a sticky
     // first column (collapsed borders stay behind when the cell sticks).
-    table: "w-full border-separate border-spacing-0 text-sm text-fg",
+    // The text size and line height are optional component tokens, falling back to the
+    // small text (what `text-sm` gave).
+    table:
+      "w-full border-separate border-spacing-0 text-[length:var(--mz-table-font-size,var(--mz-font-size-sm))] leading-[var(--mz-table-line-height,var(--mz-font-line-height-sm))] text-fg",
     caption: "caption-top pb-3 text-start text-sm text-fg-muted",
     // The header background goes on the `<thead>`, so a background on a header row
     // (`className` on `Table.Row`) still paints over it.
@@ -40,10 +43,24 @@ const tableVariants = tv({
     cell: "",
   },
   variants: {
+    // The padding of each density comes from optional component tokens, falling back to
+    // the grid units it always had, so a theme can adjust a density without a new one.
     density: {
-      default: { headerCell: "px-4 py-3", cell: "px-4 py-3" },
-      comfortable: { headerCell: "px-3 py-2.5", cell: "px-3 py-2" },
-      compact: { headerCell: "px-3 py-1.5", cell: "px-3 py-1.5" },
+      default: {
+        headerCell:
+          "px-[var(--mz-table-cell-padding-x-default,--spacing(4))] py-[var(--mz-table-header-cell-padding-y-default,--spacing(3))]",
+        cell: "px-[var(--mz-table-cell-padding-x-default,--spacing(4))] py-[var(--mz-table-cell-padding-y-default,--spacing(3))]",
+      },
+      comfortable: {
+        headerCell:
+          "px-[var(--mz-table-cell-padding-x-comfortable,--spacing(3))] py-[var(--mz-table-header-cell-padding-y-comfortable,--spacing(2.5))]",
+        cell: "px-[var(--mz-table-cell-padding-x-comfortable,--spacing(3))] py-[var(--mz-table-cell-padding-y-comfortable,--spacing(2))]",
+      },
+      compact: {
+        headerCell:
+          "px-[var(--mz-table-cell-padding-x-compact,--spacing(3))] py-[var(--mz-table-header-cell-padding-y-compact,--spacing(1.5))]",
+        cell: "px-[var(--mz-table-cell-padding-x-compact,--spacing(3))] py-[var(--mz-table-cell-padding-y-compact,--spacing(1.5))]",
+      },
     },
     section: {
       head: {

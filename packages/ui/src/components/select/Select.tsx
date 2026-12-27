@@ -20,9 +20,11 @@ const selectVariants = tv({
   slots: {
     trigger: [
       "inline-flex w-full cursor-pointer items-center justify-between rounded-[var(--mz-control-radius,var(--mz-radius-md))] text-left",
+      // The weight (shared with NativeSelect) and the shadow come from the `--mz-control-*` tokens.
+      "font-[number:var(--mz-control-select-font-weight,var(--mz-control-font-weight))] shadow-(--mz-control-shadow)",
       "data-disabled:pointer-events-none",
     ],
-    value: "min-w-0 flex-1 truncate data-placeholder:text-fg-muted",
+    value: "min-w-0 flex-1 truncate data-placeholder:text-[color:var(--mz-control-placeholder-color,var(--mz-color-fg-muted))]",
     icon: [
       "flex shrink-0 items-center text-[color:var(--mz-control-adornment-color,var(--mz-color-fg-muted))]",
       "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -128,7 +130,7 @@ export interface SelectTriggerProps
  * rounded pill with `variant="pill"`). Put a `Select.Value` inside it. `ref`, `className`
  * and native props go to the `<button>`.
  */
-function SelectTrigger({ size, variant, icon = <ChevronDown />, className, children, ...props }: SelectTriggerProps) {
+function SelectTrigger({ size = "md", variant, icon = <ChevronDown />, className, children, ...props }: SelectTriggerProps) {
   const sized = selectVariants({ size, variant });
   return (
     <BaseSelect.Trigger

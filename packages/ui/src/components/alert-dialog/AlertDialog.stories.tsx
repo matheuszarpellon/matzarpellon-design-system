@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
 import { reducedMotionDeclarations } from "../../test/reducedMotion";
@@ -392,10 +392,21 @@ export const DarkMode: Story = {
   },
 };
 
+/** The computed color of a probe element with `className`, the value a part had before its token. */
+function probeColor(className: string) {
+  const probe = document.createElement("p");
+  probe.className = className;
+  document.body.append(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}
+
 /**
- * By default the alert dialog has the spacing and title it always had, from the
- * `--mz-dialog-*` component tokens it shares with `Dialog`: 24px of padding, 16px between
- * parts and an 18px title on a 28px line.
+ * By default the alert dialog has the spacing, title, description and motion it always had,
+ * from the `--mz-dialog-*` component tokens it shares with `Dialog`: 24px of padding, 16px
+ * between parts, an 18px title on a 28px line, a 14px muted description on a 20px line and
+ * a 200ms fade. Its height is a whole number of pixels: no default leaves a fraction.
  */
 export const DefaultTokens: Story = {
   args: { defaultOpen: true },
@@ -405,9 +416,58 @@ export const DefaultTokens: Story = {
     await expect(style.padding).toBe("24px");
     await expect(style.rowGap).toBe("16px");
     await expect(style.maxWidth).toBe("384px");
+    await expect(style.transitionDuration).toBe("0.2s");
+    await expect(getComputedStyle(getBackdrop()).transitionDuration).toBe("0.2s");
     const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
     await expect(heading.fontSize).toBe("18px");
     await expect(heading.lineHeight).toBe("28px");
+    const text = getComputedStyle(screen.getByText(description));
+    await expect(text.fontSize).toBe("14px");
+    await expect(text.lineHeight).toBe("20px");
+    await expect(text.color).toBe(probeColor("text-fg-muted"));
+    await expect(Number.isInteger(dialog.getBoundingClientRect().height)).toBe(true);
+  },
+};
+
+/** A brand theme for the description and the motion, set here on the panel; a real theme sets it in CSS. */
+const brandAlertDialogTokens = {
+  "--mz-dialog-description-font-size": "15px",
+  "--mz-dialog-description-line-height": "1.5",
+  "--mz-dialog-description-color": "var(--mz-color-fg-default)",
+  "--mz-dialog-motion-duration": "0ms",
+} as CSSProperties;
+
+/**
+ * The optional `--mz-dialog-description-font-size`, `-line-height` and `-color` tokens set the
+ * description, and `--mz-dialog-motion-duration` the fade (`0ms` turns it off), shared with `Dialog`.
+ */
+export const ThemedTokens: Story = {
+  render: (args) => (
+    <AlertDialog.Root {...args}>
+      <AlertDialog.Trigger render={<Button variant="danger">Delete project</Button>} />
+      <AlertDialog.Content style={brandAlertDialogTokens}>
+        <AlertDialog.Header>
+          <AlertDialog.Title>{title}</AlertDialog.Title>
+          <AlertDialog.Description>{description}</AlertDialog.Description>
+        </AlertDialog.Header>
+        <AlertDialog.Footer>
+          <AlertDialog.Cancel />
+          <AlertDialog.Action onClick={onDelete}>Delete</AlertDialog.Action>
+        </AlertDialog.Footer>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Delete project" }));
+    const dialog = await screen.findByRole("alertdialog", { name: title });
+    await expect(getComputedStyle(dialog).transitionDuration).toBe("0s");
+    const text = getComputedStyle(screen.getByText(description));
+    await expect(text.fontSize).toBe("15px");
+    await expect(text.lineHeight).toBe("22.5px");
+    await expect(text.color).toBe(probeColor("text-fg"));
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(queryAlertDialog()).toBeNull());
   },
 };
 
@@ -421,6 +481,10 @@ const dialogAreaThemeCss = `
   --mz-shadow-lg: 6px 6px 0 var(--mz-color-fg-default);
   --mz-font-size-lg: 1.5rem;
   --mz-font-line-height-lg: 1.25;
+  --mz-font-size-sm: 1rem;
+  --mz-font-line-height-sm: 1.5;
+  --mz-color-fg-muted: var(--mz-color-fg-default);
+  --mz-motion-duration-normal: 300ms;
 }
 `;
 
@@ -464,6 +528,12 @@ export const AreaTheme: Story = {
     const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
     await expect(heading.fontSize).toBe("24px");
     await expect(heading.lineHeight).toBe("30px");
+    const text = getComputedStyle(screen.getByText(description));
+    await expect(text.fontSize).toBe("16px");
+    await expect(text.lineHeight).toBe("24px");
+    await expect(text.color).toBe(heading.color);
+    await expect(style.transitionDuration).toBe("0.3s");
+    await expect(getComputedStyle(getBackdrop()).transitionDuration).toBe("0.3s");
   },
 };
 

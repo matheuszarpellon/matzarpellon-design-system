@@ -616,6 +616,16 @@ export const MobileLayoutAboveBreakpoint: Story = {
   },
 };
 
+/** The computed `property` of a probe element with `className`, the value a part had before its token. */
+function probeStyle(className: string, property: "color" | "fontSize" | "lineHeight") {
+  const probe = document.createElement("p");
+  probe.className = className;
+  document.body.append(probe);
+  const value = getComputedStyle(probe)[property];
+  probe.remove();
+  return value;
+}
+
 /** The shadow the panel had before it became a component token: Tailwind's `shadow-lg`. */
 function shadowLg() {
   const probe = document.createElement("div");
@@ -640,9 +650,15 @@ export const DefaultTokens: Story = {
     await expect(style.rowGap).toBe("16px");
     await expect(style.maxWidth).toBe("512px");
     await expect(style.boxShadow).toBe(shadowLg());
+    await expect(style.transitionDuration).toBe("0.2s");
+    await expect(getComputedStyle(getBackdrop()).transitionDuration).toBe("0.2s");
     const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
     await expect(heading.fontSize).toBe("18px");
     await expect(heading.lineHeight).toBe("28px");
+    const text = getComputedStyle(screen.getByText(description));
+    await expect(text.fontSize).toBe("14px");
+    await expect(text.lineHeight).toBe("20px");
+    await expect(text.color).toBe(probeStyle("text-fg-muted", "color"));
   },
 };
 
@@ -655,6 +671,10 @@ const brandDialogTokens = {
   "--mz-dialog-max-width-md": "420px",
   "--mz-dialog-title-font-size": "28px",
   "--mz-dialog-title-line-height": "1.1",
+  "--mz-dialog-description-font-size": "15px",
+  "--mz-dialog-description-line-height": "1.5",
+  "--mz-dialog-description-color": "var(--mz-color-fg-default)",
+  "--mz-dialog-motion-duration": "120ms",
 } as CSSProperties;
 
 /**
@@ -686,6 +706,11 @@ export const ThemedTokens: Story = {
     const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
     await expect(heading.fontSize).toBe("28px");
     await expect(heading.lineHeight).toBe("30.8px");
+    const text = getComputedStyle(screen.getByText(description));
+    await expect(text.fontSize).toBe("15px");
+    await expect(text.lineHeight).toBe("22.5px");
+    await expect(text.color).toBe(probeStyle("text-fg", "color"));
+    await expect(style.transitionDuration).toBe("0.12s");
   },
 };
 
@@ -701,6 +726,10 @@ const dialogAreaThemeCss = `
   --mz-shadow-lg: 6px 6px 0 var(--mz-color-fg-default);
   --mz-font-size-lg: 1.5rem;
   --mz-font-line-height-lg: 1.25;
+  --mz-font-size-sm: 1rem;
+  --mz-font-line-height-sm: 1.5;
+  --mz-color-fg-muted: var(--mz-color-fg-default);
+  --mz-motion-duration-normal: 300ms;
 }
 `;
 
@@ -742,6 +771,63 @@ export const AreaTheme: Story = {
     const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
     await expect(heading.fontSize).toBe("24px");
     await expect(heading.lineHeight).toBe("30px");
+    const text = getComputedStyle(screen.getByText(description));
+    await expect(text.fontSize).toBe("16px");
+    await expect(text.lineHeight).toBe("24px");
+    await expect(text.color).toBe(heading.color);
+    await expect(style.transitionDuration).toBe("0.3s");
+    await expect(getComputedStyle(getBackdrop()).transitionDuration).toBe("0.3s");
+  },
+};
+
+/*
+ * A theme without motion for modal windows: `--mz-dialog-motion-duration: 0ms`, set in a class of an
+ * area so the backdrop, a sibling of the panel, gets it too.
+ */
+const dialogNoMotionCss = `
+.dialog-no-motion {
+  --mz-dialog-motion-duration: 0ms;
+}
+`;
+
+function NoMotionDialog(args: DialogRootProps) {
+  const [area, setArea] = useState<HTMLDivElement | null>(null);
+  return (
+    <>
+      <style>{dialogNoMotionCss}</style>
+      <div ref={setArea} className="dialog-no-motion" />
+      {area && (
+        <Dialog.Root {...args}>
+          <Dialog.Trigger render={<Button>Edit profile</Button>} />
+          <Dialog.Content container={area}>
+            <Dialog.Header>
+              <Dialog.Title>{title}</Dialog.Title>
+              <Dialog.Description>{description}</Dialog.Description>
+            </Dialog.Header>
+            <Dialog.Close />
+          </Dialog.Content>
+        </Dialog.Root>
+      )}
+    </>
+  );
+}
+
+/**
+ * The optional `--mz-dialog-motion-duration` sets how long the panel and the backdrop take to fade in
+ * and out (`--mz-motion-duration-normal` until a theme sets it). `0ms` turns the animation off: the
+ * dialog still opens and closes, with no transition. Reduced motion turns it off in any case.
+ */
+export const MotionDuration: Story = {
+  render: (args) => <NoMotionDialog {...args} />,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit profile" }));
+    const dialog = await screen.findByRole("dialog", { name: title });
+    await expect(getComputedStyle(dialog).transitionDuration).toBe("0s");
+    await expect(getComputedStyle(getBackdrop()).transitionDuration).toBe("0s");
+    await expect(reducedMotionDeclarations(dialog)).toMatchObject({ "transition-property": "none" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(queryDialog()).toBeNull());
   },
 };
 

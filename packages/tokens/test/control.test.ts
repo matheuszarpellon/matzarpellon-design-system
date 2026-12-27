@@ -40,6 +40,35 @@ describe("control tokens", () => {
     expect(tokens.dark[name]).toBe(value);
   });
 
+  // Weight per kind of control and the placeholder color point to other tokens, so they are optional
+  // too: unset, each control falls back to --mz-control-font-weight and the muted text color.
+  it.each([
+    ["mz-control-input-font-weight", "inherit"],
+    ["mz-control-date-font-weight", "inherit"],
+    ["mz-control-textarea-font-weight", "inherit"],
+    ["mz-control-select-font-weight", "inherit"],
+    ["mz-control-combobox-font-weight", "inherit"],
+  ])("%s is optional and resolves to %s", (name, value) => {
+    expect(optionalComponentNames.has(name)).toBe(true);
+    expect(root.has(name)).toBe(false);
+    expect(tokens.light[name]).toBe(value);
+    expect(tokens.dark[name]).toBe(value);
+  });
+
+  it("placeholder color is optional and resolves to the muted text color in both modes", () => {
+    expect(optionalComponentNames.has("mz-control-placeholder-color")).toBe(true);
+    expect(root.has("mz-control-placeholder-color")).toBe(false);
+    expect(tokens.light["mz-control-placeholder-color"]).toBe(tokens.light["mz-color-fg-muted"]);
+    expect(tokens.dark["mz-control-placeholder-color"]).toBe(tokens.dark["mz-color-fg-muted"]);
+  });
+
+  // A new effect with a neutral raw value, so it is declared (ADR 0032, item 4).
+  it("shadow is declared and transparent by default", () => {
+    expect(optionalComponentNames.has("mz-control-shadow")).toBe(false);
+    expect(root.get("mz-control-shadow")).toBe(root.get("mz-card-shadow"));
+    expect(declaredIn(tokensCss, '[data-theme="dark"]').has("mz-control-shadow")).toBe(true);
+  });
+
   // `inherit` makes the custom property invalid at the root, so `font-weight: var(...)` falls back to
   // inheriting, which is what the controls did without the token. Mode blocks pass the theme's value on.
   it("font weight inherits by default", () => {

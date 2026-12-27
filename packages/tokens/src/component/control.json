@@ -32,6 +32,47 @@
       "$value": "inherit",
       "$description": "Text weight of the controls' value. By default (inherit) the value takes the weight of the surrounding text, as before. Override it with a weight, for example var(--mz-font-weight-semibold)."
     },
+    "input-font-weight": {
+      "$type": "fontWeight",
+      "$value": "{control.font-weight}",
+      "$description": "Text weight of the Input value (and of the date and time inputs, unless --mz-control-date-font-weight is set). Falls back to --mz-control-font-weight. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "date-font-weight": {
+      "$type": "fontWeight",
+      "$value": "{control.input-font-weight}",
+      "$description": "Text weight of the date and time inputs (Input with type date, time, datetime-local, month or week). Falls back to --mz-control-input-font-weight, then --mz-control-font-weight. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "textarea-font-weight": {
+      "$type": "fontWeight",
+      "$value": "{control.font-weight}",
+      "$description": "Text weight of the Textarea value. Falls back to --mz-control-font-weight. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "select-font-weight": {
+      "$type": "fontWeight",
+      "$value": "{control.font-weight}",
+      "$description": "Text weight of the value of NativeSelect and of the Select trigger. Falls back to --mz-control-font-weight. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "combobox-font-weight": {
+      "$type": "fontWeight",
+      "$value": "{control.font-weight}",
+      "$description": "Text weight of the Combobox input. Falls back to --mz-control-font-weight. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "placeholder-color": {
+      "$type": "color",
+      "$value": "{color.fg.muted}",
+      "$description": "Color of the placeholder of Input, Textarea and the Combobox input, and of the Select trigger while it shows its placeholder. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" },
+      "$description": "Shadow of the box of the text controls: Input, Textarea, NativeSelect, the Select trigger and the Combobox input. Transparent by default (no shadow). Checkbox, Radio and Switch do not read it."
+    },
     "adornment-color": {
       "$type": "color",
       "$value": "{color.fg.muted}",

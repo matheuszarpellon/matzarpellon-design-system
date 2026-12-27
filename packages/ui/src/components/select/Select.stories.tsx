@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
 import { Field } from "../field/Field";
@@ -518,5 +518,128 @@ export const DarkMode: Story = {
   args: { defaultOpen: true, defaultValue: "banana" },
   play: async () => {
     await expect(await screen.findByRole("option", { name: "Banana" })).toHaveAttribute("aria-selected", "true");
+  },
+};
+
+/**
+ * Sem `size`, o gatilho tem o tamanho `md`: a mesma altura (40px), o mesmo texto e o mesmo
+ * espaçamento lateral do `size="md"` explícito.
+ */
+export const WithoutSize: Story = {
+  render: (args) => (
+    <div className="flex w-72 flex-col gap-4">
+      {(["Default size", "Medium size"] as const).map((label) => (
+        <Field.Root key={label}>
+          <Field.Label>{label}</Field.Label>
+          <Select.Root {...args}>
+            <Select.Trigger size={label === "Medium size" ? "md" : undefined}>
+              <Select.Value placeholder="Choose a fruit" />
+            </Select.Trigger>
+            <Select.Content>
+              <FruitOptions />
+            </Select.Content>
+          </Select.Root>
+        </Field.Root>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = getComputedStyle(canvas.getByRole("combobox", { name: "Default size" }));
+    const md = getComputedStyle(canvas.getByRole("combobox", { name: "Medium size" }));
+    await expect(box.height).toBe("40px");
+    for (const property of ["height", "fontSize", "lineHeight", "paddingLeft", "gap"] as const) {
+      await expect(box[property]).toBe(md[property]);
+    }
+  },
+};
+
+/**
+ * Tokens do gatilho: o peso dos selects (`--mz-control-select-font-weight`, o mesmo do
+ * `NativeSelect`, por cima de `--mz-control-font-weight`), a cor do placeholder e a sombra. O
+ * gatilho `pill` continua com o próprio peso.
+ */
+export const ThemedKindTokens: Story = {
+  render: (args) => (
+    <div
+      className="flex w-72 flex-col gap-4"
+      style={
+        {
+          "--mz-control-font-weight": "500",
+          "--mz-control-select-font-weight": "700",
+          "--mz-control-placeholder-color": "var(--mz-color-fg-default)",
+          "--mz-control-shadow": "3px 3px 0 var(--mz-color-fg-default)",
+        } as CSSProperties
+      }
+    >
+      {(["default", "pill"] as const).map((variant) => (
+        <Field.Root key={variant}>
+          <Field.Label>{variant === "pill" ? "Pill" : "Fruit"}</Field.Label>
+          <Select.Root {...args}>
+            <Select.Trigger variant={variant}>
+              <Select.Value placeholder="Choose a fruit" />
+            </Select.Trigger>
+            <Select.Content>
+              <FruitOptions />
+            </Select.Content>
+          </Select.Root>
+        </Field.Root>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Fruit" });
+    const box = getComputedStyle(trigger);
+    await expect(box.fontWeight).toBe("700");
+    await expect(getComputedStyle(trigger.firstElementChild!).color).toBe(box.color);
+    await expect(box.boxShadow.endsWith(`${box.color} 3px 3px 0px 0px`)).toBe(true);
+    await expect(getComputedStyle(canvas.getByRole("combobox", { name: "Pill" })).fontWeight).toBe("500");
+  },
+};
+
+/** Sem tema, o placeholder tem a cor apagada, o gatilho não tem sombra e o peso é o do texto em volta. */
+export const DefaultKindTokens: Story = {
+  render: (args) => (
+    <Field.Root className="w-72 font-semibold">
+      <Field.Label>Fruit</Field.Label>
+      <Select.Root {...args}>
+        <Select.Trigger>
+          <Select.Value placeholder="Choose a fruit" />
+        </Select.Trigger>
+        <Select.Content>
+          <FruitOptions />
+        </Select.Content>
+      </Select.Root>
+      <span data-testid="muted" className="text-fg-muted" />
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Fruit" });
+    await expect(getComputedStyle(trigger).fontWeight).toBe("600");
+    await expect(getComputedStyle(trigger.firstElementChild!).color).toBe(getComputedStyle(canvas.getByTestId("muted")).color);
+    await expect(getComputedStyle(trigger).boxShadow).toMatch(/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)*$/);
+  },
+};
+
+/** Um tema numa classe de uma área que muda a cor apagada chega ao placeholder do gatilho. */
+export const PlaceholderAreaTheme: Story = {
+  render: (args) => (
+    <>
+      <style>{`.select-area-theme { --mz-color-fg-muted: var(--mz-color-fg-default); }`}</style>
+      <Field.Root className="select-area-theme w-72">
+        <Field.Label>Fruit</Field.Label>
+        <Select.Root {...args}>
+          <Select.Trigger>
+            <Select.Value placeholder="Choose a fruit" />
+          </Select.Trigger>
+          <Select.Content>
+            <FruitOptions />
+          </Select.Content>
+        </Select.Root>
+      </Field.Root>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Fruit" });
+    await expect(getComputedStyle(trigger.firstElementChild!).color).toBe(getComputedStyle(trigger).color);
   },
 };

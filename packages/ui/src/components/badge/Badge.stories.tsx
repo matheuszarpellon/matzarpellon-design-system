@@ -509,3 +509,265 @@ export const AreaTheme: Story = {
     await expect(getComputedStyle(canvas.getByText("compact")).fontWeight).toBe("900");
   },
 };
+
+/** The computed color of a CSS color value, read on `element` so it resolves there. */
+function colorOn(element: HTMLElement, value: string) {
+  const probe = document.createElement("span");
+  probe.style.color = value;
+  element.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/** What each size measures with no theme: text, line height, height and padding. */
+const defaultSizes = {
+  xs: { fontSize: "11px", lineHeight: "12px", height: "18px", paddingLeft: "8px", paddingTop: "3px" },
+  sm: { fontSize: "12px", lineHeight: "16px", height: "20px", paddingLeft: "8px", paddingTop: "0px" },
+  md: { fontSize: "14px", lineHeight: "20px", height: "24px", paddingLeft: "10px", paddingTop: "0px" },
+  lg: { fontSize: "16px", lineHeight: "24px", height: "28px", paddingLeft: "12px", paddingTop: "0px" },
+} as const;
+
+/**
+ * Test: with no theme, each size keeps its text, line height, height and padding. The size
+ * tokens (\`--mz-badge-<size>-font-size\`, \`-line-height\`, \`-height\`, \`-padding-x\` and
+ * \`--mz-badge-xs-padding-y\`) are optional and fall back to these values.
+ */
+export const DefaultSizes: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      {sizes.map((size) => (
+        <Badge key={size} {...args} size={size}>
+          Size {size}
+        </Badge>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const size of sizes) {
+      const style = getComputedStyle(canvas.getByText(`Size ${size}`));
+      for (const [property, value] of Object.entries(defaultSizes[size])) {
+        await expect(style[property as keyof typeof defaultSizes.xs], `${size} ${property}`).toBe(value);
+      }
+    }
+  },
+};
+
+/**
+ * A theme changes each size through the optional size tokens, here inside a media query, as a
+ * theme makes the badges grow from the \`md\` breakpoint up (the query matches every width so
+ * the test runs at any viewport). The \`xs\` size has no fixed height: its vertical padding
+ * (\`--mz-badge-xs-padding-y\`) and line height set it.
+ */
+export const ThemedSizes: Story = {
+  render: (args) => (
+    <>
+      <style>{`@media (min-width: 0px) {
+  .badge-sizes-theme {
+    --mz-badge-xs-font-size: 0.75rem;
+    --mz-badge-xs-line-height: 1.5;
+    --mz-badge-xs-padding-x: 0.625rem;
+    --mz-badge-xs-padding-y: 0.25rem;
+    --mz-badge-sm-font-size: 0.875rem;
+    --mz-badge-sm-line-height: 1;
+    --mz-badge-sm-height: 1.5rem;
+    --mz-badge-sm-padding-x: 0.75rem;
+    --mz-badge-md-font-size: 1rem;
+    --mz-badge-md-height: 2rem;
+    --mz-badge-lg-font-size: 1.125rem;
+    --mz-badge-lg-padding-x: 1rem;
+  }
+}`}</style>
+      <div className="badge-sizes-theme flex items-center gap-3">
+        {sizes.map((size) => (
+          <Badge key={size} {...args} size={size}>
+            Size {size}
+          </Badge>
+        ))}
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const xs = getComputedStyle(canvas.getByText("Size xs"));
+    await expect(xs.fontSize).toBe("12px");
+    await expect(xs.lineHeight).toBe("18px");
+    await expect(xs.paddingLeft).toBe("10px");
+    await expect(xs.paddingTop).toBe("4px");
+    await expect(xs.height).toBe("26px");
+    const sm = getComputedStyle(canvas.getByText("Size sm"));
+    await expect(sm.fontSize).toBe("14px");
+    await expect(sm.lineHeight).toBe("14px");
+    await expect(sm.height).toBe("24px");
+    await expect(sm.paddingLeft).toBe("12px");
+    const md = getComputedStyle(canvas.getByText("Size md"));
+    await expect(md.fontSize).toBe("16px");
+    // Unset, the line height keeps the ratio of the size's semantic step (sm: 20px at 14px).
+    await expect(parseFloat(md.lineHeight)).toBeCloseTo(16 * (20 / 14), 2);
+    await expect(md.height).toBe("32px");
+    await expect(md.paddingLeft).toBe("10px");
+    const lg = getComputedStyle(canvas.getByText("Size lg"));
+    await expect(lg.fontSize).toBe("18px");
+    await expect(lg.paddingLeft).toBe("16px");
+    await expect(lg.height).toBe("28px");
+  },
+};
+
+/**
+ * \`surface\`: the surface background with the text and a border in the ink color
+ * (\`--mz-color-fg-default\`), for a white badge over a colored or photo background. It has a
+ * border by default (\`--mz-border-width-default\`), in every variant; \`dashed\` makes it
+ * dashed. It keeps the height of the other tones in every size.
+ */
+export const Surface: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-3 rounded-lg bg-primary-subtle p-3">
+      {sizes.map((size) => (
+        <div key={size} className="flex items-center gap-3">
+          <Badge {...args} size={size} variant="subtle">
+            Neutral {size}
+          </Badge>
+          {variants.map((variant) => (
+            <Badge key={variant} {...args} size={size} variant={variant} tone="surface">
+              Surface {variant} {size}
+            </Badge>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const size of sizes) {
+      const neutral = canvas.getByText(`Neutral ${size}`);
+      for (const variant of variants) {
+        const badge = canvas.getByText(`Surface ${variant} ${size}`);
+        const style = getComputedStyle(badge);
+        await expect(style.backgroundColor).toBe(colorOn(badge, "var(--mz-color-bg-surface)"));
+        await expect(style.color).toBe(colorOn(badge, "var(--mz-color-fg-default)"));
+        await expect(style.borderTopColor).toBe(style.color);
+        await expect(style.borderTopWidth).toBe("1px");
+        await expect(style.borderTopStyle).toBe(variant === "dashed" ? "dashed" : "solid");
+        await expect(badge.getBoundingClientRect().height).toBeCloseTo(neutral.getBoundingClientRect().height, 1);
+      }
+    }
+  },
+};
+
+/** The \`surface\` tone in dark mode, so axe also checks its dark colors. */
+export const SurfaceDark: Story = {
+  ...Surface,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await Surface.play?.(context);
+  },
+};
+
+/**
+ * A theme gives one tone its own border through \`--mz-badge-<tone>-border-color\` and
+ * \`--mz-badge-<tone>-border-width\` (solid and subtle variants), here a red 2px border on the
+ * \`danger\` badges only, and changes the surface border with \`--mz-badge-surface-border-*\`.
+ * Unset, a tone falls back to \`--mz-badge-border-color\` and \`--mz-badge-border-width\`. The
+ * \`xs\` padding gives up the tone's border width, so the height does not change.
+ */
+export const ToneBorders: Story = {
+  render: (args) => (
+    <>
+      <style>{`.badge-tone-borders {
+  --mz-badge-danger-border-color: var(--mz-color-danger-default);
+  --mz-badge-danger-border-width: 2px;
+  --mz-badge-surface-border-color: var(--mz-color-primary-text);
+  --mz-badge-surface-border-width: 3px;
+}`}</style>
+      <div className="badge-tone-borders flex flex-col gap-3">
+        {sizes.map((size) => (
+          <div key={size} className="flex items-center gap-3">
+            <Badge {...args} size={size} tone="neutral">
+              Neutral {size}
+            </Badge>
+            <Badge {...args} size={size} tone="danger">
+              Registered {size}
+            </Badge>
+            <Badge {...args} size={size} tone="danger" variant="solid">
+              Solid {size}
+            </Badge>
+            <Badge {...args} size={size} tone="danger" variant="dashed">
+              Dashed {size}
+            </Badge>
+            <Badge {...args} size={size} tone="surface">
+              Surface {size}
+            </Badge>
+          </div>
+        ))}
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    for (const size of sizes) {
+      const neutral = canvas.getByText(`Neutral ${size}`);
+      const height = neutral.getBoundingClientRect().height;
+      await expect(getComputedStyle(neutral).borderTopWidth).toBe("0px");
+      for (const label of ["Registered", "Solid"]) {
+        const badge = canvas.getByText(`${label} ${size}`);
+        const style = getComputedStyle(badge);
+        await expect(style.borderTopWidth).toBe("2px");
+        await expect(style.borderTopColor).toBe(colorOn(badge, "var(--mz-color-danger-default)"));
+        await expect(badge.getBoundingClientRect().height).toBeCloseTo(height, 1);
+      }
+      // The dashed badge keeps its own width and the tone's text color.
+      const dashed = getComputedStyle(canvas.getByText(`Dashed ${size}`));
+      await expect(dashed.borderTopWidth).toBe("1px");
+      await expect(dashed.borderTopColor).toBe(dashed.color);
+      const surface = canvas.getByText(`Surface ${size}`);
+      await expect(getComputedStyle(surface).borderTopWidth).toBe("3px");
+      await expect(getComputedStyle(surface).borderTopColor).toBe(colorOn(surface, "var(--mz-color-primary-text)"));
+      await expect(surface.getBoundingClientRect().height).toBeCloseTo(height, 1);
+    }
+  },
+};
+
+/**
+ * A theme set in a class of an area that changes the semantic tokens the new optional Badge tokens
+ * fall back to (text sizes and line heights, the grid unit, the default border width and the
+ * default text color). Every size and the \`surface\` tone follow the area.
+ */
+export const AreaThemeSizesAndSurface: Story = {
+  render: (args) => (
+    <>
+      <style>{`.badge-area-sizes {
+  --mz-font-size-2xs: 0.75rem;
+  --mz-font-line-height-2xs: 2;
+  --mz-font-size-base: 1.25rem;
+  --mz-spacing-base: 0.5rem;
+  --mz-border-width-default: 2px;
+  --mz-color-fg-default: var(--mz-color-danger-text);
+}`}</style>
+      <div className="badge-area-sizes flex items-center gap-3">
+        <Badge {...args} size="xs">
+          compact
+        </Badge>
+        <Badge {...args} size="lg">
+          large
+        </Badge>
+        <Badge {...args} tone="surface">
+          surface
+        </Badge>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const xs = getComputedStyle(canvas.getByText("compact"));
+    await expect(xs.fontSize).toBe("12px");
+    await expect(xs.lineHeight).toBe("24px");
+    await expect(xs.paddingLeft).toBe("16px");
+    await expect(xs.paddingTop).toBe("6px");
+    const lg = getComputedStyle(canvas.getByText("large"));
+    await expect(lg.fontSize).toBe("20px");
+    await expect(lg.height).toBe("56px");
+    await expect(lg.paddingLeft).toBe("24px");
+    const surfaceBadge = canvas.getByText("surface");
+    const surface = getComputedStyle(surfaceBadge);
+    await expect(surface.borderTopWidth).toBe("2px");
+    await expect(surface.borderTopColor).toBe(colorOn(surfaceBadge, "var(--mz-color-danger-text)"));
+    await expect(surface.color).toBe(surface.borderTopColor);
+  },
+};

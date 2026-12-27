@@ -18,10 +18,13 @@ const comboboxVariants = tv({
   extend: overlayList,
   slots: {
     // The visible box, styled like `Input`. The list is anchored to it and takes its width.
-    inputGroup: "inline-flex w-full cursor-text items-center rounded-[var(--mz-control-radius,var(--mz-radius-md))]",
+    inputGroup: [
+      "inline-flex w-full cursor-text items-center rounded-[var(--mz-control-radius,var(--mz-radius-md))] shadow-(--mz-control-shadow)",
+      "font-[number:var(--mz-control-combobox-font-weight,var(--mz-control-font-weight))]",
+    ],
     input: [
       "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none",
-      "placeholder:text-fg-muted disabled:cursor-not-allowed",
+      "placeholder:text-[color:var(--mz-control-placeholder-color,var(--mz-color-fg-muted))] disabled:cursor-not-allowed",
     ],
     adornment: [
       "flex shrink-0 items-center text-[color:var(--mz-control-adornment-color,var(--mz-color-fg-muted))] select-none",
@@ -190,7 +193,7 @@ export interface ComboboxInputProps
  * list. `ref` and native props go to the `<input>`; `className` goes to the visible box
  * that wraps it and its adornments, and that the list is anchored to.
  */
-function ComboboxInput({ size, startAdornment, endAdornment, className, ...props }: ComboboxInputProps) {
+function ComboboxInput({ size = "md", startAdornment, endAdornment, className, ...props }: ComboboxInputProps) {
   const sized = comboboxVariants({ size });
   return (
     <BaseAutocomplete.InputGroup

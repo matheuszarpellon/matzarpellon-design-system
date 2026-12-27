@@ -9,7 +9,8 @@ import { useFieldContext } from "../field/FieldContext";
 const checkboxVariants = tv({
   slots: {
     root: [
-      "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm align-middle",
+      // Box and mark sizes come from optional tokens (ADR 0032); the fallbacks are size-4 and size-3.
+      "inline-flex size-[var(--mz-checkbox-size,--spacing(4))] shrink-0 cursor-pointer items-center justify-center rounded-sm align-middle",
       // Checked and mixed fill the box with the primary color; invalid keeps its danger border.
       "data-checked:bg-primary data-checked:text-primary-fg data-checked:not-data-invalid:border-primary",
       "data-indeterminate:bg-primary data-indeterminate:text-primary-fg data-indeterminate:not-data-invalid:border-primary",
@@ -17,7 +18,7 @@ const checkboxVariants = tv({
       // A disabled Field.Label already dims everything it wraps; do not dim the box twice.
       "[label[data-disabled]_&]:opacity-100",
     ],
-    indicator: "flex size-full items-center justify-center [&_svg]:size-3",
+    indicator: "flex size-full items-center justify-center [&_svg]:size-[var(--mz-checkbox-icon-size,--spacing(3))]",
   },
 });
 

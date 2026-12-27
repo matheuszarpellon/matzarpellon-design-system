@@ -12,10 +12,28 @@
       "$description": "Inner space of the Alert, on every side. Defaults to 4 grid units (p-4). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
       "$extensions": { "com.matzarpellon": { "optional": true } }
     },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{alert.padding}",
+      "$description": "Inner space of the Alert, left and right. Defaults to --mz-alert-padding, so a theme can set every side there and change one axis here. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "{alert.padding}",
+      "$description": "Inner space of the Alert, top and bottom. Defaults to --mz-alert-padding, so a theme can set every side there and change one axis here. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
     "gap": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 3)",
       "$description": "Space between the Alert's icon and its content. Defaults to 3 grid units (gap-3). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "content-gap": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 1)",
+      "$description": "Space between the parts of the Alert's content (title, description and actions); with iconPlacement=\"title\", between the rows. Defaults to 1 grid unit (gap-1). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
       "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "font-size": {

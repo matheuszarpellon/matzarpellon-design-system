@@ -5,7 +5,7 @@ import { alertToneClasses, alertToneIcons, alertToneRoles, type AlertTone } from
 const alertVariants = tv({
   slots: {
     root: [
-      "rounded-[var(--mz-alert-radius,var(--mz-radius-md))] border-(length:--mz-border-width-default) p-[var(--mz-alert-padding,--spacing(4))] text-fg",
+      "rounded-[var(--mz-alert-radius,var(--mz-radius-md))] border-(length:--mz-border-width-default) px-[var(--mz-alert-padding-x,var(--mz-alert-padding,--spacing(4)))] py-[var(--mz-alert-padding-y,var(--mz-alert-padding,--spacing(4)))] text-fg",
       "text-[length:var(--mz-alert-font-size,var(--mz-font-size-sm))] leading-[var(--mz-alert-line-height,var(--mz-font-line-height-sm))]",
     ],
     // Any icon library works: every <svg> inside gets the same size.
@@ -39,13 +39,13 @@ const alertVariants = tv({
       // The icon in its own column, next to the whole content.
       start: {
         root: "flex items-start gap-[var(--mz-alert-gap,--spacing(3))]",
-        content: "flex min-w-0 flex-1 flex-col gap-1",
+        content: "flex min-w-0 flex-1 flex-col gap-[var(--mz-alert-content-gap,--spacing(1))]",
       },
       // The icon on the first line, next to the first part (the title); the other parts
       // take the full width below. The content box steps aside (display: contents), so its
       // parts are laid out by the root's grid.
       title: {
-        root: "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[var(--mz-alert-gap,--spacing(3))] gap-y-1",
+        root: "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[var(--mz-alert-gap,--spacing(3))] gap-y-[var(--mz-alert-content-gap,--spacing(1))]",
         content: "contents *:not-first:col-span-2",
       },
     },
