@@ -56,6 +56,14 @@
       "fg": { "$value": "{color.white}" },
       "subtle": { "$value": "{color.blue.50}" },
       "text": { "$value": "{color.blue.700}" }
+    },
+    "fill": {
+      "primary": { "$value": "{color.blue.600}", "$description": "Graphic fills (progress bars, chart marks). Each meets 3:1 non-text contrast against bg.muted." },
+      "neutral": { "$value": "{color.gray.500}" },
+      "info": { "$value": "{color.sky.700}" },
+      "success": { "$value": "{color.green.700}" },
+      "warning": { "$value": "{color.amber.700}" },
+      "danger": { "$value": "{color.red.600}" }
     }
   }
 }

@@ -360,6 +360,82 @@ export const Sizes: Story = {
   ),
 };
 
+const months = { "2026-10": "October 2026", "2026-11": "November 2026", "2026-12": "December 2026" };
+const cards = { all: "All cards", blue: "Blue card", gold: "Gold card" };
+
+/**
+ * `variant="pill"`: a rounded trigger only as wide as its value, for compact filters.
+ * It behaves like any other select.
+ */
+export const Pill: Story = {
+  args: { name: undefined, items: undefined },
+  render: (args) => (
+    <div className="flex w-96 flex-wrap items-center gap-2">
+      <Select.Root {...args} items={months} defaultValue="2026-12">
+        <Select.Trigger variant="pill" size="sm" aria-label="Month">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Content>
+          {Object.entries(months).map(([value, label]) => (
+            <Select.Item key={value} value={value}>
+              {label}
+            </Select.Item>
+          ))}
+        </Select.Content>
+      </Select.Root>
+      <Select.Root items={cards} defaultValue="all">
+        <Select.Trigger variant="pill" size="sm" aria-label="Card">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Content>
+          {Object.entries(cards).map(([value, label]) => (
+            <Select.Item key={value} value={value}>
+              {label}
+            </Select.Item>
+          ))}
+        </Select.Content>
+      </Select.Root>
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const month = canvas.getByRole("combobox", { name: "Month" });
+    await expect(month).toHaveTextContent("December 2026");
+    await expect(month).toHaveClass("rounded-full");
+    await expect(month).not.toHaveClass("rounded-md");
+    // As wide as its value, not as its container.
+    const container = month.parentElement!.getBoundingClientRect().width;
+    await expect(month.getBoundingClientRect().width).toBeLessThan(container / 2);
+
+    month.focus();
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("listbox");
+    await userEvent.keyboard("{ArrowUp}{Enter}");
+    await waitFor(() => expect(queryListbox()).toBeNull());
+    await expect(month).toHaveTextContent("November 2026");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-11", expect.anything());
+    await expect(month).toHaveFocus();
+  },
+};
+
+/** The pill triggers in dark mode, so axe also checks the dark colors. */
+export const PillDarkMode: Story = {
+  ...Pill,
+  globals: { theme: "dark" },
+  play: async ({ canvas }) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await expect(canvas.getByRole("combobox", { name: "Card" })).toHaveTextContent("All cards");
+  },
+};
+
+/** Without `variant`, the trigger keeps the `Input` look and fills its container. */
+export const DefaultVariantUnchanged: Story = {
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Fruit" });
+    await expect(trigger).toHaveClass("rounded-md", "w-full");
+    await expect(trigger).not.toHaveClass("rounded-full");
+  },
+};
+
 const onSubmit = fn();
 
 /** Submits the selected value with a native form, through `name`. */

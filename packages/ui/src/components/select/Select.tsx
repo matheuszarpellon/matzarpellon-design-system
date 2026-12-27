@@ -50,9 +50,16 @@ const selectVariants = tv({
       md: { trigger: "gap-2 px-3" },
       lg: { trigger: "gap-2 px-4", icon: "[&_svg]:size-5" },
     },
+    variant: {
+      default: {},
+      // A compact, rounded trigger for filters ("month", "card"): as wide as its value,
+      // not as wide as its container.
+      pill: { trigger: "w-auto max-w-full rounded-full font-medium" },
+    },
   },
   defaultVariants: {
     size: "md",
+    variant: "default",
   },
 });
 
@@ -100,16 +107,29 @@ export interface SelectTriggerProps
    * @default <ChevronDown />
    */
   icon?: ReactNode;
+  /**
+   * Height, padding and text size, matching `Input` and `Button`.
+   * @default "md"
+   */
+  size?: VariantProps<typeof selectVariants>["size"];
+  /**
+   * Shape of the trigger. `"default"` fills its container like an `Input`; `"pill"` is
+   * rounded and only as wide as its value, for compact filters such as a month or a card.
+   * The behavior is the same.
+   * @default "default"
+   */
+  variant?: VariantProps<typeof selectVariants>["variant"];
   /** Extra classes, merged with the default classes (consumer wins on conflicts). */
   className?: string;
 }
 
 /**
- * The button that opens the list (`role="combobox"`), styled like an `Input`. Put a
- * `Select.Value` inside it. `ref`, `className` and native props go to the `<button>`.
+ * The button that opens the list (`role="combobox"`), styled like an `Input` (or as a
+ * rounded pill with `variant="pill"`). Put a `Select.Value` inside it. `ref`, `className`
+ * and native props go to the `<button>`.
  */
-function SelectTrigger({ size, icon = <ChevronDown />, className, children, ...props }: SelectTriggerProps) {
-  const sized = selectVariants({ size });
+function SelectTrigger({ size, variant, icon = <ChevronDown />, className, children, ...props }: SelectTriggerProps) {
+  const sized = selectVariants({ size, variant });
   return (
     <BaseSelect.Trigger
       className={controlVariants({ size, className: [sized.trigger(), className] })}

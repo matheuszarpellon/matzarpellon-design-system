@@ -25,6 +25,7 @@ const NON_TEXT = 3; // WCAG 1.4.11 — UI components and focus indicators
 
 const surfaces = ["bg-canvas", "bg-surface", "bg-surface-raised"];
 const statuses = ["primary", "danger", "success", "warning", "info"];
+const fills = ["neutral", ...statuses];
 
 /** [foreground, background, minimum ratio] using token names without the `mz-color-` prefix. */
 const pairs: Array<[string, string, number]> = [
@@ -38,6 +39,10 @@ const pairs: Array<[string, string, number]> = [
     ...statuses.map((s): [string, string, number] => [`${s}-text`, bg, TEXT]),
   ]),
   ["fg-default", "bg-muted", TEXT],
+  // Graphic fills (Progress bars and segments) sit on the bg-muted track or on a surface.
+  ...["bg-muted", ...surfaces].flatMap((bg) =>
+    fills.map((fill): [string, string, number] => [`fill-${fill}`, bg, NON_TEXT]),
+  ),
   ["fg-inverse", "bg-inverse", TEXT],
   ...statuses.flatMap((s): Array<[string, string, number]> => [
     [`${s}-fg`, `${s}-default`, TEXT],

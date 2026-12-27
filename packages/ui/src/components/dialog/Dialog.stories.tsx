@@ -419,7 +419,9 @@ export const WithSelectAndMenu: Story = {
     await userEvent.click(screen.getByRole("combobox", { name: "Permission" }));
     const option = await screen.findByRole("option", { name: "Can edit" });
     await waitFor(() => expect(isOnTop(option)).toBe(true));
-    await userEvent.keyboard("{ArrowDown}{Enter}");
+    // Pick the option directly: which option the keyboard highlights right after opening
+    // depends on timing, which made ArrowDown + Enter flaky on CI.
+    await userEvent.click(option);
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Permission" })).toHaveTextContent("Can edit"));
     await expect(dialog).toBeInTheDocument();
 

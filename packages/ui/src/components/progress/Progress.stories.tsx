@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef } from "react";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 import { reducedMotionDeclarations } from "../../test/reducedMotion";
-import { Progress } from "./Progress";
+import { Progress, progressTones, type ProgressSegment } from "./Progress";
 
 const meta = {
   title: "Feedback/Progress",
@@ -120,5 +120,185 @@ export const NativePropsAndClassName: Story = {
     await expect(progressRef.current).toBe(progress);
     await expect(progress).toHaveClass("w-40");
     await expect(progress).not.toHaveClass("w-full");
+  },
+};
+
+/* ------------------------------------------------------------------------------------ */
+/* Stacked: several parts of the same total.                                             */
+/* ------------------------------------------------------------------------------------ */
+
+const cardLimit: ProgressSegment[] = [
+  { value: 1200, tone: "danger", label: "Closed bill" },
+  { value: 800, tone: "warning", label: "Open bill" },
+  { value: 1000, tone: "info", label: "Future installments" },
+];
+
+const usd = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
+
+/** The track's segments, in order (the track is the first `aria-hidden` child of the group). */
+function segmentsOf(group: HTMLElement) {
+  const track = group.querySelector<HTMLElement>(".rounded-full")!;
+  return { track, segments: Array.from(track.querySelectorAll<HTMLElement>("[data-tone]")) };
+}
+
+/**
+ * `segments` splits the bar into parts of one total, such as a credit card limit. The
+ * outer element is a group named by `label`, and a visually hidden list reads each part.
+ */
+export const Stacked: Story = {
+  render: () => (
+    <div className="w-80">
+      <Progress label="Credit card limit" segments={cardLimit} max={5000} format={usd} locale="en-US" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole("group", { name: "Credit card limit" });
+    // No progressbar: Base UI's single value does not model parts.
+    await expect(canvas.queryByRole("progressbar")).toBeNull();
+    const items = within(group).getAllByRole("listitem");
+    await expect(items.map((item) => item.textContent)).toEqual([
+      "Closed bill: $1,200 of $5,000",
+      "Open bill: $800 of $5,000",
+      "Future installments: $1,000 of $5,000",
+    ]);
+    // Widths are proportional to value / (max - min).
+    const { track, segments } = segmentsOf(group);
+    const trackWidth = track.getBoundingClientRect().width;
+    const ratios = segments.map((segment) => segment.getBoundingClientRect().width / trackWidth);
+    await expect(ratios[0]).toBeCloseTo(0.24, 2);
+    await expect(ratios[1]).toBeCloseTo(0.16, 2);
+    await expect(ratios[2]).toBeCloseTo(0.2, 2);
+    // The bar is decorative: the list carries the values.
+    await expect(track).toHaveAttribute("aria-hidden", "true");
+  },
+};
+
+/** `showLegend` shows each part's color, label and value under the bar, and `showValue` the sum. */
+export const StackedWithLegend: Story = {
+  render: () => (
+    <div className="w-96">
+      <Progress
+        label="Credit card limit"
+        segments={cardLimit}
+        max={5000}
+        format={usd}
+        locale="en-US"
+        showValue
+        showLegend
+        getSegmentValueText={(formattedValue) => formattedValue}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole("group", { name: "Credit card limit" });
+    await expect(canvas.getByText("$3,000")).toBeVisible();
+    const items = within(group).getAllByRole("listitem");
+    await expect(items).toHaveLength(3);
+    await expect(items[0]).toBeVisible();
+    await expect(items[0]).toHaveTextContent("Closed bill: $1,200");
+    // `getSegmentValueText` replaced the default "… of $5,000".
+    await expect(canvas.queryByText(/of \$5,000/)).toBeNull();
+  },
+};
+
+/** Without `format`, each part is a percentage of the range. Parts past the end are cut off. */
+export const StackedPercentAndOverflow: Story = {
+  render: () => (
+    <div className="w-80">
+      <Progress
+        label="Storage"
+        locale="en-US"
+        showLegend
+        segments={[
+          { value: 70, tone: "primary", label: "Photos" },
+          { value: 50, tone: "neutral", label: "Other" },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole("group", { name: "Storage" });
+    await expect(within(group).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Photos: 70%",
+      "Other: 50%",
+    ]);
+    const { track, segments } = segmentsOf(group);
+    const trackWidth = track.getBoundingClientRect().width;
+    await expect(segments[0]!.getBoundingClientRect().width / trackWidth).toBeCloseTo(0.7, 2);
+    // Only 30% of the track was left for the second part.
+    await expect(segments[1]!.getBoundingClientRect().width / trackWidth).toBeCloseTo(0.3, 2);
+  },
+};
+
+/** Both sizes, every tone. */
+export const StackedSizes: Story = {
+  render: () => (
+    <div className="flex w-96 flex-col gap-6">
+      {(["sm", "md"] as const).map((size) => (
+        <Progress
+          key={size}
+          size={size}
+          label={`Size ${size}`}
+          locale="en-US"
+          showLegend
+          segments={progressTones.map((tone) => ({ value: 15, tone, label: tone }))}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const { track } = segmentsOf(canvas.getByRole("group", { name: "Size sm" }));
+    await expect(track.getBoundingClientRect().height).toBe(4);
+    const md = segmentsOf(canvas.getByRole("group", { name: "Size md" }));
+    await expect(md.track.getBoundingClientRect().height).toBe(8);
+    await expect(md.segments).toHaveLength(progressTones.length);
+  },
+};
+
+/** Stacked bar and legend in dark mode, so axe checks the dark colors. */
+export const StackedDarkMode: Story = {
+  globals: { theme: "dark" },
+  render: () => (
+    <div className="w-96 rounded-lg bg-canvas p-6">
+      <Progress label="Credit card limit" segments={cardLimit} max={5000} format={usd} locale="en-US" showLegend />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await expect(canvas.getByRole("group", { name: "Credit card limit" })).toBeVisible();
+  },
+};
+
+/** Segment widths animate, but not under reduced motion. */
+export const StackedReducedMotion: Story = {
+  render: () => (
+    <div className="w-80">
+      <Progress label="Credit card limit" segments={cardLimit} max={5000} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const { segments } = segmentsOf(canvas.getByRole("group", { name: "Credit card limit" }));
+    await expect(reducedMotionDeclarations(segments[0]!)["transition-property"]).toBe("none");
+  },
+};
+
+const stackedRef = createRef<HTMLDivElement>();
+
+/** Native props, `ref` and `className` reach the outer element in stacked mode too. */
+export const StackedNativeProps: Story = {
+  render: () => (
+    <Progress
+      ref={stackedRef}
+      aria-label="Budget"
+      data-testid="stacked"
+      className="w-40"
+      segments={[{ value: 30, tone: "success", label: "Spent" }]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole("group", { name: "Budget" });
+    await expect(stackedRef.current).toBe(group);
+    await expect(group).toHaveAttribute("data-testid", "stacked");
+    await expect(group).toHaveClass("w-40");
   },
 };
