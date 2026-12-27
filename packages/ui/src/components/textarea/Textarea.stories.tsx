@@ -284,3 +284,66 @@ export const WithoutSize: Story = {
     }
   },
 };
+
+/**
+ * Tokens próprios do `Textarea`: o peso (`--mz-control-textarea-font-weight`, que vale por cima
+ * de `--mz-control-font-weight`), a cor do placeholder e a sombra da caixa.
+ */
+export const ThemedKindTokens: Story = {
+  render: (args) => (
+    <Field.Root
+      className="w-72"
+      style={
+        {
+          "--mz-control-font-weight": "500",
+          "--mz-control-textarea-font-weight": "700",
+          "--mz-control-placeholder-color": "var(--mz-color-fg-default)",
+          "--mz-control-shadow": "3px 3px 0 var(--mz-color-fg-default)",
+        } as CSSProperties
+      }
+    >
+      <Field.Label>Message</Field.Label>
+      <Textarea {...args} />
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const textarea = canvas.getByRole("textbox", { name: "Message" });
+    const box = getComputedStyle(textarea);
+    await expect(box.fontWeight).toBe("700");
+    await expect(getComputedStyle(textarea, "::placeholder").color).toBe(box.color);
+    await expect(box.boxShadow.endsWith(`${box.color} 3px 3px 0px 0px`)).toBe(true);
+  },
+};
+
+/** Sem tema, o placeholder tem a cor apagada do texto e não há sombra, como antes. */
+export const DefaultPlaceholderAndShadow: Story = {
+  render: (args) => (
+    <Field.Root className="w-72">
+      <Field.Label>Message</Field.Label>
+      <Textarea {...args} />
+      <span data-testid="muted" className="text-fg-muted" />
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const textarea = canvas.getByRole("textbox", { name: "Message" });
+    await expect(getComputedStyle(textarea, "::placeholder").color).toBe(getComputedStyle(canvas.getByTestId("muted")).color);
+    await expect(getComputedStyle(textarea).boxShadow).toMatch(/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)*$/);
+  },
+};
+
+/** Um tema numa classe de uma área que muda a cor apagada chega ao placeholder. */
+export const PlaceholderAreaTheme: Story = {
+  render: (args) => (
+    <>
+      <style>{`.textarea-area-theme { --mz-color-fg-muted: var(--mz-color-fg-default); }`}</style>
+      <Field.Root className="textarea-area-theme w-72">
+        <Field.Label>Message</Field.Label>
+        <Textarea {...args} />
+      </Field.Root>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const textarea = canvas.getByRole("textbox", { name: "Message" });
+    await expect(getComputedStyle(textarea, "::placeholder").color).toBe(getComputedStyle(textarea).color);
+  },
+};

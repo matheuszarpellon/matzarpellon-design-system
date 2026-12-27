@@ -726,6 +726,8 @@ export const AreaTheme: Story = {
     await expect(box.paddingLeft).toBe("15px");
     await expect(box.fontSize).toBe("15px");
     await expect(getComputedStyle(input.previousElementSibling!).color).toBe(box.color);
+    // `--mz-control-placeholder-color` falls back to the muted color of the area.
+    await expect(getComputedStyle(input, "::placeholder").color).toBe(box.color);
   },
 };
 
@@ -753,5 +755,130 @@ export const WithoutSize: Story = {
     for (const property of ["height", "fontSize", "lineHeight", "paddingLeft", "gap"] as const) {
       await expect(box[property]).toBe(md[property]);
     }
+  },
+};
+
+/**
+ * O peso pode mudar por tipo de campo: `--mz-control-input-font-weight` no `Input` e
+ * `--mz-control-date-font-weight` nos campos de data e hora. Sem eles, vale
+ * `--mz-control-font-weight`; a data sem token próprio segue o peso do `Input`.
+ */
+export const FontWeightByKind: Story = {
+  render: () => (
+    <div className="flex w-72 flex-col gap-4">
+      <div className="flex flex-col gap-4" style={{ "--mz-control-font-weight": "500" } as CSSProperties}>
+        <Field.Root>
+          <Field.Label>Shared weight</Field.Label>
+          <Input name="shared" />
+        </Field.Root>
+      </div>
+      <div className="flex flex-col gap-4" style={{ "--mz-control-input-font-weight": "600" } as CSSProperties}>
+        <Field.Root>
+          <Field.Label>Input weight</Field.Label>
+          <Input name="text" />
+        </Field.Root>
+        <Field.Root>
+          <Field.Label>Date with input weight</Field.Label>
+          <Input name="date-input" type="date" />
+        </Field.Root>
+      </div>
+      <div
+        className="flex flex-col gap-4"
+        style={{ "--mz-control-input-font-weight": "600", "--mz-control-date-font-weight": "700" } as CSSProperties}
+      >
+        <Field.Root>
+          <Field.Label>Date weight</Field.Label>
+          <Input name="date" type="date" />
+        </Field.Root>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const weight = (name: string) => getComputedStyle(canvas.getByLabelText(name).parentElement!).fontWeight;
+    await expect(weight("Shared weight")).toBe("500");
+    await expect(weight("Input weight")).toBe("600");
+    await expect(weight("Date with input weight")).toBe("600");
+    await expect(weight("Date weight")).toBe("700");
+  },
+};
+
+/**
+ * Um tema muda a cor do placeholder (`--mz-control-placeholder-color`) e põe uma sombra na
+ * caixa (`--mz-control-shadow`), como a busca com sombra dura da Capivara Cósmica.
+ */
+export const ThemedPlaceholderAndShadow: Story = {
+  render: (args) => (
+    <div
+      className="w-72"
+      style={
+        {
+          "--mz-control-placeholder-color": "var(--mz-color-fg-default)",
+          "--mz-control-shadow": "3px 3px 0 var(--mz-color-fg-default)",
+        } as CSSProperties
+      }
+    >
+      <Field.Root>
+        <Field.Label>Search</Field.Label>
+        <Input {...args} name="query" type="search" placeholder="Search…" startAdornment={<Search />} />
+      </Field.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search" });
+    const box = getComputedStyle(input.parentElement!);
+    await expect(getComputedStyle(input, "::placeholder").color).toBe(box.color);
+    await expect(box.boxShadow.endsWith(`${box.color} 3px 3px 0px 0px`)).toBe(true);
+  },
+};
+
+/** Sem tema, o placeholder tem a cor apagada do texto e a caixa não tem sombra, como antes. */
+export const DefaultPlaceholderAndShadow: Story = {
+  render: (args) => (
+    <Field.Root className="w-72">
+      <Field.Label>Email</Field.Label>
+      <Input {...args} />
+      <span data-testid="muted" className="text-fg-muted" />
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "Email" });
+    const muted = getComputedStyle(canvas.getByTestId("muted")).color;
+    await expect(getComputedStyle(input, "::placeholder").color).toBe(muted);
+    await expect(getComputedStyle(input.parentElement!).boxShadow).toMatch(/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)*$/);
+  },
+};
+
+/**
+ * Os tokens de controle mudam numa media query, como o `md:` do Tailwind: os campos crescem
+ * no desktop sem `className`. Aqui a regra vale em qualquer largura (`min-width: 1px`), para o
+ * teste conferir que ela chega ao campo.
+ */
+export const ResponsiveTheme: Story = {
+  render: (args) => (
+    <>
+      <style>{`@media (min-width: 1px) {
+  .control-responsive-theme {
+    --mz-control-height-md: 2.75rem;
+    --mz-control-padding-x-md: 0.625rem;
+    --mz-control-font-size-md: 1rem;
+    --mz-control-radius: 0.625rem;
+    --mz-border-width-control: 2px;
+  }
+}`}</style>
+      <div className="control-responsive-theme w-72">
+        <Field.Root>
+          <Field.Label>Email</Field.Label>
+          <Input {...args} />
+        </Field.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const box = getComputedStyle(canvas.getByRole("textbox", { name: "Email" }).parentElement!);
+    await expect(box.height).toBe("44px");
+    await expect(box.paddingLeft).toBe("10px");
+    await expect(box.fontSize).toBe("16px");
+    await expect(box.borderTopLeftRadius).toBe("10px");
+    await expect(box.borderTopWidth).toBe("2px");
   },
 };

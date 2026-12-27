@@ -147,7 +147,8 @@ Nas tabelas, `-line-height` depois de um nome é o mesmo prefixo com outro final
 | `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
 | `--mz-card-shadow` | sombra transparente | Sombra do `Card` com contorno. O `Card` elevado continua com `--mz-shadow-md`. |
 | `--mz-carousel-indicator-border-width` | `0px` | Borda das bolinhas, contada dentro do tamanho delas. |
-| `--mz-control-font-weight` | `inherit` | Peso do valor dos campos. Por padrão, o do texto em volta, como antes. |
+| `--mz-control-font-weight` | `inherit` | Peso do valor dos campos. Por padrão, o do texto em volta, como antes. Os tokens de peso por tipo de campo (veja os opcionais) valem por cima dele. |
+| `--mz-control-shadow` | sombra transparente | Sombra da caixa dos campos de texto: `Input`, `Textarea`, `NativeSelect`, o gatilho do `Select` e o `Combobox`. O `Checkbox`, o `Radio` e o `Switch` não a leem. |
 | `--mz-dialog-max-width-lg` | `42rem` | Largura máxima do `Dialog` com `size="lg"`. |
 | `--mz-dialog-max-width-md` | `32rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="md"`. |
 | `--mz-dialog-max-width-sm` | `24rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="sm"`. |
@@ -313,6 +314,52 @@ Os tokens `--mz-control-*` mudam a forma de todos os campos de uma vez, sem `cla
 
 Repita os mesmos valores no bloco `[data-theme="system"]` do modo escuro, como nos exemplos acima.
 
+O peso pode mudar por tipo de campo: os selects e as datas em negrito, e o resto no peso do texto em volta. A cor do placeholder e a sombra da caixa também são tokens:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-control-select-font-weight: var(--mz-font-weight-bold);
+  --mz-control-date-font-weight: var(--mz-font-weight-bold);
+  --mz-control-placeholder-color: var(--mz-color-fg-muted);
+  --mz-control-shadow: 2px 2px 0 var(--mz-color-fg-default);
+}
+```
+
+#### Medidas que mudam no desktop (o `md:` do Tailwind)
+
+Os tamanhos `sm`, `md` e `lg` são pontos de partida, não limites: um tema chega a qualquer medida redefinindo os tokens de um tamanho. Para uma medida que muda a partir de uma largura de tela, como o `md:` de uma classe do Tailwind, redefina os tokens dentro de `@media (min-width: 48rem)` (o `md` do Tailwind; use a largura do seu breakpoint). Valem ali a altura, o espaço lateral e o tamanho do texto de cada `size`, o raio (`--mz-control-radius`) e a espessura da borda (`--mz-border-width-control`, que também muda a do `Checkbox`, do `Radio` e do `Switch`).
+
+Quando só um grupo de campos muda, ponha os tokens numa classe desse grupo, em vez do `:root`. Por exemplo, as datas de uma página com 48px de altura, texto de 15px no celular e 16px no desktop, e espaço lateral de 8px que vai a 10px; e os campos de uma tabela com raio de 10px no celular, 46px de altura que vão a 44px e borda de 2px no desktop:
+
+```css
+.campos-datas {
+  --mz-control-height-md: 3rem;
+  --mz-control-font-size-md: 0.9375rem;
+  --mz-control-padding-x-md: 0.5rem;
+}
+
+.campos-tabela {
+  --mz-control-radius: 0.625rem;
+  --mz-control-height-md: 2.875rem;
+}
+
+@media (min-width: 48rem) {
+  .campos-datas {
+    --mz-control-font-size-md: 1rem;
+    --mz-control-padding-x-md: 0.625rem;
+  }
+
+  .campos-tabela {
+    --mz-control-height-md: 2.75rem;
+    --mz-border-width-control: 2px;
+  }
+}
+```
+
+Os tokens de tamanho, de raio, de peso por tipo e de espaço lateral são opcionais, e a espessura da borda só é declarada no `:root`, então todos podem ser definidos só numa classe ou no `:root`, sem repetir nos blocos de modo. Os tokens de componente declarados no `tokens.css` (`--mz-control-font-weight` e `--mz-control-shadow`) e os de cor seguem a regra de sempre: no `:root`, defina-os também em cada bloco de modo; numa classe de uma área, basta a classe. Os tokens valem para o `size` escolhido: o campo sem `size` é o `md`.
+
 ### Tokens opcionais
 
 Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): não vêm declarados no `tokens.css`, e o componente os lê com o valor de hoje como reserva, `var(--mz-button-height-md, <altura de hoje>)`. Todo token de componente novo que aponta para um token semântico, direto ou num `calc()`, entra aqui. Enquanto o tema não os define, nada muda, e um tema numa classe de uma área que muda o semântico chega ao componente, porque a reserva é resolvida no próprio elemento. Como não são declarados de novo nos blocos de modo, o tema que usa um valor fixo pode defini-los só no `:root` (ou numa classe de uma área, ou dentro de um `@media`). Os de cor que apontam para um token semântico seguem a regra das cores: defina nos seletores de cada modo. Eles aparecem no `tokens.json` com o valor da reserva.
@@ -375,6 +422,12 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-control-adornment-color` | `var(--mz-color-fg-muted)` | Cor dos adornos do `Input` e do `Combobox` e da seta do `Select` e do `NativeSelect`. |
 | `--mz-control-adornment-cell-bg` | `var(--mz-color-bg-muted)` | Fundo do adorno em célula do `Input` (`adornmentVariant="cell"`). |
 | `--mz-control-adornment-cell-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do adorno em célula. |
+| `--mz-control-input-font-weight` | `var(--mz-control-font-weight)` | Peso do valor do `Input` (e dos campos de data e hora, se `--mz-control-date-font-weight` não estiver definido). |
+| `--mz-control-date-font-weight` | `var(--mz-control-input-font-weight)`, e então `var(--mz-control-font-weight)` | Peso do `Input` de data e hora (`type` `date`, `time`, `datetime-local`, `month` ou `week`). |
+| `--mz-control-textarea-font-weight` | `var(--mz-control-font-weight)` | Peso do valor do `Textarea`. |
+| `--mz-control-select-font-weight` | `var(--mz-control-font-weight)` | Peso do valor do `NativeSelect` e do gatilho do `Select`. O gatilho `variant="pill"` continua com o peso médio. |
+| `--mz-control-combobox-font-weight` | `var(--mz-control-font-weight)` | Peso do texto do `Combobox`. |
+| `--mz-control-placeholder-color` | `var(--mz-color-fg-muted)` | Cor do placeholder do `Input`, do `Textarea` e do `Combobox`, e do gatilho do `Select` enquanto mostra o placeholder. É cor: defina nos seletores de cada modo. |
 | `--mz-dialog-sheet-radius` | `var(--mz-dialog-radius)` | Raio dos cantos de cima da gaveta (`mobile="sheet"`), só abaixo do `breakpoint`. Acima dele, a gaveta é a janela centralizada, com `--mz-dialog-radius`. |
 | `--mz-dialog-gap` | `calc(var(--mz-spacing-base) * 4)` (16px) | Espaço entre as partes do `Dialog` e do `AlertDialog` (cabeçalho, conteúdo, rodapé). |
 | `--mz-dialog-padding-x` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo à esquerda e à direita do `Dialog` e do `AlertDialog`. O `Dialog.Content` com `padding="none"` não usa. |

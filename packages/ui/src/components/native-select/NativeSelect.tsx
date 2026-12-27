@@ -14,7 +14,11 @@ import { useFieldContext } from "../field/FieldContext";
  */
 const nativeSelectVariants = tv({
   slots: {
-    root: "relative inline-flex w-full items-center rounded-[var(--mz-control-radius,var(--mz-radius-md))]",
+    // The weight (shared with the Select trigger) and the shadow come from the `--mz-control-*` tokens.
+    root: [
+      "relative inline-flex w-full items-center rounded-[var(--mz-control-radius,var(--mz-radius-md))] shadow-(--mz-control-shadow)",
+      "font-[number:var(--mz-control-select-font-weight,var(--mz-control-font-weight))]",
+    ],
     select: [
       "size-full min-w-0 cursor-pointer truncate rounded-[inherit] bg-transparent text-inherit outline-none",
       "disabled:cursor-not-allowed",

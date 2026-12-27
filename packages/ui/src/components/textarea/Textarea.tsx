@@ -10,12 +10,14 @@ import { useFieldContext } from "../field/FieldContext";
  * The shared control states come from `controlVariants`, without its `size` (which
  * sets a fixed height). The sizes here only set the text size and the padding, so the
  * height follows `rows` and the user can still resize the textarea vertically. Radius,
- * inline padding, text size and weight come from the `--mz-control-*` tokens, as in `Input`.
+ * inline padding, text size, weight (`--mz-control-textarea-font-weight`), placeholder color and
+ * shadow come from the `--mz-control-*` tokens, as in `Input`.
  */
 const textareaVariants = tv({
   base: [
-    "block w-full resize-y rounded-[var(--mz-control-radius,var(--mz-radius-md))]",
-    "placeholder:text-fg-muted disabled:cursor-not-allowed disabled:resize-none",
+    "block w-full resize-y rounded-[var(--mz-control-radius,var(--mz-radius-md))] shadow-(--mz-control-shadow)",
+    "font-[number:var(--mz-control-textarea-font-weight,var(--mz-control-font-weight))]",
+    "placeholder:text-[color:var(--mz-control-placeholder-color,var(--mz-color-fg-muted))] disabled:cursor-not-allowed disabled:resize-none",
   ],
   variants: {
     size: {

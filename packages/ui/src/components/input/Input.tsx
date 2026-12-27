@@ -25,10 +25,15 @@ const cellPadding = {
 
 const inputVariants = tv({
   slots: {
-    root: "inline-flex w-full cursor-text items-center rounded-[var(--mz-control-radius,var(--mz-radius-md))]",
+    // The weight, placeholder color and shadow come from the `--mz-control-*` tokens (unset, the
+    // shared weight, the muted color and no shadow).
+    root: [
+      "inline-flex w-full cursor-text items-center rounded-[var(--mz-control-radius,var(--mz-radius-md))] shadow-(--mz-control-shadow)",
+      "font-[number:var(--mz-control-input-font-weight,var(--mz-control-font-weight))]",
+    ],
     input: [
       "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none",
-      "placeholder:text-fg-muted disabled:cursor-not-allowed",
+      "placeholder:text-[color:var(--mz-control-placeholder-color,var(--mz-color-fg-muted))] disabled:cursor-not-allowed",
     ],
     adornment: [
       "flex shrink-0 items-center text-[color:var(--mz-control-adornment-color,var(--mz-color-fg-muted))] select-none",
@@ -83,7 +88,7 @@ const inputVariants = tv({
     },
     /**
      * Date and time inputs (`date`, `time`, `datetime-local`, `month`, `week`), set from
-     * `type`. Two fixes:
+     * `type`. Their weight comes from `--mz-control-date-font-weight` (unset, the Input's). Two fixes:
      * - Chrome moves focus into the parts of the field (day, month, year and the calendar
      *   button), and with focus on the calendar button the input does not match
      *   `:focus-visible`, so the ring would disappear. The box shows the ring whenever
@@ -96,6 +101,7 @@ const inputVariants = tv({
     temporal: {
       true: {
         root: [
+          "font-[number:var(--mz-control-date-font-weight,var(--mz-control-input-font-weight,var(--mz-control-font-weight)))]",
           "has-[input:focus]:outline-(length:--mz-focus-ring-width) has-[input:focus]:outline-solid",
           "has-[input:focus]:outline-offset-(--mz-focus-ring-offset) has-[input:focus]:outline-border-focus",
         ],

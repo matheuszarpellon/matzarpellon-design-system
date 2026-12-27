@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Button } from "../button/Button";
 import { Field } from "../field/Field";
@@ -351,5 +351,64 @@ export const WithoutSize: Story = {
       await expect(box[property]).toBe(md[property]);
     }
     await expect(getComputedStyle(select).paddingLeft).toBe(getComputedStyle(mdSelect).paddingLeft);
+  },
+};
+
+/**
+ * O peso do valor tem token próprio dos selects (`--mz-control-select-font-weight`, o mesmo do
+ * `Select`), que vale por cima de `--mz-control-font-weight`. A caixa lê `--mz-control-shadow`.
+ */
+export const ThemedKindTokens: Story = {
+  render: (args) => (
+    <div className="flex w-72 flex-col gap-4">
+      <div style={{ "--mz-control-font-weight": "500" } as CSSProperties}>
+        <Field.Root>
+          <Field.Label>Shared weight</Field.Label>
+          <NativeSelect {...args}>
+            <FruitOptions />
+          </NativeSelect>
+        </Field.Root>
+      </div>
+      <div
+        style={
+          {
+            "--mz-control-font-weight": "500",
+            "--mz-control-select-font-weight": "700",
+            "--mz-control-shadow": "3px 3px 0 var(--mz-color-fg-default)",
+          } as CSSProperties
+        }
+      >
+        <Field.Root>
+          <Field.Label>Select weight</Field.Label>
+          <NativeSelect {...args}>
+            <FruitOptions />
+          </NativeSelect>
+        </Field.Root>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const shared = getComputedStyle(canvas.getByRole("combobox", { name: "Shared weight" }).parentElement!);
+    const box = getComputedStyle(canvas.getByRole("combobox", { name: "Select weight" }).parentElement!);
+    await expect(shared.fontWeight).toBe("500");
+    await expect(box.fontWeight).toBe("700");
+    await expect(box.boxShadow.endsWith(`${box.color} 3px 3px 0px 0px`)).toBe(true);
+  },
+};
+
+/** Sem tema, a caixa não tem sombra e o valor tem o peso do texto em volta, como antes. */
+export const DefaultKindTokens: Story = {
+  render: (args) => (
+    <Field.Root className="w-72 font-semibold">
+      <Field.Label>Fruit</Field.Label>
+      <NativeSelect {...args}>
+        <FruitOptions />
+      </NativeSelect>
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const box = getComputedStyle(canvas.getByRole("combobox", { name: "Fruit" }).parentElement!);
+    await expect(box.fontWeight).toBe("600");
+    await expect(box.boxShadow).toMatch(/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)*$/);
   },
 };

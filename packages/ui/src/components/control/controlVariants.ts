@@ -15,7 +15,9 @@ import { focusRing } from "./focusRing";
 export const controlVariants = tv({
   base: [
     "border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg transition-colors",
-    // `inherit` by default, so the value keeps the weight of the surrounding text.
+    // `inherit` by default, so the value keeps the weight of the surrounding text. The text
+    // controls replace it with their own token (`--mz-control-<kind>-font-weight`), which falls
+    // back to this one.
     "font-(--mz-control-font-weight)",
     // Checked boxes (Checkbox, Switch) keep their own border on hover.
     "not-data-disabled:not-data-readonly:not-data-invalid:not-data-checked:not-data-indeterminate:hover:border-border-hover",

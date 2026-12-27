@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { Field } from "../field/Field";
 import { reducedMotionDeclarations } from "../../test/reducedMotion";
@@ -564,5 +564,78 @@ export const WithoutSize: Story = {
     for (const property of ["height", "fontSize", "lineHeight", "paddingLeft", "gap"] as const) {
       await expect(box[property]).toBe(md[property]);
     }
+  },
+};
+
+function ThemedCombobox({ args, label }: { args: ComboboxRootProps; label: string }) {
+  return (
+    <Combobox.Root {...args} items={monsters}>
+      <Combobox.Input aria-label={label} placeholder="Search…" startAdornment={<Search />} />
+      <Combobox.Content>
+        <Combobox.List>{(monster: Monster) => <MonsterItem key={monster.value} monster={monster} />}</Combobox.List>
+      </Combobox.Content>
+    </Combobox.Root>
+  );
+}
+
+/**
+ * Tokens do campo: o peso próprio (`--mz-control-combobox-font-weight`, por cima de
+ * `--mz-control-font-weight`), a cor do placeholder e a sombra da caixa.
+ */
+export const ThemedKindTokens: Story = {
+  render: (args) => (
+    <div
+      className="w-80"
+      style={
+        {
+          "--mz-control-font-weight": "500",
+          "--mz-control-combobox-font-weight": "700",
+          "--mz-control-placeholder-color": "var(--mz-color-fg-default)",
+          "--mz-control-shadow": "3px 3px 0 var(--mz-color-fg-default)",
+        } as CSSProperties
+      }
+    >
+      <ThemedCombobox args={args} label="Search monsters" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("combobox", { name: "Search monsters" });
+    const box = getComputedStyle(input.parentElement!);
+    await expect(box.fontWeight).toBe("700");
+    await expect(getComputedStyle(input, "::placeholder").color).toBe(box.color);
+    await expect(box.boxShadow.endsWith(`${box.color} 3px 3px 0px 0px`)).toBe(true);
+  },
+};
+
+/** Sem tema, o placeholder tem a cor apagada, não há sombra e o peso é o do texto em volta. */
+export const DefaultKindTokens: Story = {
+  render: (args) => (
+    <div className="w-80 font-semibold">
+      <ThemedCombobox args={args} label="Search monsters" />
+      <span data-testid="muted" className="text-fg-muted" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("combobox", { name: "Search monsters" });
+    const box = getComputedStyle(input.parentElement!);
+    await expect(box.fontWeight).toBe("600");
+    await expect(getComputedStyle(input, "::placeholder").color).toBe(getComputedStyle(canvas.getByTestId("muted")).color);
+    await expect(box.boxShadow).toMatch(/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)*$/);
+  },
+};
+
+/** Um tema numa classe de uma área que muda a cor apagada chega ao placeholder. */
+export const PlaceholderAreaTheme: Story = {
+  render: (args) => (
+    <>
+      <style>{`.combobox-area-theme { --mz-color-fg-muted: var(--mz-color-fg-default); }`}</style>
+      <div className="combobox-area-theme w-80">
+        <ThemedCombobox args={args} label="Search monsters" />
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("combobox", { name: "Search monsters" });
+    await expect(getComputedStyle(input, "::placeholder").color).toBe(getComputedStyle(input.parentElement!).color);
   },
 };
