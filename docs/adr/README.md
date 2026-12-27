@@ -18,7 +18,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0012](0012-icons.md) | Ícones com lucide-react | Substituído por 0018 |
 | [0013](0013-motion.md) | Animações só com CSS | Aceito |
 | [0014](0014-typography-and-scale.md) | Tipografia neutra e escala de espaçamento | Aceito, ampliado por 0026 e 0028 |
-| [0015](0015-v1-scope.md) | Escopo de componentes da v1 | Aceito, ampliado por 0019, 0020, 0021, 0022, 0023, 0024 e 0027 |
+| [0015](0015-v1-scope.md) | Escopo de componentes da v1 | Aceito, ampliado por 0019, 0020, 0021, 0022, 0023, 0024, 0027, 0030 e 0031 |
 | [0016](0016-repository-ci-docs.md) | Repositório, CI e documentação publicada | Aceito |
 | [0017](0017-overlay-pattern.md) | Padrão de overlay: camada, animação e posicionamento | Aceito |
 | [0018](0018-lucide-dependency.md) | lucide-react como dependência do ui | Aceito |
@@ -33,6 +33,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0027](0027-scope-extension-app-shell.md) | Ampliação do escopo: navegação de app, barra de ações, seletor de mês e Progress empilhado | Aceito |
 | [0028](0028-theme-shape-tokens.md) | Tokens de forma do tema: borda, anel de foco, fonte de título, pesos e raios | Aceito |
 | [0029](0029-accent-colors.md) | Cores de destaque da marca: `accent`, `accent-2` e `accent-3` | Aceito |
+| [0030](0030-scope-extension-empty-state-error-summary.md) | Ampliação do escopo: EmptyState e ErrorSummary | Aceito |
 
 ## Modelo
 
