@@ -4,6 +4,61 @@
       "$type": "dimension",
       "$value": "{radius.lg}",
       "$description": "Corner radius of the Dialog and AlertDialog popups. Override it to round modal windows more than the cards and popovers that share --mz-radius-lg."
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 6)",
+      "$description": "Left and right padding of the Dialog and AlertDialog popups (24px by default, the same as p-6). Dialog.Content with padding=\"none\" ignores it."
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 6)",
+      "$description": "Top and bottom padding of the Dialog and AlertDialog popups (24px by default). The full screen Dialog adds the safe area insets to it."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 4)",
+      "$description": "Space between the parts of the Dialog and AlertDialog popups (header, content, footer). 16px by default, the same as gap-4."
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": "{shadow.lg}",
+      "$description": "Shadow of the Dialog and AlertDialog popups. Override it with any box-shadow, for example a hard offset shadow: 8px 8px 0 var(--mz-color-fg-default)."
+    },
+    "max-width-sm": {
+      "$type": "dimension",
+      "$value": "24rem",
+      "$description": "Maximum width of the sm Dialog and AlertDialog (384px, Tailwind's max-w-sm)."
+    },
+    "max-width-md": {
+      "$type": "dimension",
+      "$value": "32rem",
+      "$description": "Maximum width of the md Dialog and AlertDialog (512px, Tailwind's max-w-lg)."
+    },
+    "max-width-lg": {
+      "$type": "dimension",
+      "$value": "42rem",
+      "$description": "Maximum width of the lg Dialog (672px, Tailwind's max-w-2xl)."
+    },
+    "title-font-size": {
+      "$type": "dimension",
+      "$value": "{font.size.lg}",
+      "$description": "Font size of Dialog.Title and AlertDialog.Title. Set it together with --mz-dialog-title-line-height."
+    },
+    "title-line-height": {
+      "$type": "number",
+      "$value": "{font.line-height.lg}",
+      "$description": "Line height of Dialog.Title and AlertDialog.Title, the one of the lg font size by default."
+    },
+    "sheet-padding-top": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 6)",
+      "$description": "Top padding of the Dialog with mobile=\"sheet\", below its breakpoint (24px by default)."
+    },
+    "sheet-padding-bottom": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 6)",
+      "$description": "Bottom padding of the Dialog with mobile=\"sheet\", below its breakpoint (24px by default). The bottom safe area inset is added to it."
     }
   }
 }

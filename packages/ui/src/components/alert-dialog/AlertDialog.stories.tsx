@@ -391,3 +391,131 @@ export const DarkMode: Story = {
     await waitFor(() => expect(dialog).toBeVisible());
   },
 };
+
+/**
+ * By default the alert dialog has the spacing and title it always had, from the
+ * `--mz-dialog-*` component tokens it shares with `Dialog`: 24px of padding, 16px between
+ * parts and an 18px title on a 28px line.
+ */
+export const DefaultTokens: Story = {
+  args: { defaultOpen: true },
+  play: async () => {
+    const dialog = await screen.findByRole("alertdialog");
+    const style = getComputedStyle(dialog);
+    await expect(style.padding).toBe("24px");
+    await expect(style.rowGap).toBe("16px");
+    await expect(style.maxWidth).toBe("384px");
+    const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
+    await expect(heading.fontSize).toBe("18px");
+    await expect(heading.lineHeight).toBe("28px");
+  },
+};
+
+/**
+ * `initialFocus={true}` moves the focus to the first focusable element instead of
+ * Cancel. Here the footer is stacked with the action first, so the action gets the
+ * focus. Keep the default (Cancel) for destructive actions: with the focus on the action,
+ * Enter confirms right away.
+ */
+export const InitialFocusFirst: Story = {
+  render: (args) => (
+    <AlertDialog.Root {...args}>
+      <AlertDialog.Trigger render={<Button>Publish</Button>} />
+      <AlertDialog.Content initialFocus>
+        <AlertDialog.Header>
+          <AlertDialog.Title>Publish the product?</AlertDialog.Title>
+          <AlertDialog.Description>It shows up in the catalog right away.</AlertDialog.Description>
+        </AlertDialog.Header>
+        <AlertDialog.Footer layout="stacked">
+          <AlertDialog.Action variant="primary">Publish now</AlertDialog.Action>
+          <AlertDialog.Cancel />
+        </AlertDialog.Footer>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
+    await screen.findByRole("alertdialog", { name: "Publish the product?" });
+    const action = screen.getByRole("button", { name: "Publish now" });
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    await waitFor(() => expect(action).toHaveFocus());
+    // Stacked: both buttons as wide as the footer, the action above Cancel.
+    const footer = (action.parentElement as HTMLElement).getBoundingClientRect();
+    await expect(action.getBoundingClientRect().width).toBeCloseTo(footer.width, 0);
+    await expect(cancel.getBoundingClientRect().width).toBeCloseTo(footer.width, 0);
+    await expect(cancel.getBoundingClientRect().top).toBeGreaterThan(action.getBoundingClientRect().bottom - 1);
+    await userEvent.tab();
+    await expect(cancel).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(queryAlertDialog()).toBeNull());
+  },
+};
+
+/** An action that waits for a request and fails the first time, then succeeds. */
+function UnpublishDialog(props: AlertDialogRootProps) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [attempts, setAttempts] = useState(0);
+  return (
+    <AlertDialog.Root
+      {...props}
+      open={open}
+      onOpenChange={(nextOpen, details) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setError(null);
+        props.onOpenChange?.(nextOpen, details);
+      }}
+    >
+      <AlertDialog.Trigger render={<Button variant="danger">Unpublish</Button>} />
+      <AlertDialog.Content>
+        <AlertDialog.Header>
+          <AlertDialog.Title>Unpublish the product?</AlertDialog.Title>
+          <AlertDialog.Description>It leaves the catalog until you publish it again.</AlertDialog.Description>
+        </AlertDialog.Header>
+        {error != null && (
+          <p role="alert" className="text-sm text-danger-text">
+            {error}
+          </p>
+        )}
+        <AlertDialog.Footer>
+          <AlertDialog.Cancel />
+          <AlertDialog.Action
+            closeOnClick={false}
+            onClick={async () => {
+              await new Promise((resolve) => setTimeout(resolve, 10));
+              setAttempts((count) => count + 1);
+              if (attempts === 0) setError("Could not unpublish. Try again.");
+              else setOpen(false);
+            }}
+          >
+            Unpublish now
+          </AlertDialog.Action>
+        </AlertDialog.Footer>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
+  );
+}
+
+/**
+ * `closeOnClick={false}` keeps the alert dialog open after the action runs, for an action
+ * that waits for a request: on an error it stays open and shows it, and the parent closes
+ * it through `open` when the request succeeds.
+ */
+export const ActionCloseOnClickFalse: Story = {
+  render: (args) => <UnpublishDialog {...args} />,
+  play: async ({ args, canvas }) => {
+    const trigger = canvas.getByRole("button", { name: "Unpublish" });
+    await userEvent.click(trigger);
+    await screen.findByRole("alertdialog", { name: "Unpublish the product?" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Unpublish now" }));
+    await expect(await screen.findByRole("alert")).toHaveTextContent("Could not unpublish. Try again.");
+    await settle();
+    await expect(queryAlertDialog()).not.toBeNull();
+    await expect(args.onOpenChange).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole("button", { name: "Unpublish now" }));
+    await waitFor(() => expect(queryAlertDialog()).toBeNull());
+    await expect(trigger).toHaveFocus();
+  },
+};

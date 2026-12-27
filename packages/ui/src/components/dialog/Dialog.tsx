@@ -7,30 +7,39 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { IconButton } from "../icon-button/IconButton";
 import { overlayLayer, overlayMotion } from "../overlay/overlay";
 import { createPart, type PartProps } from "../../utils/createPart";
+import { createDialogFooter, type DialogFooterBaseProps, type DialogFooterLayout } from "./dialogFooter";
 
 const dialogVariants = tv({
   slots: {
     // The scrim dims the page in both modes; it sits on the overlay layer, under the popup.
     backdrop: ["fixed inset-0 bg-scrim", overlayLayer.overlay, overlayMotion({ kind: "fade" })],
     // `inset-4` + `m-auto` + `h-fit` centers the popup and keeps a gap to the viewport
-    // edges; the content scrolls when it is taller than the viewport.
+    // edges; the content scrolls when it is taller than the viewport. The radius, the
+    // shadow, the padding (see the `padding` variant), the gap and the maximum widths are
+    // component tokens, so a theme can change modal windows on their own.
     popup: [
-      "fixed inset-4 m-auto flex h-fit flex-col gap-4 overflow-y-auto",
-      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised p-6 text-fg shadow-lg",
+      "fixed inset-4 m-auto flex h-fit flex-col overflow-y-auto",
+      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised text-fg shadow-(--mz-dialog-shadow)",
       overlayLayer.modal,
       overlayMotion({ kind: "zoom" }),
     ],
     header: "flex flex-col gap-1.5 pr-8",
-    title: "font-display text-lg font-semibold text-fg",
+    title:
+      "font-display text-(length:--mz-dialog-title-font-size) leading-(--mz-dialog-title-line-height) font-semibold text-fg",
     description: "text-sm text-fg-muted",
-    footer: "flex flex-wrap items-center justify-end gap-2",
     close: "absolute top-4 right-4",
   },
   variants: {
     size: {
-      sm: { popup: "max-w-sm" },
-      md: { popup: "max-w-lg" },
-      lg: { popup: "max-w-2xl" },
+      sm: { popup: "max-w-(--mz-dialog-max-width-sm)" },
+      md: { popup: "max-w-(--mz-dialog-max-width-md)" },
+      lg: { popup: "max-w-(--mz-dialog-max-width-lg)" },
+    },
+    // `none` drops the padding and the gap (and the safe area insets of the sheet and the
+    // full screen layouts): the panel is only the surface, and its content sets the spacing.
+    padding: {
+      default: { popup: "gap-(--mz-dialog-gap) px-(--mz-dialog-padding-x) py-(--mz-dialog-padding-y)" },
+      none: { popup: "p-0" },
     },
     mobile: {
       dialog: {},
@@ -55,10 +64,17 @@ const dialogVariants = tv({
         popup: [
           "max-sm:inset-x-0 max-sm:bottom-0 max-sm:mx-0 max-sm:mt-auto max-sm:mb-0 max-sm:max-w-none",
           "max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0",
-          "max-sm:pb-[calc(var(--spacing)*6+env(safe-area-inset-bottom))]",
           "transition-[opacity,scale,translate] max-sm:data-starting-style:translate-y-full max-sm:data-ending-style:translate-y-full",
           "max-sm:data-starting-style:scale-100 max-sm:data-ending-style:scale-100",
         ],
+      },
+    },
+    {
+      mobile: "sheet",
+      breakpoint: "sm",
+      padding: "default",
+      class: {
+        popup: "max-sm:pt-(--mz-dialog-sheet-padding-top) max-sm:pb-[calc(var(--mz-dialog-sheet-padding-bottom)+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -68,10 +84,17 @@ const dialogVariants = tv({
         popup: [
           "max-md:inset-x-0 max-md:bottom-0 max-md:mx-0 max-md:mt-auto max-md:mb-0 max-md:max-w-none",
           "max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
-          "max-md:pb-[calc(var(--spacing)*6+env(safe-area-inset-bottom))]",
           "transition-[opacity,scale,translate] max-md:data-starting-style:translate-y-full max-md:data-ending-style:translate-y-full",
           "max-md:data-starting-style:scale-100 max-md:data-ending-style:scale-100",
         ],
+      },
+    },
+    {
+      mobile: "sheet",
+      breakpoint: "md",
+      padding: "default",
+      class: {
+        popup: "max-md:pt-(--mz-dialog-sheet-padding-top) max-md:pb-[calc(var(--mz-dialog-sheet-padding-bottom)+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -81,10 +104,17 @@ const dialogVariants = tv({
         popup: [
           "max-lg:inset-x-0 max-lg:bottom-0 max-lg:mx-0 max-lg:mt-auto max-lg:mb-0 max-lg:max-w-none",
           "max-lg:rounded-b-none max-lg:border-x-0 max-lg:border-b-0",
-          "max-lg:pb-[calc(var(--spacing)*6+env(safe-area-inset-bottom))]",
           "transition-[opacity,scale,translate] max-lg:data-starting-style:translate-y-full max-lg:data-ending-style:translate-y-full",
           "max-lg:data-starting-style:scale-100 max-lg:data-ending-style:scale-100",
         ],
+      },
+    },
+    {
+      mobile: "sheet",
+      breakpoint: "lg",
+      padding: "default",
+      class: {
+        popup: "max-lg:pt-(--mz-dialog-sheet-padding-top) max-lg:pb-[calc(var(--mz-dialog-sheet-padding-bottom)+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -93,10 +123,17 @@ const dialogVariants = tv({
       class: {
         popup: [
           "max-sm:inset-0 max-sm:m-0 max-sm:h-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0",
-          "max-sm:pt-[calc(var(--spacing)*6+env(safe-area-inset-top))] max-sm:pb-[calc(var(--spacing)*6+env(safe-area-inset-bottom))]",
           "transition-[opacity,scale,translate] max-sm:data-starting-style:translate-y-full max-sm:data-ending-style:translate-y-full",
           "max-sm:data-starting-style:scale-100 max-sm:data-ending-style:scale-100",
         ],
+      },
+    },
+    {
+      mobile: "fullscreen",
+      breakpoint: "sm",
+      padding: "default",
+      class: {
+        popup: "max-sm:pt-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-top))] max-sm:pb-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -105,10 +142,17 @@ const dialogVariants = tv({
       class: {
         popup: [
           "max-md:inset-0 max-md:m-0 max-md:h-full max-md:max-w-none max-md:rounded-none max-md:border-0",
-          "max-md:pt-[calc(var(--spacing)*6+env(safe-area-inset-top))] max-md:pb-[calc(var(--spacing)*6+env(safe-area-inset-bottom))]",
           "transition-[opacity,scale,translate] max-md:data-starting-style:translate-y-full max-md:data-ending-style:translate-y-full",
           "max-md:data-starting-style:scale-100 max-md:data-ending-style:scale-100",
         ],
+      },
+    },
+    {
+      mobile: "fullscreen",
+      breakpoint: "md",
+      padding: "default",
+      class: {
+        popup: "max-md:pt-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-top))] max-md:pb-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-bottom))]",
       },
     },
     {
@@ -117,15 +161,23 @@ const dialogVariants = tv({
       class: {
         popup: [
           "max-lg:inset-0 max-lg:m-0 max-lg:h-full max-lg:max-w-none max-lg:rounded-none max-lg:border-0",
-          "max-lg:pt-[calc(var(--spacing)*6+env(safe-area-inset-top))] max-lg:pb-[calc(var(--spacing)*6+env(safe-area-inset-bottom))]",
           "transition-[opacity,scale,translate] max-lg:data-starting-style:translate-y-full max-lg:data-ending-style:translate-y-full",
           "max-lg:data-starting-style:scale-100 max-lg:data-ending-style:scale-100",
         ],
       },
     },
+    {
+      mobile: "fullscreen",
+      breakpoint: "lg",
+      padding: "default",
+      class: {
+        popup: "max-lg:pt-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-top))] max-lg:pb-[calc(var(--mz-dialog-padding-y)+env(safe-area-inset-bottom))]",
+      },
+    },
   ],
   defaultVariants: {
     size: "md",
+    padding: "default",
     mobile: "dialog",
     breakpoint: "sm",
   },
@@ -134,6 +186,11 @@ const dialogVariants = tv({
 const styles = dialogVariants();
 
 export type DialogSize = NonNullable<VariantProps<typeof dialogVariants>["size"]>;
+
+/** The padding of the dialog panel: the `--mz-dialog-*` tokens, or none. */
+export type DialogPadding = NonNullable<VariantProps<typeof dialogVariants>["padding"]>;
+
+export type { DialogFooterLayout };
 
 /** How the dialog is laid out below its `breakpoint`. */
 export type DialogMobileLayout = NonNullable<VariantProps<typeof dialogVariants>["mobile"]>;
@@ -200,10 +257,22 @@ function DialogTrigger(props: DialogTriggerProps) {
 
 export interface DialogContentProps extends Omit<BaseDialog.Popup.Props, "className"> {
   /**
-   * Maximum width of the dialog. It never grows past the viewport, minus a gap.
+   * Maximum width of the dialog. It never grows past the viewport, minus a gap. The
+   * widths come from the `--mz-dialog-max-width-sm`, `-md` and `-lg` component tokens
+   * (24rem, 32rem and 42rem by default).
    * @default "md"
    */
   size?: DialogSize;
+  /**
+   * `default` pads the panel with the `--mz-dialog-padding-x` and `--mz-dialog-padding-y`
+   * tokens and spaces its parts with `--mz-dialog-gap` (the sheet uses
+   * `--mz-dialog-sheet-padding-top` and `-bottom`, and the sheet and full screen layouts
+   * add the safe area insets). `none` drops all of it, so the content can reach the edges
+   * of the panel, for example a colored band at the top of a full screen dialog; the
+   * content then sets its own spacing.
+   * @default "default"
+   */
+  padding?: DialogPadding;
   /**
    * The layout on screens narrower than `breakpoint`. `dialog` keeps the centered window;
    * `sheet` attaches the panel to the bottom edge, full width, sliding up (a bottom
@@ -250,6 +319,7 @@ export interface DialogContentProps extends Omit<BaseDialog.Popup.Props, "classN
  */
 function DialogContent({
   size,
+  padding,
   mobile,
   breakpoint,
   container,
@@ -260,7 +330,7 @@ function DialogContent({
   return (
     <BaseDialog.Portal container={container}>
       <BaseDialog.Backdrop className={styles.backdrop({ className: backdropClassName })} />
-      <BaseDialog.Popup {...props} className={dialogVariants({ size, mobile, breakpoint }).popup({ className })} />
+      <BaseDialog.Popup {...props} className={dialogVariants({ size, padding, mobile, breakpoint }).popup({ className })} />
     </BaseDialog.Portal>
   );
 }
@@ -301,13 +371,14 @@ export type DialogHeaderProps = PartProps<"div">;
 const DialogHeader = createPart("div", styles.header, "Dialog.Header");
 
 /** Props of `Dialog.Footer`. Renders a `<div>` by default. */
-export type DialogFooterProps = PartProps<"div">;
+export type DialogFooterProps = DialogFooterBaseProps;
 
 /**
- * The row of actions at the end of the dialog, aligned to the end and wrapping on narrow
- * screens. Put the main action last. Renders a `<div>`; `ref` and native props go to it.
+ * The actions at the end of the dialog. By default a row aligned to the end, wrapping on
+ * narrow screens: put the main action last. With `layout="stacked"`, the buttons are one
+ * under the other, full width. Renders a `<div>`; `ref` and native props go to it.
  */
-const DialogFooter = createPart("div", styles.footer, "Dialog.Footer");
+const DialogFooter = createDialogFooter("Dialog.Footer");
 
 export interface DialogCloseProps extends Omit<BaseDialog.Close.Props, "className"> {
   /**

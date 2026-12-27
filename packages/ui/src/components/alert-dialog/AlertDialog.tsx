@@ -6,27 +6,30 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { Button } from "../button/Button";
 import { overlayLayer, overlayMotion } from "../overlay/overlay";
 import { createPart, type PartProps } from "../../utils/createPart";
+import { createDialogFooter, type DialogFooterBaseProps } from "../dialog/dialogFooter";
 
 const alertDialogVariants = tv({
   slots: {
     // Same layers and motion as Dialog: the scrim on the overlay layer, the panel above it.
     backdrop: ["fixed inset-0 bg-scrim", overlayLayer.overlay, overlayMotion({ kind: "fade" })],
+    // The radius, shadow, padding, gap, maximum widths and title size are the Dialog's
+    // component tokens, so a theme changes both kinds of modal window at once.
     popup: [
-      "fixed inset-4 m-auto flex h-fit flex-col gap-4 overflow-y-auto",
-      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised p-6 text-fg shadow-lg",
+      "fixed inset-4 m-auto flex h-fit flex-col gap-(--mz-dialog-gap) overflow-y-auto",
+      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised px-(--mz-dialog-padding-x) py-(--mz-dialog-padding-y) text-fg shadow-(--mz-dialog-shadow)",
       overlayLayer.modal,
       overlayMotion({ kind: "zoom" }),
     ],
     // No close button in the corner, so the header needs no room for one.
     header: "flex flex-col gap-1.5",
-    title: "font-display text-lg font-semibold text-fg",
+    title:
+      "font-display text-(length:--mz-dialog-title-font-size) leading-(--mz-dialog-title-line-height) font-semibold text-fg",
     description: "text-sm text-fg-muted",
-    footer: "flex flex-wrap items-center justify-end gap-2",
   },
   variants: {
     size: {
-      sm: { popup: "max-w-sm" },
-      md: { popup: "max-w-lg" },
+      sm: { popup: "max-w-(--mz-dialog-max-width-sm)" },
+      md: { popup: "max-w-(--mz-dialog-max-width-md)" },
     },
   },
   defaultVariants: {
@@ -118,13 +121,19 @@ function AlertDialogTrigger(props: AlertDialogTriggerProps) {
 export interface AlertDialogContentProps extends Omit<BaseAlertDialog.Popup.Props, "className"> {
   /**
    * Maximum width of the alert dialog. It never grows past the viewport, minus a gap.
+   * The widths come from the `--mz-dialog-max-width-sm` and `-md` component tokens
+   * (24rem and 32rem by default), shared with `Dialog`.
    * @default "sm"
    */
   size?: AlertDialogSize;
   /**
    * The element that receives focus when the alert dialog opens. Defaults to
    * `AlertDialog.Cancel`, the safe choice, or to the first focusable element when there
-   * is no Cancel button.
+   * is no Cancel button. Pass `true` to focus the first focusable element even when
+   * there is a Cancel button (in a stacked footer with the action first, the action), or
+   * a ref to focus a given element.
+   * Moving the focus away from Cancel makes Enter confirm right away: keep the default
+   * for destructive actions.
    */
   initialFocus?: BaseAlertDialog.Popup.Props["initialFocus"];
   /**
@@ -208,14 +217,15 @@ export type AlertDialogHeaderProps = PartProps<"div">;
 const AlertDialogHeader = createPart("div", styles.header, "AlertDialog.Header");
 
 /** Props of `AlertDialog.Footer`. Renders a `<div>` by default. */
-export type AlertDialogFooterProps = PartProps<"div">;
+export type AlertDialogFooterProps = DialogFooterBaseProps;
 
 /**
- * The row with `AlertDialog.Cancel` and `AlertDialog.Action`, aligned to the end and
- * wrapping on narrow screens. Put the action last. Renders a `<div>`; `ref` and native
- * props go to it.
+ * Holds `AlertDialog.Cancel` and `AlertDialog.Action`. By default a row aligned to the
+ * end, wrapping on narrow screens: put the action last. With `layout="stacked"`, the
+ * buttons are one under the other, full width, in the order they are written. Renders a
+ * `<div>`; `ref` and native props go to it.
  */
-const AlertDialogFooter = createPart("div", styles.footer, "AlertDialog.Footer");
+const AlertDialogFooter = createDialogFooter("AlertDialog.Footer");
 
 export interface AlertDialogCancelProps extends Omit<BaseAlertDialog.Close.Props, "className" | "ref"> {
   /**
@@ -273,9 +283,17 @@ export interface AlertDialogActionProps extends Omit<BaseAlertDialog.Close.Props
   /** The text of the button, such as "Delete". Required: the action has no default text. */
   children: ReactNode;
   /**
-   * Runs when the user confirms. The alert dialog closes right after, unless the handler
-   * calls `event.preventDefault()`, for example to keep it open while a request runs
-   * (then close it through the controlled `open` prop).
+   * Whether clicking the action closes the alert dialog after `onClick` runs. Set it to
+   * `false` when the action waits for something, such as a request: the alert dialog
+   * stays open (to show an error, for example) and the parent closes it through the
+   * controlled `open` prop when the action succeeds.
+   * @default true
+   */
+  closeOnClick?: boolean;
+  /**
+   * Runs when the user confirms. The alert dialog closes right after, unless
+   * `closeOnClick` is `false` or the handler calls `event.preventDefault()`, for example
+   * to keep it open while a request runs (then close it through the controlled `open` prop).
    */
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Replaces the default Button with any button, which keeps the same closing behaviour. */
@@ -286,15 +304,24 @@ export interface AlertDialogActionProps extends Omit<BaseAlertDialog.Close.Props
 
 /**
  * Confirms the action. A Button (`"danger"` by default) that runs `onClick` and then
- * closes the alert dialog, with the reason `"close-press"`. Call `event.preventDefault()`
- * in `onClick` to keep it open, for example while an async action runs, and close it
- * later through the controlled `open` prop. `ref` and native props go to the button.
+ * closes the alert dialog, with the reason `"close-press"`. With `closeOnClick={false}`,
+ * or with `event.preventDefault()` in `onClick`, it stays open, for example while an
+ * async action runs, and the parent closes it later through the controlled `open` prop.
+ * `ref` and native props go to the button.
  */
-function AlertDialogAction({ variant = "danger", children, onClick, render, className, ...props }: AlertDialogActionProps) {
+function AlertDialogAction({
+  variant = "danger",
+  closeOnClick = true,
+  children,
+  onClick,
+  render,
+  className,
+  ...props
+}: AlertDialogActionProps) {
   function handleClick(event: MouseEvent<HTMLButtonElement> & { preventBaseUIHandler?: () => void }) {
     onClick?.(event);
     // Skips Base UI's own click handler on Close, which would close the alert dialog.
-    if (event.defaultPrevented) event.preventBaseUIHandler?.();
+    if (!closeOnClick || event.defaultPrevented) event.preventBaseUIHandler?.();
   }
   if (render != null) {
     return (

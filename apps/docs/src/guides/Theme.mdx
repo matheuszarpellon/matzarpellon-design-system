@@ -144,7 +144,18 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
 | `--mz-card-shadow` | sombra transparente | Sombra do `Card` com contorno. O `Card` elevado continua com `--mz-shadow-md`. |
 | `--mz-carousel-indicator-border-width` | `0px` | Borda das bolinhas, contada dentro do tamanho delas. |
-| `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. |
+| `--mz-dialog-gap` | `calc(var(--mz-spacing-base) * 4)` (16px) | Espaço entre as partes do `Dialog` e do `AlertDialog` (cabeçalho, conteúdo, rodapé). |
+| `--mz-dialog-max-width-lg` | `42rem` | Largura máxima do `Dialog` com `size="lg"`. |
+| `--mz-dialog-max-width-md` | `32rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="md"`. |
+| `--mz-dialog-max-width-sm` | `24rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="sm"`. |
+| `--mz-dialog-padding-x` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo à esquerda e à direita do `Dialog` e do `AlertDialog`. O `Dialog.Content` com `padding="none"` não usa. |
+| `--mz-dialog-padding-y` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo em cima e embaixo do `Dialog` e do `AlertDialog`. A tela cheia soma as áreas seguras. |
+| `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. Na gaveta (`mobile="sheet"`), só os cantos de cima. |
+| `--mz-dialog-shadow` | `var(--mz-shadow-lg)` | Sombra do `Dialog` e do `AlertDialog`. Aceita qualquer `box-shadow`. |
+| `--mz-dialog-sheet-padding-bottom` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de baixo da gaveta, abaixo do `breakpoint`. A área segura de baixo é somada a ele. |
+| `--mz-dialog-sheet-padding-top` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de cima da gaveta, abaixo do `breakpoint`. |
+| `--mz-dialog-title-font-size` | `var(--mz-font-size-lg)` | Tamanho do `Dialog.Title` e do `AlertDialog.Title`. Defina junto com a altura de linha. |
+| `--mz-dialog-title-line-height` | `var(--mz-font-line-height-lg)` | Altura de linha do `Dialog.Title` e do `AlertDialog.Title`. |
 | `--mz-sortable-list-dragging-opacity` | `0.6` | Opacidade do item da `SortableList` enquanto é arrastado. |
 | `--mz-sortable-list-move-button-disabled-opacity` | `0.5` | Opacidade dos botões de mover da `SortableList` desligados (o "anterior" do primeiro item, o "próximo" do último). |
 
@@ -212,6 +223,40 @@ Uma sombra que usa uma cor semântica também vai nos seletores de cada modo. Po
 ```
 
 Apontar para outro token semântico, como acima, já acompanha o modo de cor. Com um valor próprio (um hex), defina um valor para o claro e outro para o escuro, como nas cores do tema global.
+
+Um token de componente também pode mudar com a largura da tela, numa media query. Por exemplo, janelas com recuo e título maiores a partir do `md`, uma sombra dura e a gaveta com mais espaço embaixo:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-dialog-padding-x: 18px;
+  --mz-dialog-padding-y: 20px;
+  --mz-dialog-gap: 12px;
+  --mz-dialog-shadow: 8px 8px 0 var(--mz-color-fg-default);
+  --mz-dialog-title-font-size: 28px;
+  --mz-dialog-title-line-height: 1.1;
+  --mz-dialog-sheet-padding-top: 22px;
+}
+
+@media (width >= 48rem) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --mz-dialog-padding-x: 20px;
+    --mz-dialog-padding-y: 22px;
+    --mz-dialog-title-font-size: 30px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --mz-dialog-shadow: 8px 8px 0 var(--mz-color-fg-default);
+  }
+}
+```
+
+O que não é token fica em props: o `breakpoint` da gaveta (`sm`, `md` ou `lg`) e o `padding="none"` no `Dialog.Content`, o `layout="stacked"` no rodapé e, no `AlertDialog`, o `initialFocus` e o `closeOnClick` da `Action`.
 
 ### Tokens opcionais
 
