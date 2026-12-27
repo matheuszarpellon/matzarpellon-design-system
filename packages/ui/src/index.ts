@@ -124,6 +124,14 @@ export {
   type DropdownMenuTriggerProps,
 } from "./components/dropdown-menu/DropdownMenu";
 export {
+  EmptyState,
+  type EmptyStateActionsProps,
+  type EmptyStateDescriptionProps,
+  type EmptyStateMediaProps,
+  type EmptyStateRootProps,
+  type EmptyStateTitleProps,
+} from "./components/empty-state/EmptyState";
+export {
   Field,
   type FieldDescriptionProps,
   type FieldErrorProps,
