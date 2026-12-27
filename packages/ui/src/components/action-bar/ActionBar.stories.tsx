@@ -25,7 +25,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvas }) => {
     const bar = canvas.getByTestId("action-bar");
-    await expect(bar).toHaveClass("border-t", "border-border", "bg-surface", "justify-end");
+    await expect(bar).toHaveClass("border-t-(length:--mz-border-width-divider)", "border-border", "bg-surface", "justify-end");
     // The bottom padding adds the device safe area to the spacing scale.
     await expect(bar.className).toContain("env(safe-area-inset-bottom)");
     await expect(canvas.getByRole("button", { name: "Cancel" })).toBeVisible();

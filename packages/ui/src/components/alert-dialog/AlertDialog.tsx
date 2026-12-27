@@ -13,7 +13,7 @@ const alertDialogVariants = tv({
     backdrop: ["fixed inset-0 bg-scrim", overlayLayer.overlay, overlayMotion({ kind: "fade" })],
     popup: [
       "fixed inset-4 m-auto flex h-fit flex-col gap-4 overflow-y-auto",
-      "rounded-(--mz-dialog-radius) border border-border bg-surface-raised p-6 text-fg shadow-lg",
+      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised p-6 text-fg shadow-lg",
       overlayLayer.modal,
       overlayMotion({ kind: "zoom" }),
     ],

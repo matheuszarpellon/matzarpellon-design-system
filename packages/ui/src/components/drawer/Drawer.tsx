@@ -37,25 +37,25 @@ const drawerVariants = tv({
     side: {
       left: {
         popup: [
-          "inset-y-0 left-0 h-full w-full border-r",
+          "inset-y-0 left-0 h-full w-full border-r-(length:--mz-border-width-default)",
           "data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
         ],
       },
       right: {
         popup: [
-          "inset-y-0 right-0 h-full w-full border-l",
+          "inset-y-0 right-0 h-full w-full border-l-(length:--mz-border-width-default)",
           "data-starting-style:translate-x-full data-ending-style:translate-x-full",
         ],
       },
       top: {
         popup: [
-          "inset-x-0 top-0 w-full border-b",
+          "inset-x-0 top-0 w-full border-b-(length:--mz-border-width-default)",
           "data-starting-style:-translate-y-full data-ending-style:-translate-y-full",
         ],
       },
       bottom: {
         popup: [
-          "inset-x-0 bottom-0 w-full border-t",
+          "inset-x-0 bottom-0 w-full border-t-(length:--mz-border-width-default)",
           "data-starting-style:translate-y-full data-ending-style:translate-y-full",
         ],
       },

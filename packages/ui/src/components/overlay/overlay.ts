@@ -174,7 +174,7 @@ export function overlayPositionerProps<T extends object>(consumerProps: T, compo
  */
 export const overlayList = tv({
   slots: {
-    popup: "rounded-md border border-border bg-surface-raised text-sm text-fg shadow-md outline-none",
+    popup: "rounded-md border-(length:--mz-border-width-default) border-border bg-surface-raised text-sm text-fg shadow-md outline-none",
     item: [
       "flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none",
       "data-highlighted:bg-muted",

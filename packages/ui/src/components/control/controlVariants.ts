@@ -14,7 +14,7 @@ import { focusRing } from "./focusRing";
  */
 export const controlVariants = tv({
   base: [
-    "border border-border-strong bg-surface text-fg transition-colors",
+    "border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg transition-colors",
     // Checked boxes (Checkbox, Switch) keep their own border on hover.
     "not-data-disabled:not-data-readonly:not-data-invalid:not-data-checked:not-data-indeterminate:hover:border-border-hover",
     focusRing,

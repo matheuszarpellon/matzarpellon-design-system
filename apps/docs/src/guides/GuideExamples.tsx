@@ -1,7 +1,8 @@
 // Live examples for the Theme and Dark mode guides. They render the real components,
 // so what the guides describe is what actually happens.
-import { Button, Field, Input } from "@matzarpellon/ui";
+import { Button, Card, Field, Input } from "@matzarpellon/ui";
 import type { ReactNode } from "react";
+import "./brand-bold.css";
 import "./brand-violet.css";
 
 type ThemeAttribute = "light" | "dark" | "system";
@@ -90,6 +91,41 @@ export function BrandExample() {
           <BrandSample brand />
         </ModeArea>
       ))}
+    </div>
+  );
+}
+
+function ShapeSample({ brand }: { brand: boolean }) {
+  return (
+    <div className={`flex flex-col gap-3 ${brand ? "brand-bold" : ""}`} data-testid={brand ? "bold" : "default"}>
+      <p className="text-sm text-fg-muted">{brand ? "Com .brand-bold" : "Tema padrão"}</p>
+      <Card.Root padding="sm">
+        <Card.Header>
+          <Card.Title>Novo produto</Card.Title>
+        </Card.Header>
+        <Card.Body className="flex flex-col gap-3">
+          <Field.Root>
+            <Field.Label>Nome</Field.Label>
+            <Input placeholder="Caneca" />
+          </Field.Root>
+        </Card.Body>
+        <Card.Footer>
+          <Button variant="secondary">Cancelar</Button>
+          <Button>Salvar</Button>
+        </Card.Footer>
+      </Card.Root>
+    </div>
+  );
+}
+
+/** The `.brand-bold` shape theme next to the default one. */
+export function ShapeExample() {
+  return (
+    <div className="my-6 grid gap-4 sm:grid-cols-2">
+      <ModeArea mode="light" label="formas do tema">
+        <ShapeSample brand={false} />
+        <ShapeSample brand />
+      </ModeArea>
     </div>
   );
 }

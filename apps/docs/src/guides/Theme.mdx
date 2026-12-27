@@ -1,6 +1,7 @@
 import { Meta, Source } from "@storybook/addon-docs/blocks";
-import { BrandExample } from "./GuideExamples";
+import { BrandExample, ShapeExample } from "./GuideExamples";
 import brandCss from "./brand-violet.css?raw";
+import shapeCss from "./brand-bold.css?raw";
 
 <Meta title="Guias/Tema" />
 
@@ -25,7 +26,7 @@ Um tema sobrescreve **só tokens semânticos** (e, quando preciso, os [tokens de
 
 ## Tema global
 
-Coloque o tema no CSS principal, depois do `styles.css`. Tokens que não dependem do modo (raio, fonte, espaçamento) vão no `:root`. As cores vão em cada modo, nos mesmos seletores que o MatZarpellon usa:
+Coloque o tema no CSS principal, depois do `styles.css`. Tokens que não dependem do modo (raio, fonte, espaçamento, espessura de borda, anel de foco) vão no `:root`. As cores vão em cada modo, nos mesmos seletores que o MatZarpellon usa:
 
 ```css
 @import "tailwindcss";
@@ -79,6 +80,21 @@ Os títulos dos componentes (`Dialog`, `AlertDialog`, `Drawer`, `Card`, `Popover
 ```
 
 Os títulos usam peso `semibold` ou `medium`. Se a fonte de título só tiver um peso (comum em fontes decorativas), o navegador engrossa as letras para imitar o peso pedido, e o resultado fica borrado. A propriedade `font-synthesis-weight: none` desliga esse negrito falso; no `:root`, ela vale para a página toda, o que é seguro quando a fonte de corpo tem todos os pesos usados. Se a fonte de corpo também não tiver, aplique a propriedade só aos títulos.
+
+## Forma: bordas, anel de foco, raios e pesos
+
+Além das cores, um tema muda a forma dos componentes com tokens que não dependem do modo de cor:
+
+- `--mz-border-width-default`, `--mz-border-width-divider` e `--mz-border-width-control`: a espessura das bordas de superfícies, divisórias e controles (veja [Bordas e foco](?path=/docs/tokens-bordas-e-foco--docs)).
+- `--mz-focus-ring-width` e `--mz-focus-ring-offset`: a largura e a distância do anel de foco. Com bordas grossas, engrosse o anel também, para ele continuar visível.
+- `--mz-font-family-display`: a fonte dos títulos.
+- Os tokens de componente de raio e de peso (abaixo).
+
+O tema de exemplo abaixo só mexe na forma. Ele aponta os tokens de componente para outros tokens semânticos (`--mz-radius-2xl`, `--mz-font-weight-black`), e não sobrescreve o `--mz-radius-md` nem os pesos: assim só os botões, os cards e as janelas mudam.
+
+<Source code={shapeCss} language="css" />
+
+<ShapeExample />
 
 ## Tokens de componente
 

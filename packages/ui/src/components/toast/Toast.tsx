@@ -19,7 +19,7 @@ const toastVariants = tv({
       // the heights of the toasts in front (`--toast-offset-y`) plus a gap per toast.
       "absolute right-0 bottom-0 w-full",
       "translate-y-[calc(var(--toast-offset-y)*-1-var(--toast-index)*var(--spacing)*3)]",
-      "flex items-start gap-3 rounded-md border border-border p-4 text-sm text-fg shadow-lg",
+      "flex items-start gap-3 rounded-md border-(length:--mz-border-width-default) border-border p-4 text-sm text-fg shadow-lg",
       focusRing,
       // Toasts over the limit stay mounted until the newer ones close, hidden from sight,
       // from the keyboard and from screen readers.

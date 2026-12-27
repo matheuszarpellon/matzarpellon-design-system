@@ -4,7 +4,7 @@ import { alertToneClasses, alertToneIcons, alertToneRoles, type AlertTone } from
 
 const alertVariants = tv({
   slots: {
-    root: "flex items-start gap-3 rounded-md border border-border p-4 text-sm text-fg",
+    root: "flex items-start gap-3 rounded-md border-(length:--mz-border-width-default) border-border p-4 text-sm text-fg",
     // Any icon library works: every <svg> inside gets the same size.
     icon: "inline-flex shrink-0 items-center [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
     content: "flex min-w-0 flex-1 flex-col gap-1",

@@ -20,7 +20,7 @@ const cardVariants = tv({
     variant: {
       // The border color is a component token, so a theme can make cards stand out more
       // than the dividers inside them. It defaults to the semantic `border` color.
-      outlined: { root: "border border-(--mz-card-border-color) bg-surface" },
+      outlined: { root: "border-(length:--mz-border-width-default) border-(--mz-card-border-color) bg-surface" },
       elevated: { root: "bg-surface-raised shadow-md" },
     },
     // The gap grows with the padding, so the spacing between parts stays in proportion.

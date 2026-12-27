@@ -64,6 +64,23 @@
     "3xl": { "$value": "1.5rem" },
     "full": { "$value": "9999px" }
   },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "default": {
+        "$value": "1px",
+        "$description": "Outline of a contained surface: Card, Dialog, AlertDialog, Drawer, Popover, menus and listboxes, Alert, Toast."
+      },
+      "divider": {
+        "$value": "1px",
+        "$description": "Lines that split items or regions: Table rows, Accordion items, the Tabs list, Separator, and the edges of Sidebar, BottomNav and ActionBar."
+      },
+      "control": {
+        "$value": "1px",
+        "$description": "Border of interactive controls: Input, Textarea, Select, Combobox, NativeSelect, FileInput, Checkbox, Radio, Switch, the bordered Button variants and ToggleGroup."
+      }
+    }
+  },
   "focus": {
     "ring": {
       "$type": "dimension",

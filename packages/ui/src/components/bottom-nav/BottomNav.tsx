@@ -10,7 +10,7 @@ const bottomNavVariants = tv({
   slots: {
     // The bottom padding keeps the items above the device's home indicator (safe area).
     // It needs `viewport-fit=cover` in the page's viewport meta tag to be non-zero.
-    root: "inset-x-0 bottom-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]",
+    root: "inset-x-0 bottom-0 border-t-(length:--mz-border-width-divider) border-border bg-surface pb-[env(safe-area-inset-bottom)]",
     list: "flex items-stretch gap-1 px-2 py-1",
     listItem: "flex min-w-0 flex-1",
     item: [

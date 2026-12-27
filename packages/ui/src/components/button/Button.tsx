@@ -31,17 +31,17 @@ export const buttonVariants = tv({
   variants: {
     variant: {
       primary: { root: "bg-primary text-primary-fg not-data-disabled:hover:bg-primary-hover" },
-      secondary: { root: "border border-border-strong bg-surface text-fg not-data-disabled:hover:bg-muted" },
+      secondary: { root: "border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg not-data-disabled:hover:bg-muted" },
       ghost: { root: "bg-transparent text-fg not-data-disabled:hover:bg-muted" },
       danger: { root: "bg-danger text-danger-fg not-data-disabled:hover:bg-danger-hover" },
       // Outlined in the status color. Border and text use the `*-text` token, which passes
       // 4.5:1 on every surface in both modes (so the border passes 3:1 too), and the hover
       // tints the fill with `*-subtle`, where the `*-text` color still passes 4.5:1.
       "primary-outline": {
-        root: "border border-primary-text bg-surface text-primary-text not-data-disabled:hover:bg-primary-subtle",
+        root: "border-(length:--mz-border-width-control) border-primary-text bg-surface text-primary-text not-data-disabled:hover:bg-primary-subtle",
       },
       "danger-outline": {
-        root: "border border-danger-text bg-surface text-danger-text not-data-disabled:hover:bg-danger-subtle",
+        root: "border-(length:--mz-border-width-control) border-danger-text bg-surface text-danger-text not-data-disabled:hover:bg-danger-subtle",
       },
     },
     size: {

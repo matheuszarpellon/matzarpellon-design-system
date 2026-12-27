@@ -99,9 +99,19 @@ export function utilitiesOf(token: Token): string[] {
     if (variable === "--default-transition-timing-function") return ["transition"];
     return [];
   });
-  // Categories without a Tailwind namespace: use the variable shorthand.
-  const shorthand: Record<string, string> = { "z-index": "z", "motion-duration": "duration" };
+  // Categories without a Tailwind namespace: use the variable shorthand. Lengths that share
+  // a utility with colors (`border-*`, `outline-*`) need the `length:` hint.
+  const shorthand: Record<string, string> = {
+    "z-index": "z",
+    "motion-duration": "duration",
+    "border-width": "border-(length:",
+    "focus-ring-width": "outline-(length:",
+    "focus-ring-offset": "outline-offset-(",
+  };
   const category = Object.keys(shorthand).find((prefix) => token.name.startsWith(`mz-${prefix}-`));
-  if (category) utilities.unshift(`${shorthand[category]}-(--${token.name})`);
+  if (category) {
+    const utility = shorthand[category] as string;
+    utilities.unshift(utility.endsWith("(") ? `${utility}--${token.name})` : `${utility}-(--${token.name})`);
+  }
   return [...new Set(utilities)];
 }
