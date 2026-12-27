@@ -8,11 +8,12 @@ import { IconButton } from "../icon-button/IconButton";
 import { overlayLayer, overlayMotion } from "../overlay/overlay";
 import { createPart, type PartProps } from "../../utils/createPart";
 import { createDialogFooter, type DialogFooterBaseProps, type DialogFooterLayout } from "./dialogFooter";
+import { dialogMotionDuration } from "./dialogMotion";
 
 const dialogVariants = tv({
   slots: {
     // The scrim dims the page in both modes; it sits on the overlay layer, under the popup.
-    backdrop: ["fixed inset-0 bg-scrim", overlayLayer.overlay, overlayMotion({ kind: "fade" })],
+    backdrop: ["fixed inset-0 bg-scrim", overlayLayer.overlay, overlayMotion({ kind: "fade" }), dialogMotionDuration],
     // `inset-4` + `m-auto` + `h-fit` centers the popup and keeps a gap to the viewport
     // edges; the content scrolls when it is taller than the viewport. The radius, the
     // shadow, the padding (see the `padding` variant), the gap and the maximum widths are
@@ -22,11 +23,15 @@ const dialogVariants = tv({
       "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised text-fg shadow-[shadow:var(--mz-dialog-shadow,var(--mz-shadow-lg))]",
       overlayLayer.modal,
       overlayMotion({ kind: "zoom" }),
+      dialogMotionDuration,
     ],
     header: "flex flex-col gap-1.5 pr-8",
     title:
       "font-display text-[length:var(--mz-dialog-title-font-size,var(--mz-font-size-lg))] leading-[var(--mz-dialog-title-line-height,var(--mz-font-line-height-lg))] font-semibold text-fg",
-    description: "text-sm text-fg-muted",
+    // The description's size, line height and color are optional tokens (ADR 0032), read
+    // with what it used before (text-sm text-fg-muted) as the fallback.
+    description:
+      "text-[length:var(--mz-dialog-description-font-size,var(--mz-font-size-sm))] leading-[var(--mz-dialog-description-line-height,var(--mz-font-line-height-sm))] text-[color:var(--mz-dialog-description-color,var(--mz-color-fg-muted))]",
     close: "absolute top-4 right-4",
   },
   variants: {
@@ -316,7 +321,8 @@ export interface DialogContentProps extends Omit<BaseDialog.Popup.Props, "classN
  * The dialog panel and the backdrop behind it, rendered in a portal above the page (the
  * modal z-index token, with the backdrop on the overlay token). The panel is a
  * `role="dialog"` named by `Dialog.Title` and described by `Dialog.Description`. Both
- * fade in and out with CSS, and not at all when the user prefers reduced motion.
+ * fade in and out with CSS for `--mz-dialog-motion-duration` (`0ms` turns it off), and not at
+ * all when the user prefers reduced motion.
  * With `mobile="sheet"` or `mobile="fullscreen"`, the panel becomes a bottom sheet or
  * a full screen panel on narrow screens (below `breakpoint`), with the same content.
  * `ref`, `className` and native props go to the panel.

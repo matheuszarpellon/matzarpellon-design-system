@@ -7,11 +7,12 @@ import { Button } from "../button/Button";
 import { overlayLayer, overlayMotion } from "../overlay/overlay";
 import { createPart, type PartProps } from "../../utils/createPart";
 import { createDialogFooter, type DialogFooterBaseProps } from "../dialog/dialogFooter";
+import { dialogMotionDuration } from "../dialog/dialogMotion";
 
 const alertDialogVariants = tv({
   slots: {
     // Same layers and motion as Dialog: the scrim on the overlay layer, the panel above it.
-    backdrop: ["fixed inset-0 bg-scrim", overlayLayer.overlay, overlayMotion({ kind: "fade" })],
+    backdrop: ["fixed inset-0 bg-scrim", overlayLayer.overlay, overlayMotion({ kind: "fade" }), dialogMotionDuration],
     // The radius, shadow, padding, gap, maximum widths and title size are the Dialog's
     // component tokens, so a theme changes both kinds of modal window at once.
     popup: [
@@ -19,12 +20,16 @@ const alertDialogVariants = tv({
       "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised px-[var(--mz-dialog-padding-x,--spacing(6))] py-[var(--mz-dialog-padding-y,--spacing(6))] text-fg shadow-[shadow:var(--mz-dialog-shadow,var(--mz-shadow-lg))]",
       overlayLayer.modal,
       overlayMotion({ kind: "zoom" }),
+      dialogMotionDuration,
     ],
     // No close button in the corner, so the header needs no room for one.
     header: "flex flex-col gap-1.5",
     title:
       "font-display text-[length:var(--mz-dialog-title-font-size,var(--mz-font-size-lg))] leading-[var(--mz-dialog-title-line-height,var(--mz-font-line-height-lg))] font-semibold text-fg",
-    description: "text-sm text-fg-muted",
+    // The description's size, line height and color are optional tokens (ADR 0032), read
+    // with what it used before (text-sm text-fg-muted) as the fallback.
+    description:
+      "text-[length:var(--mz-dialog-description-font-size,var(--mz-font-size-sm))] leading-[var(--mz-dialog-description-line-height,var(--mz-font-line-height-sm))] text-[color:var(--mz-dialog-description-color,var(--mz-color-fg-muted))]",
   },
   variants: {
     size: {
@@ -155,8 +160,9 @@ export interface AlertDialogContentProps extends Omit<BaseAlertDialog.Popup.Prop
  * The alert dialog panel and the backdrop behind it, rendered in a portal above the page
  * (the modal z-index token, with the backdrop on the overlay token). The panel is a
  * `role="alertdialog"` named by `AlertDialog.Title` and described by
- * `AlertDialog.Description`. Both fade in and out with CSS, and not at all when the user
- * prefers reduced motion. `ref`, `className` and native props go to the panel.
+ * `AlertDialog.Description`. Both fade in and out with CSS for `--mz-dialog-motion-duration`
+ * (`0ms` turns it off), and not at all when the user prefers reduced motion. `ref`,
+ * `className` and native props go to the panel.
  */
 function AlertDialogContent({
   size,
