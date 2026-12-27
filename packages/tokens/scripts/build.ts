@@ -97,11 +97,16 @@ function layerOf(filePath: string): Layer {
   return "foundation";
 }
 
-/** Keeps references as `var(--mz-*)` so themes can override a single layer. */
+/**
+ * Keeps references as `var(--mz-*)` so themes can override a single layer. A reference inside a
+ * longer value (`calc({spacing.base} * 4)`) becomes a `var()` too, so the value follows the token it
+ * is built from.
+ */
 function cssValueOf(token: TransformedToken): string {
   const original: unknown = token.original.$value;
-  const ref = typeof original === "string" && /^\{([^}]+)\}$/.exec(original);
-  if (ref && ref[1]) return `var(--${PREFIX}-${ref[1].replaceAll(".", "-")})`;
+  if (typeof original === "string" && /\{[^}]+\}/.test(original)) {
+    return original.replaceAll(/\{([^}]+)\}/g, (_, path: string) => `var(--${PREFIX}-${path.replaceAll(".", "-")})`);
+  }
   return String(token.$value);
 }
 

@@ -1,0 +1,34 @@
+{
+  "action-bar": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.bg.surface}",
+      "$description": "Background of the ActionBar. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "border-width": {
+      "$type": "dimension",
+      "$value": "{border.width.divider}",
+      "$description": "Width of the ActionBar's top border. Follows --mz-border-width-divider by default, so a theme can thicken the bar without thickening the table and list dividers. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 4)",
+      "$description": "Space at the left and right of the ActionBar. 16px by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 3)",
+      "$description": "Space above the actions and below them, before the device safe area. 12px by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 2)",
+      "$description": "Space between the actions of the ActionBar. 8px by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    }
+  }
+}

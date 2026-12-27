@@ -1,0 +1,105 @@
+{
+  "carousel": {
+    "arrow": {
+      "size": {
+        "$type": "dimension",
+        "$value": "calc({spacing.base} * 10)",
+        "$description": "Side of Carousel.Previous and Carousel.Next when no size prop is given. 40px by default, the md IconButton. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "icon-size": {
+        "$type": "dimension",
+        "$value": "calc({spacing.base} * 4)",
+        "$description": "Icon size of Carousel.Previous and Carousel.Next when no size prop is given. 16px by default, the md IconButton icon. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{button.radius}",
+        "$description": "Corner radius of Carousel.Previous and Carousel.Next. Optional (ADR 0032): not declared in tokens.css, the arrows fall back to the Button's radius of their size (--mz-button-radius-<size>, then --mz-button-radius); set it to var(--mz-radius-full) for round arrows.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "shadow": {
+        "$type": "shadow",
+        "$value": "{button.shadow}",
+        "$description": "Shadow of Carousel.Previous and Carousel.Next at rest. Optional (ADR 0032): not declared in tokens.css, the arrows fall back to the Button's shadow of their size (--mz-button-shadow-<size>, then --mz-button-shadow).",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "inset": {
+        "$type": "dimension",
+        "$value": "calc({spacing.base} * 2)",
+        "$description": "Distance from Carousel.Previous and Carousel.Next to the side edges of the carousel. 8px by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
+    },
+    "indicator": {
+      "target-size": {
+        "$type": "dimension",
+        "$value": "calc({spacing.base} * 6)",
+        "$description": "Side of each indicator button, the area that takes the click or tap. 24px by default (WCAG 2.2 target size); 44px is the touch target. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "width": {
+        "$type": "dimension",
+        "$value": "calc({spacing.base} * 2)",
+        "$description": "Width of the dot of an indicator that is not the current one. 8px by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "calc({spacing.base} * 2)",
+        "$description": "Height of every indicator dot. 8px by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "current-width": {
+        "$type": "dimension",
+        "$value": "calc({spacing.base} * 5)",
+        "$description": "Width of the dot of the current slide's indicator. 20px by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.full}",
+        "$description": "Corner radius of the indicator dots. A pill by default. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "0px",
+        "$description": "Border of the indicator dots, included in their size. 0px by default (no border)."
+      },
+      "border-color": {
+        "$type": "color",
+        "$value": "{color.border.strong}",
+        "$description": "Border color of the indicator dots, seen only when --mz-carousel-indicator-border-width is set. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{color.border.strong}",
+        "$description": "Fill of the dots that are not the current one. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "current-color": {
+        "$type": "color",
+        "$value": "{color.primary.default}",
+        "$description": "Fill of the current slide's dot. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
+    },
+    "play-pause": {
+      "shadow": {
+        "$type": "shadow",
+        "$value": "{button.shadow}",
+        "$description": "Shadow of Carousel.PlayPause at rest. Optional (ADR 0032): not declared in tokens.css, the button falls back to the Button's shadow of its size (--mz-button-shadow-<size>, then --mz-button-shadow).",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "active-shadow": {
+        "$type": "shadow",
+        "$value": "{button.active-shadow}",
+        "$description": "Shadow of Carousel.PlayPause while it is pressed. Optional (ADR 0032): not declared in tokens.css, the button falls back to --mz-button-active-shadow.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
+    }
+  }
+}
