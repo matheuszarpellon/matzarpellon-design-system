@@ -1,0 +1,63 @@
+{
+  "error-summary": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}",
+      "$description": "Corner radius of the ErrorSummary."
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 4)",
+      "$description": "Inner space of the ErrorSummary, left and right. Defaults to 4 grid units."
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 4)",
+      "$description": "Inner space of the ErrorSummary, top and bottom. Defaults to 4 grid units."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 3)",
+      "$description": "Space between the title, the description and the list. Defaults to 3 grid units (gap-3)."
+    },
+    "font-size": {
+      "$type": "dimension",
+      "$value": "{font.size.sm}",
+      "$description": "Text size of the description and the error links."
+    },
+    "line-height": {
+      "$type": "number",
+      "$value": "{font.line-height.sm}",
+      "$description": "Line height of the description and the error links, as a ratio to their text size."
+    },
+    "title": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.base}",
+        "$description": "Text size of ErrorSummary.Title."
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.base}",
+        "$description": "Line height of ErrorSummary.Title, as a ratio to its text size."
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.semibold}",
+        "$description": "Weight of ErrorSummary.Title."
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{color.fg.default}",
+        "$description": "Color of ErrorSummary.Title and its icon. Point it to var(--mz-color-danger-text) for a title in the danger tone."
+      }
+    },
+    "link": {
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.medium}",
+        "$description": "Weight of the error links (ErrorSummary.Item)."
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useRef, useState, type FormEvent } from "react";
+import { CircleAlert } from "lucide-react";
+import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
 import { Field } from "../field/Field";
@@ -182,12 +183,15 @@ export const RenderAndClassName: Story = {
   play: async ({ canvas }) => {
     const summary = canvas.getByTestId("summary");
     await expect(summary).toHaveClass("p-6");
-    await expect(summary).not.toHaveClass("p-4");
+    await expect(summary).not.toHaveClass("px-(--mz-error-summary-padding-x)", "py-(--mz-error-summary-padding-y)");
+    await expect(getComputedStyle(summary).paddingLeft).toBe("24px");
     // A custom id on the title still names the summary.
     await expect(summary).toHaveAttribute("aria-labelledby", "custom-title");
     const title = canvas.getByRole("heading", { name: "Check the form", level: 3 });
     await expect(title).toHaveClass("text-lg");
-    await expect(title).not.toHaveClass("text-base");
+    await expect(title).not.toHaveClass("text-(length:--mz-error-summary-title-font-size)");
+    // The project's text size brings its own line height.
+    await expect(getComputedStyle(title).lineHeight).toBe("28px");
     const link = canvas.getByRole("link", { name: "Pick a category" });
     await expect(link).toHaveClass("no-underline");
     await expect(link).not.toHaveClass("underline");
@@ -329,3 +333,99 @@ function RefProbe(props: ErrorSummaryRootProps) {
     </div>
   );
 }
+
+/** By default: 16px of padding, 12px of gap, a 6px radius, a bulleted list and a semibold title. */
+export const DefaultLayout: Story = {
+  play: async ({ canvas }) => {
+    const summary = canvas.getByRole("group");
+    const style = getComputedStyle(summary);
+    await expect(style.paddingTop).toBe("16px");
+    await expect(style.paddingLeft).toBe("16px");
+    await expect(style.rowGap).toBe("12px");
+    await expect(style.borderTopLeftRadius).toBe("6px");
+    await expect(style.fontSize).toBe("14px");
+    const title = getComputedStyle(canvas.getByRole("heading"));
+    await expect(title.fontSize).toBe("16px");
+    await expect(title.fontWeight).toBe("600");
+    await expect(title.color).toBe(style.color);
+    const list = canvas.getByRole("list");
+    await expect(getComputedStyle(list).listStyleType).toBe("disc");
+    await expect(list).not.toHaveAttribute("role");
+    await expect(getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement).fontWeight).toBe("500");
+  },
+};
+
+/**
+ * `icon` on the title shows an icon before it, and `variant="plain"` on the list shows
+ * the links without bullets. The list is still announced as a list, and the summary's
+ * name is still the title text.
+ */
+export const PlainListWithIcon: Story = {
+  render: (args: ErrorSummaryRootProps) => (
+    <ErrorSummary.Root {...args}>
+      <ErrorSummary.Title icon={<CircleAlert />}>2 required fields are missing</ErrorSummary.Title>
+      <ErrorSummary.List variant="plain">
+        <ErrorSummary.Item targetId="plain-name">Enter the product name</ErrorSummary.Item>
+        <ErrorSummary.Item targetId="plain-price">Enter the price</ErrorSummary.Item>
+      </ErrorSummary.List>
+    </ErrorSummary.Root>
+  ),
+  play: async ({ canvas }) => {
+    const summary = canvas.getByRole("group", { name: "2 required fields are missing" });
+    await expect(summary).toHaveFocus();
+    const icon = canvas.getByRole("heading").querySelector("svg");
+    await expect(icon).toHaveClass("lucide-circle-alert");
+    await expect(icon?.closest("[aria-hidden='true']")).not.toBeNull();
+    const list = canvas.getByRole("list");
+    await expect(getComputedStyle(list).listStyleType).toBe("none");
+    await expect(getComputedStyle(list).paddingInlineStart).toBe("0px");
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(2);
+  },
+};
+
+/**
+ * A theme changes the box, the title and the links with the `--mz-error-summary-*`
+ * tokens. Here: a tighter box with a larger radius, a title in the danger color and
+ * larger, extrabold links.
+ */
+export const Themed: Story = {
+  render: (args: ErrorSummaryRootProps) => (
+    <div
+      style={
+        {
+          "--mz-error-summary-radius": "0.875rem",
+          "--mz-error-summary-padding-x": "calc(var(--mz-spacing-base) * 3.5)",
+          "--mz-error-summary-padding-y": "calc(var(--mz-spacing-base) * 3)",
+          "--mz-error-summary-gap": "calc(var(--mz-spacing-base) * 1.5)",
+          "--mz-error-summary-font-size": "0.9375rem",
+          "--mz-error-summary-title-color": "var(--mz-color-danger-text)",
+          "--mz-error-summary-link-font-weight": "var(--mz-font-weight-extrabold)",
+        } as CSSProperties
+      }
+    >
+      <ErrorSummary.Root {...args}>
+        <ErrorSummary.Title icon={<CircleAlert />} render={<strong />}>
+          2 required fields are missing
+        </ErrorSummary.Title>
+        <ErrorSummary.List variant="plain">
+          <ErrorSummary.Item targetId="themed-name">Enter the product name</ErrorSummary.Item>
+          <ErrorSummary.Item targetId="themed-price">Enter the price</ErrorSummary.Item>
+        </ErrorSummary.List>
+      </ErrorSummary.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const summary = canvas.getByRole("group", { name: "2 required fields are missing" });
+    const style = getComputedStyle(summary);
+    await expect(style.borderTopLeftRadius).toBe("14px");
+    await expect(style.paddingLeft).toBe("14px");
+    await expect(style.paddingTop).toBe("12px");
+    await expect(style.rowGap).toBe("6px");
+    const title = canvas.getByText("2 required fields are missing").parentElement as HTMLElement;
+    await expect(title.tagName).toBe("STRONG");
+    await expect(getComputedStyle(title).color).toBe(getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement).color);
+    const link = getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement);
+    await expect(link.fontSize).toBe("15px");
+    await expect(link.fontWeight).toBe("800");
+  },
+};

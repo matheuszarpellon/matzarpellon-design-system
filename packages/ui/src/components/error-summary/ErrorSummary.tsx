@@ -11,6 +11,7 @@ import {
   useState,
   type ComponentPropsWithRef,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import { tv } from "tailwind-variants";
 import { createPart, type PartProps } from "../../utils/createPart";
@@ -18,15 +19,37 @@ import { focusRing } from "../control/focusRing";
 
 const errorSummaryVariants = tv({
   slots: {
-    root: ["flex flex-col gap-3 rounded-md border-(length:--mz-border-width-default) border-border-danger bg-surface p-4 text-sm text-fg", focusRing],
-    title: "text-base font-semibold text-fg",
-    description: "text-fg",
-    list: "flex list-disc flex-col gap-1 ps-5 marker:text-danger-text",
-    item: "",
-    link: [
-      "cursor-pointer rounded-sm font-medium text-danger-text underline underline-offset-2 hover:decoration-2",
+    root: [
+      "flex flex-col gap-(--mz-error-summary-gap) rounded-(--mz-error-summary-radius) border-(length:--mz-border-width-default) border-border-danger bg-surface text-fg",
+      "px-(--mz-error-summary-padding-x) py-(--mz-error-summary-padding-y) text-(length:--mz-error-summary-font-size) leading-(--mz-error-summary-line-height)",
       focusRing,
     ],
+    title: [
+      "text-(length:--mz-error-summary-title-font-size) leading-(--mz-error-summary-title-line-height)",
+      "font-(--mz-error-summary-title-font-weight) text-(--mz-error-summary-title-color)",
+    ],
+    // Only with an icon: the icon sits before the text, centered on its first line.
+    titleWithIcon: "flex items-start gap-2",
+    // Any icon library works: every <svg> inside gets the same size.
+    titleIcon: "inline-flex h-lh shrink-0 items-center [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
+    description: "text-fg",
+    list: "flex flex-col gap-1",
+    item: "",
+    link: [
+      "cursor-pointer rounded-sm font-(--mz-error-summary-link-font-weight) text-danger-text underline underline-offset-2 hover:decoration-2",
+      focusRing,
+    ],
+  },
+  variants: {
+    listVariant: {
+      // A bullet before each error, in the danger color.
+      bulleted: { list: "list-disc ps-5 marker:text-danger-text" },
+      // No bullets and no indent: the links stand on their own.
+      plain: { list: "list-none ps-0" },
+    },
+  },
+  defaultVariants: {
+    listVariant: "bulleted",
   },
 });
 
@@ -114,6 +137,12 @@ function ErrorSummaryRoot({ focusOnMount = true, className, render, ref, ...prop
 
 export interface ErrorSummaryTitleProps extends PartProps<"h2"> {
   /**
+   * Icon shown before the title, such as `<CircleAlert />` from lucide-react. Any icon
+   * component works. It takes the title's color and is hidden from screen readers, so
+   * the summary's name stays the title text. No icon by default.
+   */
+  icon?: ReactNode;
+  /**
    * Replaces the rendered element, keeping the title's styles and props. Use it to pick
    * the heading level that fits the page outline, for example `render={<h3 />}`.
    * @default <h2 />
@@ -125,7 +154,7 @@ export interface ErrorSummaryTitleProps extends PartProps<"h2"> {
  * The summary's title, such as "2 required fields are missing". It names the summary for
  * screen readers. Without children it reads "There is a problem".
  */
-function ErrorSummaryTitle({ id, children, className, render, ...props }: ErrorSummaryTitleProps) {
+function ErrorSummaryTitle({ id, icon, children, className, render, ...props }: ErrorSummaryTitleProps) {
   const { defaultTitleId, setTitleId } = useErrorSummaryContext("ErrorSummary.Title");
   const titleId = id ?? defaultTitleId;
 
@@ -134,10 +163,27 @@ function ErrorSummaryTitle({ id, children, className, render, ...props }: ErrorS
     return () => setTitleId(undefined);
   }, [titleId, setTitleId]);
 
+  const text = children ?? "There is a problem";
+  const hasIcon = icon != null && icon !== false;
+
   return useRender({
     render,
     defaultTagName: "h2",
-    props: { ...props, id: titleId, children: children ?? "There is a problem", className: styles.title({ className }) },
+    props: {
+      ...props,
+      id: titleId,
+      children: hasIcon ? (
+        <>
+          <span aria-hidden="true" className={styles.titleIcon()}>
+            {icon}
+          </span>
+          <span>{text}</span>
+        </>
+      ) : (
+        text
+      ),
+      className: styles.title({ className: hasIcon ? [styles.titleWithIcon(), className] : className }),
+    },
   });
 }
 
@@ -148,10 +194,29 @@ export type ErrorSummaryDescriptionProps = PartProps<"p">;
 const ErrorSummaryDescription = createPart("p", styles.description, "ErrorSummary.Description");
 
 /** Props of `ErrorSummary.List`. Renders a `<ul>` by default. */
-export type ErrorSummaryListProps = PartProps<"ul">;
+export interface ErrorSummaryListProps extends PartProps<"ul"> {
+  /**
+   * How the errors are listed. `bulleted` puts a bullet in the danger color before each
+   * one; `plain` shows the links on their own, without bullets or indent. Either way it
+   * stays a list, so screen readers announce how many errors there are.
+   * @default "bulleted"
+   */
+  variant?: "bulleted" | "plain";
+}
 
 /** The list of errors. Holds one `ErrorSummary.Item` per field with an error. */
-const ErrorSummaryList = createPart("ul", styles.list, "ErrorSummary.List");
+function ErrorSummaryList({ variant, className, render, ...props }: ErrorSummaryListProps) {
+  return useRender({
+    render,
+    defaultTagName: "ul",
+    props: {
+      // Safari drops the list semantics of a list without bullets; the explicit role keeps them.
+      ...(variant === "plain" ? { role: "list" } : {}),
+      ...props,
+      className: errorSummaryVariants({ listVariant: variant }).list({ className }),
+    },
+  });
+}
 
 export interface ErrorSummaryItemProps extends Omit<ComponentPropsWithRef<"a">, "className" | "href"> {
   /**

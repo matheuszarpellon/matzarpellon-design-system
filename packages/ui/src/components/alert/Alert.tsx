@@ -4,21 +4,59 @@ import { alertToneClasses, alertToneIcons, alertToneRoles, type AlertTone } from
 
 const alertVariants = tv({
   slots: {
-    root: "flex items-start gap-3 rounded-md border-(length:--mz-border-width-default) border-border p-4 text-sm text-fg",
+    root: [
+      "rounded-(--mz-alert-radius) border-(length:--mz-border-width-default) p-(--mz-alert-padding) text-fg",
+      "text-(length:--mz-alert-font-size) leading-(--mz-alert-line-height)",
+    ],
     // Any icon library works: every <svg> inside gets the same size.
     icon: "inline-flex shrink-0 items-center [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
-    content: "flex min-w-0 flex-1 flex-col gap-1",
-    title: "font-display font-medium",
+    content: "",
+    title: [
+      "font-(family-name:--mz-alert-title-font-family) text-(length:--mz-alert-title-font-size) font-(--mz-alert-title-font-weight)",
+      "in-data-[tone=info]:text-(--mz-alert-info-title-color) in-data-[tone=success]:text-(--mz-alert-success-title-color)",
+      "in-data-[tone=warning]:text-(--mz-alert-warning-title-color) in-data-[tone=danger]:text-(--mz-alert-danger-title-color)",
+    ],
     description: "",
     action: "flex shrink-0 items-center gap-2 self-center",
   },
   variants: {
-    tone: alertToneClasses,
+    tone: {
+      info: { root: "border-(--mz-alert-info-border-color) bg-(--mz-alert-info-bg)", icon: alertToneClasses.info.icon },
+      success: {
+        root: "border-(--mz-alert-success-border-color) bg-(--mz-alert-success-bg)",
+        icon: alertToneClasses.success.icon,
+      },
+      warning: {
+        root: "border-(--mz-alert-warning-border-color) bg-(--mz-alert-warning-bg)",
+        icon: alertToneClasses.warning.icon,
+      },
+      danger: {
+        root: "border-(--mz-alert-danger-border-color) bg-(--mz-alert-danger-bg)",
+        icon: alertToneClasses.danger.icon,
+      },
+    },
+    iconPlacement: {
+      // The icon in its own column, next to the whole content.
+      start: {
+        root: "flex items-start gap-(--mz-alert-gap)",
+        content: "flex min-w-0 flex-1 flex-col gap-1",
+      },
+      // The icon on the first line, next to the first part (the title); the other parts
+      // take the full width below. The content box steps aside (display: contents), so its
+      // parts are laid out by the root's grid.
+      title: {
+        root: "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-(--mz-alert-gap) gap-y-1",
+        content: "contents *:not-first:col-span-2",
+      },
+    },
   },
   defaultVariants: {
     tone: "info",
+    iconPlacement: "start",
   },
 });
+
+type AlertIconPlacement = "start" | "title";
 
 const styles = alertVariants();
 
@@ -36,6 +74,13 @@ export interface AlertRootProps extends Omit<ComponentPropsWithRef<"div">, "clas
    * `null` to show no icon. It is hidden from screen readers.
    */
   icon?: ReactNode;
+  /**
+   * Where the icon goes. `start` puts it in a column of its own, next to the whole
+   * content. `title` puts it on the first line, next to the first part (`Alert.Title`),
+   * with the description and the actions below, across the full width.
+   * @default "start"
+   */
+  iconPlacement?: AlertIconPlacement;
   /** Extra classes, merged with the default classes (consumer wins on conflicts). */
   className?: string;
 }
@@ -45,8 +90,15 @@ export interface AlertRootProps extends Omit<ComponentPropsWithRef<"div">, "clas
  * It is a live region, so screen readers announce it when it appears. For short
  * messages that come and go on their own, use Toast.
  */
-function AlertRoot({ tone = "info", icon, className, children, ...props }: AlertRootProps) {
-  const toneStyles = alertVariants({ tone });
+function AlertRoot({
+  tone = "info",
+  icon,
+  iconPlacement = "start",
+  className,
+  children,
+  ...props
+}: AlertRootProps) {
+  const toneStyles = alertVariants({ tone, iconPlacement });
   const DefaultIcon = alertToneIcons[tone];
   const shownIcon = icon === undefined ? <DefaultIcon /> : icon;
 

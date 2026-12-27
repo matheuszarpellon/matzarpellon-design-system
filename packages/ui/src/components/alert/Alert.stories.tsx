@@ -1,12 +1,22 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Rocket } from "lucide-react";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Button } from "../button/Button";
 import { Alert, type AlertRootProps } from "./Alert";
 import { alertTones } from "./alertTones";
 
 const onRetry = fn();
+
+/** The computed color of a `--mz-*` color token inside `element`. */
+function resolvedColor(element: HTMLElement, token: string) {
+  const probe = document.createElement("span");
+  probe.style.color = `var(${token})`;
+  element.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
 
 /** The decorative icon of an alert (its only <svg>). */
 function canvasIcon(alert: HTMLElement) {
@@ -209,7 +219,7 @@ export const ClassNameMerge: Story = {
   play: async ({ canvas }) => {
     const alert = canvas.getByRole("status");
     await expect(alert).toHaveClass("p-6");
-    await expect(alert).not.toHaveClass("p-4");
+    await expect(alert).not.toHaveClass("p-(--mz-alert-padding)");
     await expect(alert).toHaveAttribute("id", "notice");
   },
 };
@@ -233,3 +243,101 @@ function RefProbe(props: AlertRootProps) {
     </div>
   );
 }
+
+/** By default the icon has its own column, with 16px of padding, 12px of gap and a 6px radius. */
+export const DefaultLayout: Story = {
+  args: { tone: "danger" },
+  play: async ({ canvas }) => {
+    const alert = canvas.getByRole("alert");
+    const style = getComputedStyle(alert);
+    await expect(style.display).toBe("flex");
+    await expect(style.paddingTop).toBe("16px");
+    await expect(style.columnGap).toBe("12px");
+    await expect(style.borderTopLeftRadius).toBe("6px");
+    await expect(style.fontSize).toBe("14px");
+    const title = getComputedStyle(canvas.getByText("Heads up"));
+    await expect(title.fontWeight).toBe("500");
+    await expect(title.color).toBe(style.color);
+  },
+};
+
+/**
+ * `iconPlacement="title"` puts the icon on the first line, next to `Alert.Title`, and the
+ * description below it, across the full width.
+ */
+export const IconInTitle: Story = {
+  args: { tone: "danger", iconPlacement: "title" },
+  render: (args) => (
+    <Alert.Root {...args} className="w-96">
+      <Alert.Title>Payment failed</Alert.Title>
+      <Alert.Description>Check your card details and try again.</Alert.Description>
+      <Alert.Action>
+        <Button size="sm" variant="secondary">
+          Retry
+        </Button>
+      </Alert.Action>
+    </Alert.Root>
+  ),
+  play: async ({ canvas }) => {
+    const alert = canvas.getByRole("alert");
+    await expect(getComputedStyle(alert).display).toBe("grid");
+    const icon = canvasIcon(alert)?.parentElement as HTMLElement;
+    const title = canvas.getByText("Payment failed");
+    const description = canvas.getByText("Check your card details and try again.");
+    // The icon and the title share the first line; the description starts under the icon.
+    await expect(icon.getBoundingClientRect().right).toBeLessThan(title.getBoundingClientRect().left);
+    await expect(description.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom);
+    await expect(Math.round(description.getBoundingClientRect().left)).toBe(Math.round(icon.getBoundingClientRect().left));
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Retry" })).toHaveFocus();
+  },
+};
+
+/**
+ * A theme changes the radius, the padding, the text, the title and the colors of each
+ * tone with the `--mz-alert-*` tokens. Here: a white box with a border in the tone's
+ * color, the title in the body font and the tone's color, and larger text.
+ */
+export const Themed: Story = {
+  render: () => (
+    <div
+      className="flex w-96 flex-col gap-3"
+      style={
+        {
+          "--mz-alert-radius": "0.875rem",
+          "--mz-alert-gap": "calc(var(--mz-spacing-base) * 2)",
+          "--mz-alert-font-size": "0.9375rem",
+          "--mz-alert-line-height": "1.45",
+          "--mz-alert-title-font-family": "var(--mz-font-family-sans)",
+          "--mz-alert-title-font-size": "var(--mz-font-size-base)",
+          "--mz-alert-title-font-weight": "var(--mz-font-weight-extrabold)",
+          "--mz-alert-danger-bg": "var(--mz-color-bg-surface)",
+          "--mz-alert-danger-border-color": "var(--mz-color-border-danger)",
+          "--mz-alert-danger-title-color": "var(--mz-color-danger-text)",
+          "--mz-alert-success-border-color": "var(--mz-color-fg-default)",
+        } as CSSProperties
+      }
+    >
+      <Alert.Root tone="danger" iconPlacement="title">
+        <Alert.Title>Payment failed</Alert.Title>
+        <Alert.Description>Check your card details and try again.</Alert.Description>
+      </Alert.Root>
+      <Alert.Root tone="success" iconPlacement="title">
+        <Alert.Title>Import complete</Alert.Title>
+        <Alert.Description>128 contacts were added to your list.</Alert.Description>
+      </Alert.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const danger = canvas.getByRole("alert");
+    const style = getComputedStyle(danger);
+    await expect(style.borderTopLeftRadius).toBe("14px");
+    await expect(style.fontSize).toBe("15px");
+    await expect(style.backgroundColor).toBe(resolvedColor(danger, "--mz-color-bg-surface"));
+    await expect(style.borderTopColor).toBe(resolvedColor(danger, "--mz-color-border-danger"));
+    const title = getComputedStyle(canvas.getByText("Payment failed"));
+    await expect(title.color).toBe(resolvedColor(danger, "--mz-color-danger-text"));
+    await expect(title.fontSize).toBe("16px");
+    await expect(title.fontWeight).toBe("800");
+  },
+};
