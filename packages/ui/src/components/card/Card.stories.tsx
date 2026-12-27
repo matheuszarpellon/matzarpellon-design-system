@@ -261,6 +261,42 @@ export const TableToTheEdge: Story = {
 };
 
 /**
+ * `--mz-card-shadow` gives outlined cards a shadow, and a card rendered as a link
+ * (`render={<a href />}`) can move and change its shadow while pressed, with
+ * `--mz-card-active-translate` and `--mz-card-active-shadow`. All three have no effect by
+ * default; here a wrapper sets a hard offset shadow.
+ */
+export const ThemedShadow: Story = {
+  render: () => (
+    <div
+      className="flex gap-6 p-2"
+      style={
+        {
+          "--mz-card-shadow": "4px 4px 0 var(--mz-color-fg-default)",
+          "--mz-card-active-shadow": "1px 1px 0 var(--mz-color-fg-default)",
+          "--mz-card-active-translate": "2px",
+        } as React.CSSProperties
+      }
+    >
+      <Card.Root className="w-56" data-testid="plain">
+        <Card.Title>Plain card</Card.Title>
+        <Card.Description>A hard shadow from the token.</Card.Description>
+      </Card.Root>
+      <Card.Root className="w-56 no-underline" render={<a href="#product" />}>
+        <Card.Title>Card as a link</Card.Title>
+        <Card.Description>Moves while pressed.</Card.Description>
+      </Card.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(getComputedStyle(canvas.getByTestId("plain")).boxShadow).toContain("4px 4px 0px 0px");
+    const link = canvas.getByRole("link", { name: /Card as a link/ });
+    await expect(getComputedStyle(link).boxShadow).toContain("4px 4px 0px 0px");
+    await expect(getComputedStyle(link).translate).toBe("none");
+  },
+};
+
+/**
  * `--mz-card-border-color` is a component token: a theme can give cards a stronger
  * border than the dividers inside them. Here a wrapper sets it to the strong border
  * color, while the table rows keep the default divider color.

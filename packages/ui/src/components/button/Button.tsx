@@ -16,6 +16,11 @@ export const buttonVariants = tv({
       "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-(--mz-button-radius) whitespace-nowrap select-none",
       // Component tokens: a host project changes the weight and the radius of every button in one place.
       "font-(--mz-button-font-weight)",
+      // Component tokens: shadow at rest and the pressed state (move and shadow). They have
+      // no effect by default. The press is instant (only colors transition), so it is not
+      // motion for prefers-reduced-motion.
+      "shadow-(--mz-button-shadow)",
+      "not-data-disabled:active:translate-(--mz-button-active-translate) not-data-disabled:active:shadow-(--mz-button-active-shadow)",
       "transition-colors",
       focusRing,
       "data-disabled:cursor-not-allowed data-disabled:opacity-50",
@@ -43,6 +48,10 @@ export const buttonVariants = tv({
       "danger-outline": {
         root: "border-(length:--mz-border-width-control) border-danger-text bg-surface text-danger-text not-data-disabled:hover:bg-danger-subtle",
       },
+      // The theme's extra brand colors (ADR 0029), filled like `primary`.
+      accent: { root: "bg-accent text-accent-fg not-data-disabled:hover:bg-accent-hover" },
+      "accent-2": { root: "bg-accent-2 text-accent-2-fg not-data-disabled:hover:bg-accent-2-hover" },
+      "accent-3": { root: "bg-accent-3 text-accent-3-fg not-data-disabled:hover:bg-accent-3-hover" },
     },
     size: {
       sm: { root: "h-8 px-3 text-sm [&_svg]:size-4", content: "gap-1.5" },
@@ -78,8 +87,13 @@ export interface ButtonProps
    *   out from `secondary` without competing with a filled `primary`.
    * - `danger-outline`: outlined in the danger color, for a destructive action before
    *   its confirmation (the confirmation itself uses `danger`).
+   * - `accent`, `accent-2`, `accent-3`: filled with one of the theme's extra brand
+   *   colors (`--mz-color-accent-*`), for actions the brand sets apart from the
+   *   primary one.
    *
-   * The label weight comes from the `--mz-button-font-weight` component token.
+   * The label weight comes from the `--mz-button-font-weight` component token. The
+   * shadow and the pressed state come from `--mz-button-shadow`,
+   * `--mz-button-active-shadow` and `--mz-button-active-translate` (no effect by default).
    * @default "primary"
    */
   variant?: VariantProps<typeof buttonVariants>["variant"];

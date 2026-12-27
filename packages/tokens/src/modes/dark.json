@@ -57,6 +57,27 @@
       "subtle": { "$value": "{color.blue.950}" },
       "text": { "$value": "{color.blue.300}" }
     },
+    "accent": {
+      "default": { "$value": "{color.violet.600}" },
+      "hover": { "$value": "{color.violet.700}" },
+      "fg": { "$value": "{color.white}" },
+      "subtle": { "$value": "{color.violet.950}" },
+      "text": { "$value": "{color.violet.300}" }
+    },
+    "accent-2": {
+      "default": { "$value": "{color.teal.700}" },
+      "hover": { "$value": "{color.teal.800}" },
+      "fg": { "$value": "{color.white}" },
+      "subtle": { "$value": "{color.teal.950}" },
+      "text": { "$value": "{color.teal.300}" }
+    },
+    "accent-3": {
+      "default": { "$value": "{color.pink.700}" },
+      "hover": { "$value": "{color.pink.800}" },
+      "fg": { "$value": "{color.white}" },
+      "subtle": { "$value": "{color.pink.950}" },
+      "text": { "$value": "{color.pink.300}" }
+    },
     "fill": {
       "primary": { "$value": "{color.blue.400}" },
       "neutral": { "$value": "{color.gray.400}" },

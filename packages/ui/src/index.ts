@@ -230,6 +230,7 @@ export {
 } from "./components/toast/toastManager";
 export {
   ToggleGroup,
+  toggleGroupTones,
   type ToggleGroupItemProps,
   type ToggleGroupRootProps,
 } from "./components/toggle-group/ToggleGroup";

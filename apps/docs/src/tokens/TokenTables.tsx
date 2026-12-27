@@ -96,6 +96,9 @@ const roleLabels: Record<string, string> = {
   success: "Sucesso",
   warning: "Aviso",
   info: "Informação",
+  accent: "Destaque 1",
+  "accent-2": "Destaque 2",
+  "accent-3": "Destaque 3",
   fill: "Preenchimentos gráficos",
 };
 

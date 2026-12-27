@@ -1,8 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, LayoutGrid, List, Underline } from "lucide-react";
 import { createRef, useState } from "react";
-import { expect, fn, userEvent } from "storybook/test";
-import { ToggleGroup, type ToggleGroupRootProps } from "./ToggleGroup";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
+import { ToggleGroup, toggleGroupTones, type ToggleGroupRootProps } from "./ToggleGroup";
+
+/** The color an element with the given utility classes gets, to compare with an item state. */
+function colorOf(classes: string, property: "backgroundColor" | "color" | "borderTopColor") {
+  const probe = document.createElement("div");
+  probe.className = `border ${classes}`;
+  document.body.append(probe);
+  const value = getComputedStyle(probe)[property];
+  probe.remove();
+  return value;
+}
 
 const meta = {
   title: "Actions/ToggleGroup",
@@ -535,6 +545,88 @@ export const DarkMode: Story = {
   play: async ({ canvas }) => {
     const pressed = canvas.getAllByRole("button", { pressed: true });
     await expect(pressed).toHaveLength(4);
+  },
+};
+
+/**
+ * `tone` colors the pressed items: the soft fill and colored text of `primary` or of the
+ * theme's extra brand colors (`accent`, `accent-2`, `accent-3`), or `inverse`, the text
+ * color as the fill with light text on it.
+ */
+export const Tones: Story = {
+  args: { variant: "chip", "aria-label": "Size" },
+  render: (args) => (
+    <div className="flex flex-col items-start gap-3">
+      {toggleGroupTones.map((tone) => (
+        <ToggleGroup.Root key={tone} {...args} tone={tone} defaultValue={["m"]} aria-label={`Size ${tone}`}>
+          <ToggleGroup.Item value="s">S {tone}</ToggleGroup.Item>
+          <ToggleGroup.Item value="m">M {tone}</ToggleGroup.Item>
+          <ToggleGroup.Item value="l">L {tone}</ToggleGroup.Item>
+        </ToggleGroup.Root>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // Full class names (not built from parts), so Tailwind generates them for the probes.
+    const cases = [
+      { tone: "primary", bg: "bg-primary-subtle", fg: "text-primary-text", border: "border-primary-text" },
+      { tone: "accent", bg: "bg-accent-subtle", fg: "text-accent-text", border: "border-accent-text" },
+      { tone: "accent-2", bg: "bg-accent-2-subtle", fg: "text-accent-2-text", border: "border-accent-2-text" },
+      { tone: "accent-3", bg: "bg-accent-3-subtle", fg: "text-accent-3-text", border: "border-accent-3-text" },
+      { tone: "inverse", bg: "bg-inverse", fg: "text-fg-inverse", border: "border-inverse" },
+    ] as const;
+    for (const { tone, bg, fg, border } of cases) {
+      const pressed = getComputedStyle(canvas.getByRole("button", { name: `M ${tone}` }));
+      // Probed outside `waitFor`: a probe changes the DOM, which would run the callback again.
+      const expected = [colorOf(bg, "backgroundColor"), colorOf(fg, "color"), colorOf(border, "borderTopColor")];
+      // Colors transition, also when the story switches the color mode: wait for the end.
+      await waitFor(() =>
+        expect([pressed.backgroundColor, pressed.color, pressed.borderTopColor]).toEqual(expected),
+      );
+    }
+  },
+};
+
+/**
+ * `tone="inverse"` on every variant: pressing an item gives it the text color as the
+ * fill. On `segmented` a tone replaces the raised surface of the pressed item.
+ */
+export const InverseTone: Story = {
+  args: { tone: "inverse", defaultValue: ["grid"], onValueChange: fn(), "aria-label": "View" },
+  render: (args) => (
+    <div className="flex flex-col items-start gap-4">
+      {(["outline", "ghost", "segmented", "chip"] as const).map((variant) => (
+        <div key={variant}>{Default.render?.({ ...args, variant, "aria-label": `View ${variant}` }, {} as never)}</div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // Probed outside `waitFor`: a probe changes the DOM, which would run the callback again.
+    const inverse = colorOf("bg-inverse", "backgroundColor");
+    const inverseText = colorOf("text-fg-inverse", "color");
+    const pressed = canvas.getAllByRole("button", { pressed: true });
+    await expect(pressed).toHaveLength(4);
+    // Colors transition: wait for the end.
+    await waitFor(() => {
+      for (const button of pressed) {
+        expect(getComputedStyle(button).backgroundColor).toBe(inverse);
+        expect(getComputedStyle(button).color).toBe(inverseText);
+      }
+    });
+    const [list] = canvas.getAllByRole("button", { name: "List" });
+    await userEvent.click(list as HTMLElement);
+    await expect(list).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(getComputedStyle(list as HTMLElement).backgroundColor).toBe(inverse));
+  },
+};
+
+/** The tones in dark mode, so axe also checks the dark colors. */
+export const TonesDark: Story = {
+  ...Tones,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await Tones.play?.(context);
   },
 };
 

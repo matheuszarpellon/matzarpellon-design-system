@@ -6,12 +6,40 @@ import { createContext, useContext } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { focusRing } from "../control/focusRing";
 
-/** Hover and pressed colors shared by the `outline` and `ghost` variants. */
-const tintedItem = [
-  "not-data-disabled:hover:bg-muted not-data-disabled:hover:text-fg",
-  "data-pressed:bg-primary-subtle data-pressed:text-primary-text",
-  "not-data-disabled:data-pressed:hover:bg-primary-subtle not-data-disabled:data-pressed:hover:text-primary-text",
-];
+/** Hover color shared by the `outline` and `ghost` variants; `tone` sets the pressed colors. */
+const tintedItem = "not-data-disabled:hover:bg-muted not-data-disabled:hover:text-fg";
+
+/** The colors a pressed item can take (see `ToggleGroupRootProps["tone"]`). */
+export const toggleGroupTones = ["primary", "accent", "accent-2", "accent-3", "inverse"] as const;
+
+/**
+ * Pressed colors per tone, kept the same on hover. Full class names (not built from parts),
+ * so Tailwind finds them. `chip` also paints its border, so that border sets the pressed
+ * item apart without relying on the fill alone.
+ */
+const pressedClasses = {
+  primary: {
+    fill: "data-pressed:bg-primary-subtle data-pressed:text-primary-text not-data-disabled:data-pressed:hover:bg-primary-subtle not-data-disabled:data-pressed:hover:text-primary-text",
+    border: "data-pressed:border-primary-text",
+  },
+  accent: {
+    fill: "data-pressed:bg-accent-subtle data-pressed:text-accent-text not-data-disabled:data-pressed:hover:bg-accent-subtle not-data-disabled:data-pressed:hover:text-accent-text",
+    border: "data-pressed:border-accent-text",
+  },
+  "accent-2": {
+    fill: "data-pressed:bg-accent-2-subtle data-pressed:text-accent-2-text not-data-disabled:data-pressed:hover:bg-accent-2-subtle not-data-disabled:data-pressed:hover:text-accent-2-text",
+    border: "data-pressed:border-accent-2-text",
+  },
+  "accent-3": {
+    fill: "data-pressed:bg-accent-3-subtle data-pressed:text-accent-3-text not-data-disabled:data-pressed:hover:bg-accent-3-subtle not-data-disabled:data-pressed:hover:text-accent-3-text",
+    border: "data-pressed:border-accent-3-text",
+  },
+  // The pressed item takes the text color as its fill and the light text on it.
+  inverse: {
+    fill: "data-pressed:bg-inverse data-pressed:text-fg-inverse not-data-disabled:data-pressed:hover:bg-inverse not-data-disabled:data-pressed:hover:text-fg-inverse",
+    border: "data-pressed:border-inverse",
+  },
+} as const satisfies Record<(typeof toggleGroupTones)[number], { fill: string; border: string }>;
 
 const toggleGroupVariants = tv({
   slots: {
@@ -34,13 +62,13 @@ const toggleGroupVariants = tv({
         root: "rounded-md border-(length:--mz-border-width-control) border-border-strong bg-surface",
         item: [
           "rounded-none first:rounded-l-md last:rounded-r-md not-first:border-l-(length:--mz-border-width-control) not-first:border-border-strong",
-          ...tintedItem,
+          tintedItem,
         ],
       },
       // Separate borderless buttons with a small gap.
       ghost: {
         root: "gap-1",
-        item: ["rounded-md bg-transparent", ...tintedItem],
+        item: ["rounded-md bg-transparent", tintedItem],
       },
       // A muted track with equal-width items; the pressed one is a raised surface.
       segmented: {
@@ -54,17 +82,21 @@ const toggleGroupVariants = tv({
           "data-pressed:bg-surface data-pressed:text-fg data-pressed:shadow-sm",
         ],
       },
-      // Separate pills that wrap onto more lines; the pressed ones are tinted primary.
+      // Separate pills that wrap onto more lines; the pressed ones take the `tone` colors.
       chip: {
         root: "flex flex-wrap gap-2",
         item: [
           "rounded-full border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg",
           "not-data-disabled:hover:bg-muted",
-          "data-pressed:border-primary-text data-pressed:bg-primary-subtle data-pressed:text-primary-text",
-          "not-data-disabled:data-pressed:hover:bg-primary-subtle",
         ],
       },
     },
+    // No default here: `segmented` keeps its raised surface unless a tone is chosen, and
+    // the root passes `primary` to the other variants.
+    tone: Object.fromEntries(toggleGroupTones.map((tone) => [tone, {}])) as Record<
+      (typeof toggleGroupTones)[number],
+      object
+    >,
     size: {
       sm: { item: "px-3 text-sm [&_svg]:size-4" },
       md: { item: "px-3 text-sm [&_svg]:size-4" },
@@ -75,6 +107,10 @@ const toggleGroupVariants = tv({
     },
   },
   compoundVariants: [
+    ...toggleGroupTones.flatMap((tone) => [
+      { tone, class: { item: pressedClasses[tone].fill } },
+      { tone, variant: "chip" as const, class: { item: pressedClasses[tone].border } },
+    ]),
     // Outline: the root carries the height (border included), the items stretch to fill it.
     { variant: "outline", size: "sm", class: { root: "h-8" } },
     { variant: "outline", size: "md", class: { root: "h-10" } },
@@ -101,10 +137,16 @@ const toggleGroupVariants = tv({
 type ToggleGroupVariants = VariantProps<typeof toggleGroupVariants>;
 type ToggleGroupSize = NonNullable<ToggleGroupVariants["size"]>;
 type ToggleGroupVariant = NonNullable<ToggleGroupVariants["variant"]>;
+type ToggleGroupTone = (typeof toggleGroupTones)[number];
 
-const ToggleGroupContext = createContext<{ size: ToggleGroupSize; variant: ToggleGroupVariant }>({
+const ToggleGroupContext = createContext<{
+  size: ToggleGroupSize;
+  variant: ToggleGroupVariant;
+  tone: ToggleGroupTone | undefined;
+}>({
   size: "md",
   variant: "outline",
+  tone: "primary",
 });
 
 export interface ToggleGroupRootProps
@@ -152,6 +194,18 @@ export interface ToggleGroupRootProps
    */
   variant?: ToggleGroupVariant;
   /**
+   * Colors of the pressed items:
+   * - `"primary"`, `"accent"`, `"accent-2"`, `"accent-3"`: the soft fill (`*-subtle`)
+   *   with the colored text (`*-text`) of the primary color or of one of the theme's
+   *   extra brand colors. `chip` also gets a border in the text color.
+   * - `"inverse"`: the text color as the fill (`bg-inverse`) with light text on it
+   *   (`fg-inverse`), a strong mark for filters and product options.
+   *
+   * Without it, `outline`, `ghost` and `chip` use `"primary"` and `segmented` keeps its
+   * raised surface.
+   */
+  tone?: ToggleGroupTone;
+  /**
    * Accessible name of the group. Required when no visible label names it through
    * `aria-labelledby`, so screen readers announce what the options choose.
    */
@@ -171,12 +225,14 @@ export interface ToggleGroupRootProps
 function ToggleGroupRoot({
   size = "md",
   variant = "outline",
+  tone: toneProp,
   className,
   ...props
 }: ToggleGroupRootProps) {
+  const tone = toneProp ?? (variant === "segmented" ? undefined : "primary");
   const styles = toggleGroupVariants({ size, variant });
   return (
-    <ToggleGroupContext.Provider value={{ size, variant }}>
+    <ToggleGroupContext.Provider value={{ size, variant, tone }}>
       <BaseToggleGroup className={styles.root({ className })} {...props} orientation="horizontal" />
     </ToggleGroupContext.Provider>
   );
@@ -207,8 +263,8 @@ export interface ToggleGroupItemProps
  * Children can be text and/or an icon from any library, sized to match the group `size`.
  */
 function ToggleGroupItem({ label, className, ...props }: ToggleGroupItemProps) {
-  const { size, variant } = useContext(ToggleGroupContext);
-  const styles = toggleGroupVariants({ size, variant, iconOnly: label != null });
+  const { size, variant, tone } = useContext(ToggleGroupContext);
+  const styles = toggleGroupVariants({ size, variant, tone, iconOnly: label != null });
   return <BaseToggle aria-label={label} className={styles.item({ className })} {...props} />;
 }
 
