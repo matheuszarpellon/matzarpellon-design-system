@@ -144,6 +144,8 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
 | `--mz-card-shadow` | sombra transparente | Sombra do `Card` com contorno. O `Card` elevado continua com `--mz-shadow-md`. |
 | `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. |
+| `--mz-sortable-list-dragging-opacity` | `0.6` | Opacidade do item da `SortableList` enquanto é arrastado. |
+| `--mz-sortable-list-move-button-disabled-opacity` | `0.5` | Opacidade dos botões de mover da `SortableList` desligados (o "anterior" do primeiro item, o "próximo" do último). |
 
 O peso e os raios não dependem do modo de cor, mas todo token de componente é declarado de novo em cada bloco de modo (ADR 0025). Defina-os no `:root` e também nos seletores de modo do exemplo abaixo, para valerem dentro de áreas aninhadas com `data-theme`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
 
@@ -219,6 +221,53 @@ Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm
   }
 }
 ```
+
+### Tokens opcionais da SortableList
+
+A `SortableList` também lê tokens opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)), que **não têm valor no `tokens.css`** e aparecem no `tokens.json` com o valor da reserva. Sem eles, ela usa o mesmo valor de antes, lido no próprio componente: assim os botões de mover continuam seguindo os tokens do `Button` (e o espaço, o `--mz-spacing-base`) até num tema aplicado só numa área da página. Defina-os onde quiser, no `:root`, nos seletores de modo ou numa classe.
+
+| Token | Sem valor, usa | Para que serve |
+|---|---|---|
+| `--mz-sortable-list-list-gap` | `gap-2` (0.5rem) | Espaço entre os itens com `layout="list"`. |
+| `--mz-sortable-list-grid-gap` | `gap-3` (0.75rem) | Espaço entre os itens com `layout="grid"`. |
+| `--mz-sortable-list-handle-color` | `var(--mz-color-fg-muted)` | Cor do ícone da alça, a de botão e a decorativa. A alça de botão continua ficando `fg-default` no hover. |
+| `--mz-sortable-list-move-button-radius` | `var(--mz-button-radius)` | Raio dos botões de mover. |
+| `--mz-sortable-list-move-button-border-width` | `var(--mz-border-width-control)` | Espessura da borda dos botões de mover nas variantes com contorno (`secondary`, o padrão, e as `*-outline`). |
+| `--mz-sortable-list-move-button-shadow` | `var(--mz-button-shadow)` | Sombra dos botões de mover em repouso. Para deixá-los sem sombra ao lado de botões com sombra, use uma sombra transparente (`0 0 transparent`). |
+| `--mz-sortable-list-move-button-active-shadow` | `var(--mz-button-active-shadow)` | Sombra dos botões de mover enquanto são apertados. |
+| `--mz-sortable-list-move-button-active-translate` | `var(--mz-button-active-translate)` | Quanto os botões de mover descem enquanto são apertados. |
+
+Por exemplo, botões de mover sem sombra, com raio e borda próprios, num tema de botões com sombra dura:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-sortable-list-move-button-radius: 0.625rem;
+  --mz-sortable-list-move-button-border-width: 3px;
+  --mz-sortable-list-move-button-shadow: 0 0 transparent;
+  --mz-sortable-list-move-button-active-shadow: 0 0 transparent;
+  --mz-sortable-list-move-button-active-translate: 0px;
+  --mz-sortable-list-move-button-disabled-opacity: 0.4;
+  --mz-sortable-list-dragging-opacity: 0.7;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --mz-sortable-list-move-button-disabled-opacity: 0.4;
+    --mz-sortable-list-dragging-opacity: 0.7;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --mz-sortable-list-move-button-border-width: 2px;
+    --mz-sortable-list-grid-gap: 0.875rem;
+  }
+}
+```
+
+Os dois tokens declarados (`dragging-opacity` e `move-button-disabled-opacity`) seguem a regra dos tokens de componente, como no exemplo: defina-os também nos seletores de modo.
 
 ## Tema só numa área
 
