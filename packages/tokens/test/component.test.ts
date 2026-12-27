@@ -21,6 +21,14 @@ const optionalNames = [...optionalComponentNames];
 // add an effect the component did not have and no semantic token means "no effect".
 const colorNames = names.filter((name) => componentTypes.get(name) === "color");
 const referencing = names.filter((name) => referenceOf(name) !== undefined);
+// The declared tokens that point to a semantic token: the ones of ADR 0025, before ADR 0032.
+const declaredReferencing = [
+  "mz-button-font-weight",
+  "mz-button-radius",
+  "mz-card-border-color",
+  "mz-card-radius",
+  "mz-dialog-radius",
+];
 
 /** The `var(--mz-*)` a token holds in the `:root` block, or undefined for a raw value. */
 function referenceOf(name: string): string | undefined {
@@ -58,6 +66,16 @@ describe("component tokens", () => {
 
   it.each(names)("%s has no Tailwind utility", (name) => {
     expect(themeCss).not.toContain(`var(--${name})`);
+  });
+
+  // A declared token is resolved on :root and in the mode blocks, so a theme set in a class of
+  // an area (which changes the semantic token) would not reach the component. A new token that
+  // points to a semantic one, directly or inside calc(), is optional instead (ADR 0032). These
+  // five predate that rule and stay declared.
+  it.each(names)("%s is declared only if it holds a raw value or predates ADR 0032", (name) => {
+    const rootBlock = tokensCss.slice(tokensCss.indexOf(":root {"), tokensCss.indexOf("}"));
+    const value = new RegExp(`--${name}:\\s*([^;]+);`).exec(rootBlock)?.[1] ?? "";
+    if (/var\(--mz-/.test(value)) expect(declaredReferencing, `${name}: ${value}`).toContain(name);
   });
 });
 
