@@ -45,10 +45,9 @@ const carouselVariants = tv({
     root: "relative",
     slides: "relative",
     slide: "",
-    // The arrows: shape and shadow from component tokens, which follow the Button's tokens
-    // by default. Centered with a negative margin, not a translate, which the pressed
-    // state of a themed button may use.
-    step: "absolute top-1/2 rounded-(--mz-carousel-arrow-radius) shadow-(--mz-carousel-arrow-shadow)",
+    // The arrows. Centered with a negative margin, not a translate, which the pressed state
+    // of a themed button may use. Their radius and shadow come from `arrowShapeBySize`.
+    step: "absolute top-1/2",
     previous: "left-(--mz-carousel-arrow-inset)",
     next: "right-(--mz-carousel-arrow-inset)",
     // Without a `size` prop, the side and the icon come from component tokens (40px and
@@ -70,9 +69,34 @@ const carouselVariants = tv({
       "group-aria-current/indicator:w-(--mz-carousel-indicator-current-width) group-aria-current/indicator:bg-(--mz-carousel-indicator-current-color)",
     ],
     playPause:
-      "shadow-(--mz-carousel-play-pause-shadow) not-data-disabled:active:shadow-(--mz-carousel-play-pause-active-shadow)",
+      "not-data-disabled:active:shadow-[shadow:var(--mz-carousel-play-pause-active-shadow,var(--mz-button-active-shadow))]",
   },
 });
+
+type ButtonSize = NonNullable<CarouselStepProps["size"]>;
+
+/*
+ * The radius and the shadow of the arrows and the shadow of PlayPause are optional tokens (ADR 0032):
+ * unset by default and read with the Button's tokens of the same size as the fallback, resolved on the
+ * button itself, so a theme that changes the Button only in an area of the page (a class) reaches them
+ * too. Written out per size so Tailwind finds the classes.
+ */
+const arrowShapeBySize: Record<ButtonSize, string> = {
+  sm: "rounded-[var(--mz-carousel-arrow-radius,var(--mz-button-radius-sm,var(--mz-button-radius)))] shadow-[shadow:var(--mz-carousel-arrow-shadow,var(--mz-button-shadow-sm,var(--mz-button-shadow)))]",
+  md: "rounded-[var(--mz-carousel-arrow-radius,var(--mz-button-radius-md,var(--mz-button-radius)))] shadow-[shadow:var(--mz-carousel-arrow-shadow,var(--mz-button-shadow-md,var(--mz-button-shadow)))]",
+  touch:
+    "rounded-[var(--mz-carousel-arrow-radius,var(--mz-button-radius-touch,var(--mz-button-radius)))] shadow-[shadow:var(--mz-carousel-arrow-shadow,var(--mz-button-shadow-touch,var(--mz-button-shadow)))]",
+  lg: "rounded-[var(--mz-carousel-arrow-radius,var(--mz-button-radius-lg,var(--mz-button-radius)))] shadow-[shadow:var(--mz-carousel-arrow-shadow,var(--mz-button-shadow-lg,var(--mz-button-shadow)))]",
+  xl: "rounded-[var(--mz-carousel-arrow-radius,var(--mz-button-radius-xl,var(--mz-button-radius)))] shadow-[shadow:var(--mz-carousel-arrow-shadow,var(--mz-button-shadow-xl,var(--mz-button-shadow)))]",
+};
+
+const playPauseShadowBySize: Record<ButtonSize, string> = {
+  sm: "shadow-[shadow:var(--mz-carousel-play-pause-shadow,var(--mz-button-shadow-sm,var(--mz-button-shadow)))]",
+  md: "shadow-[shadow:var(--mz-carousel-play-pause-shadow,var(--mz-button-shadow-md,var(--mz-button-shadow)))]",
+  touch: "shadow-[shadow:var(--mz-carousel-play-pause-shadow,var(--mz-button-shadow-touch,var(--mz-button-shadow)))]",
+  lg: "shadow-[shadow:var(--mz-carousel-play-pause-shadow,var(--mz-button-shadow-lg,var(--mz-button-shadow)))]",
+  xl: "shadow-[shadow:var(--mz-carousel-play-pause-shadow,var(--mz-button-shadow-xl,var(--mz-button-shadow)))]",
+};
 
 /**
  * PlayPause with visible text: a square, icon-only button below the breakpoint, and the
@@ -396,7 +420,7 @@ function useStep(direction: -1 | 1) {
  * vertically centered (move it with `className`). Not rendered when there is only one slide.
  *
  * Its look comes from component tokens a theme can override: `--mz-carousel-arrow-radius` and
- * `--mz-carousel-arrow-shadow` (the Button's radius and shadow by default), `--mz-carousel-arrow-inset`
+ * `--mz-carousel-arrow-shadow` (optional, ADR 0032: unset, the Button's radius and shadow of the same size), `--mz-carousel-arrow-inset`
  * (the distance to the edge, 8px) and, without a `size` prop, `--mz-carousel-arrow-size` and
  * `--mz-carousel-arrow-icon-size` (40px and 16px, the `md` IconButton).
  */
@@ -420,7 +444,7 @@ function CarouselPrevious({ label = "Previous slide", icon, variant = "secondary
 /** The classes of an arrow: placement, then the size from the tokens or from the `size` prop. */
 function stepClassName(side: "previous" | "next", size: CarouselStepProps["size"], className: string | undefined) {
   const sizing = size === undefined ? styles.stepTokenSize() : styles.stepPropSize();
-  return styles.step({ className: [styles[side](), sizing, className] });
+  return styles.step({ className: [styles[side](), sizing, arrowShapeBySize[size ?? "md"], className] });
 }
 
 /**
@@ -533,7 +557,7 @@ export interface CarouselPlayPauseProps
  *
  * An icon button by default; with `showText`, a button with the icon and a short text ("Stop", "Start").
  * Its shadow comes from `--mz-carousel-play-pause-shadow` and `--mz-carousel-play-pause-active-shadow`,
- * which follow the Button's shadows by default.
+ * optional tokens (ADR 0032) that are unset and fall back to the Button's shadows of the same size.
  */
 function CarouselPlayPause({
   pauseLabel = "Stop automatic slide show",
@@ -561,12 +585,13 @@ function CarouselPlayPause({
         label={label}
         icon={icon}
         onClick={togglePaused}
-        className={styles.playPause({ className })}
+        className={styles.playPause({ className: [playPauseShadowBySize[size ?? "md"], className] })}
       />
     );
   }
   const sized = size ?? "md";
   const responsive = showText === true ? [] : [squareBySize[sized], widenAt[showText][sized]];
+  const shadow = playPauseShadowBySize[sized];
   return (
     <Button
       {...props}
@@ -575,7 +600,7 @@ function CarouselPlayPause({
       aria-label={label}
       startIcon={icon}
       onClick={togglePaused}
-      className={styles.playPause({ className: [...responsive, className] })}
+      className={styles.playPause({ className: [shadow, ...responsive, className] })}
     >
       <span aria-hidden="true" className={showText === true ? undefined : textFrom[showText]}>
         {paused ? playText : pauseText}

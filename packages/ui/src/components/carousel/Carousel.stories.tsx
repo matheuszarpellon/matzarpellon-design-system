@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { Carousel, type CarouselRootProps } from "./Carousel";
 
 const campaigns = ["Summer sale", "New arrivals", "Free shipping"];
@@ -464,5 +464,85 @@ export const PlayPauseTextFromBreakpoint: Story = {
     await expect(getComputedStyle(text).display === "none").toBe(!wide);
     await userEvent.click(pause);
     await expect(canvas.getByRole("button", { name: "Retomar a troca automática dos banners" })).toHaveTextContent("Retomar");
+  },
+};
+
+/*
+ * A theme set only in an area of the page: a class on an element inside the one with data-theme. The
+ * arrows' radius and shadow and PlayPause's shadows are optional tokens read with the Button's tokens as
+ * the fallback on the button itself, so a class that changes the Button reaches them; the indicator
+ * tokens set in the class reach the dots.
+ */
+const areaThemeCss = `
+.carousel-area-theme {
+  --mz-button-radius: var(--mz-radius-xl);
+  --mz-button-shadow: 4px 4px 0 var(--mz-color-fg-default);
+  --mz-button-active-shadow: 1px 1px 0 var(--mz-color-fg-default);
+  --mz-button-radius-lg: var(--mz-radius-full);
+  --mz-carousel-indicator-radius: 0px;
+  --mz-carousel-indicator-border-width: 2px;
+  --mz-carousel-indicator-current-color: var(--mz-color-fg-default);
+}
+`;
+
+/** A theme in a nested class reaches the arrows, the indicators and PlayPause, per size. */
+export const AreaTheme: Story = {
+  args: { autoPlay: true, interval: 60_000 },
+  render: (args) => (
+    <div className="flex flex-col gap-6">
+      <style>{areaThemeCss}</style>
+      <div data-testid="default">{meta.render(args)}</div>
+      <div className="carousel-area-theme flex flex-col gap-6" data-testid="area">
+        {meta.render({ ...args, "aria-label": "Area campaigns" })}
+        <Carousel.Root {...args} aria-label="Large controls" className="flex w-md flex-col gap-2">
+          <Carousel.PlayPause size="lg" showText />
+          <div className="relative">
+            <Slides />
+            <Carousel.Previous size="lg" />
+            <Carousel.Next size="lg" />
+          </div>
+        </Carousel.Root>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const shapeOf = (testId: string) => {
+      const region = within(within(canvas.getByTestId(testId)).getAllByRole("region")[0]!);
+      const button = (name: string) => region.getByRole("button", { name });
+      const next = getComputedStyle(button("Next slide"));
+      const stop = getComputedStyle(button("Stop automatic slide show"));
+      const dot = getComputedStyle(button("Slide 1 of 3").firstElementChild!);
+      return {
+        arrowRadius: next.borderTopLeftRadius,
+        arrowShadow: next.boxShadow,
+        playPauseShadow: stop.boxShadow,
+        dotRadius: dot.borderTopLeftRadius,
+        dotBorder: dot.borderTopWidth,
+        dotColor: dot.backgroundColor,
+      };
+    };
+    const base = shapeOf("default");
+    await expect(base).toMatchObject({ arrowRadius: "6px", dotBorder: "0px" });
+    await expect(base.arrowShadow).not.toMatch(/[1-9]px/);
+    await expect(base.playPauseShadow).not.toMatch(/[1-9]px/);
+    await expect(Number.parseFloat(base.dotRadius)).toBeGreaterThan(3);
+
+    const area = shapeOf("area");
+    await expect(area).toMatchObject({ arrowRadius: "12px", dotRadius: "0px", dotBorder: "2px" });
+    await expect(area.arrowShadow).toContain("4px 4px 0px 0px");
+    await expect(area.playPauseShadow).toContain("4px 4px 0px 0px");
+    await expect(area.dotColor).not.toBe(base.dotColor);
+
+    // The arrows and PlayPause of a size follow the Button's tokens of that size.
+    const large = within(canvas.getByRole("region", { name: "Large controls" }));
+    const largeNext = getComputedStyle(large.getByRole("button", { name: "Next slide" }));
+    await expect(Number.parseFloat(largeNext.borderTopLeftRadius)).toBeGreaterThanOrEqual(24);
+    await expect(largeNext.boxShadow).toContain("4px 4px 0px 0px");
+    const largeStop = large.getByRole("button", { name: "Stop automatic slide show" });
+    await expect(getComputedStyle(largeStop).boxShadow).toContain("4px 4px 0px 0px");
+    // Pressed, it reads its optional token with the Button's active shadow as the fallback.
+    await expect(largeStop).toHaveClass(
+      "not-data-disabled:active:shadow-[shadow:var(--mz-carousel-play-pause-active-shadow,var(--mz-button-active-shadow))]",
+    );
   },
 };

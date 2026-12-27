@@ -47,7 +47,9 @@ const cardVariants = tv({
     // featured card more than the others. `lg` follows `md` by default.
     size: {
       md: { root: "rounded-(--mz-card-radius)" },
-      lg: { root: "rounded-(--mz-card-radius-lg)" },
+      // `--mz-card-radius-lg` and `--mz-card-shadow-lg` are optional (ADR 0032): unset, they
+      // fall back to the `md` tokens, resolved on the card, so a theme in a class reaches them.
+      lg: { root: "rounded-[var(--mz-card-radius-lg,var(--mz-card-radius))]" },
     },
     padding: {
       none: { root: "" },
@@ -57,7 +59,7 @@ const cardVariants = tv({
     },
   },
   compoundVariants: [
-    { variant: "outlined", size: "lg", class: { root: "shadow-(--mz-card-shadow-lg)" } },
+    { variant: "outlined", size: "lg", class: { root: "shadow-[shadow:var(--mz-card-shadow-lg,var(--mz-card-shadow))]" } },
   ],
   defaultVariants: {
     variant: "outlined",

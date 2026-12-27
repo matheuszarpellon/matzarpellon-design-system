@@ -45,24 +45,25 @@ describe("component tokens", () => {
     expect(referenceOf(name), `expected ${name} to hold var(--mz-*)`).toBeDefined();
   });
 
-  // A component token may follow another component token (the Carousel arrows follow the
-  // Button's radius and shadow), as long as the chain ends at a semantic token or a raw value.
-  it.each(referencing)("%s points to a semantic token or to another component token", (name) => {
+  it.each(referencing)("%s points to a semantic token", (name) => {
     const target = referenceOf(name);
     expect(target, `expected ${name} to hold var(--mz-*)`).toBeDefined();
     expect(primitiveNames.has(target as string)).toBe(false);
-    expect(target).not.toBe(name);
-    // Same value as the token it points to in both modes: no visual change by default.
+    expect(componentNames.has(target as string)).toBe(false);
+    // Same value as the semantic token in both modes: no visual change by default.
     expect(tokens.light[name]).toBe(tokens.light[target as string]);
     expect(tokens.dark[name]).toBe(tokens.dark[target as string]);
   });
 
-  // A value built from a token (`calc(var(--mz-spacing-base) * 4)`) never reaches a primitive.
-  it.each(names)("%s does not read a primitive token", (name) => {
+  // A value built from a token (`calc(var(--mz-spacing-base) * 4)`) reads only semantic tokens:
+  // a declared token that read another component token would be resolved on :root and miss a
+  // theme set in a class; that one is optional instead (ADR 0032).
+  it.each(names)("%s does not read a primitive nor a component token", (name) => {
     const rootBlock = tokensCss.slice(tokensCss.indexOf(":root {"), tokensCss.indexOf("}"));
     const value = new RegExp(`--${name}:\\s*([^;]+);`).exec(rootBlock)?.[1] ?? "";
     for (const [, used] of value.matchAll(/var\(--(mz-[\w-]+)\)/g)) {
       expect(primitiveNames.has(used as string), `${name} reads ${used}`).toBe(false);
+      expect(componentNames.has(used as string), `${name} reads ${used}`).toBe(false);
     }
   });
 
@@ -119,4 +120,14 @@ describe("optional component tokens", () => {
       expect(optionalComponentNames.has(target)).toBe(false);
     },
   );
+});
+
+describe("component tokens with an expression", () => {
+  // A reference inside an expression stays a var(), so a theme that changes the grid unit
+  // moves the token too, as it moves Tailwind's spacing utilities.
+  it("keeps references as var() inside calc()", () => {
+    const rootBlock = tokensCss.slice(tokensCss.indexOf(":root {"), tokensCss.indexOf("}"));
+    expect(/--mz-action-bar-padding-x:\s*([^;]+);/.exec(rootBlock)?.[1]).toBe("calc(var(--mz-spacing-base) * 4)");
+    expect(/--mz-carousel-arrow-size:\s*([^;]+);/.exec(rootBlock)?.[1]).toBe("calc(var(--mz-spacing-base) * 10)");
+  });
 });

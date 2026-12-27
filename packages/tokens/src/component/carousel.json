@@ -14,12 +14,14 @@
       "radius": {
         "$type": "dimension",
         "$value": "{button.radius}",
-        "$description": "Corner radius of Carousel.Previous and Carousel.Next. Follows --mz-button-radius by default; set it to var(--mz-radius-full) for round arrows."
+        "$description": "Corner radius of Carousel.Previous and Carousel.Next. Optional (ADR 0032): not declared in tokens.css, the arrows fall back to the Button's radius of their size (--mz-button-radius-<size>, then --mz-button-radius); set it to var(--mz-radius-full) for round arrows.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       },
       "shadow": {
         "$type": "shadow",
         "$value": "{button.shadow}",
-        "$description": "Shadow of Carousel.Previous and Carousel.Next at rest. Follows --mz-button-shadow by default."
+        "$description": "Shadow of Carousel.Previous and Carousel.Next at rest. Optional (ADR 0032): not declared in tokens.css, the arrows fall back to the Button's shadow of their size (--mz-button-shadow-<size>, then --mz-button-shadow).",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       },
       "inset": {
         "$type": "dimension",
@@ -78,12 +80,14 @@
       "shadow": {
         "$type": "shadow",
         "$value": "{button.shadow}",
-        "$description": "Shadow of Carousel.PlayPause at rest. Follows --mz-button-shadow by default."
+        "$description": "Shadow of Carousel.PlayPause at rest. Optional (ADR 0032): not declared in tokens.css, the button falls back to the Button's shadow of its size (--mz-button-shadow-<size>, then --mz-button-shadow).",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       },
       "active-shadow": {
         "$type": "shadow",
         "$value": "{button.active-shadow}",
-        "$description": "Shadow of Carousel.PlayPause while it is pressed. Follows --mz-button-active-shadow by default."
+        "$description": "Shadow of Carousel.PlayPause while it is pressed. Optional (ADR 0032): not declared in tokens.css, the button falls back to --mz-button-active-shadow.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       }
     }
   }

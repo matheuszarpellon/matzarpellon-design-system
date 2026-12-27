@@ -13,7 +13,8 @@
     "radius-lg": {
       "$type": "dimension",
       "$value": "{card.radius}",
-      "$description": "Corner radius of the large Card (size=\"lg\"). Follows --mz-card-radius by default, so both sizes look the same until a theme sets this one, for example to round a featured card more."
+      "$description": "Corner radius of the large Card (size=\"lg\"). Optional (ADR 0032): not declared in tokens.css, the card falls back to --mz-card-radius, so both sizes look the same until a theme sets this one, for example to round a featured card more.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "shadow": {
       "$type": "shadow",
@@ -23,7 +24,8 @@
     "shadow-lg": {
       "$type": "shadow",
       "$value": "{card.shadow}",
-      "$description": "Shadow of the large outlined Card (size=\"lg\"). Follows --mz-card-shadow by default. The elevated Card keeps --mz-shadow-md in both sizes."
+      "$description": "Shadow of the large outlined Card (size=\"lg\"). Optional (ADR 0032): not declared in tokens.css, the card falls back to --mz-card-shadow. The elevated Card keeps --mz-shadow-md in both sizes.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "active-shadow": {
       "$type": "shadow",

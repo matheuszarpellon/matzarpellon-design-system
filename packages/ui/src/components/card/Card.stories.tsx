@@ -388,7 +388,10 @@ export const Sizes: Story = {
   play: async ({ canvas }) => {
     const md = getComputedStyle(canvas.getByTestId("md"));
     const lg = getComputedStyle(canvas.getByTestId("lg"));
-    await expect(canvas.getByTestId("lg")).toHaveClass("rounded-(--mz-card-radius-lg)", "shadow-(--mz-card-shadow-lg)");
+    await expect(canvas.getByTestId("lg")).toHaveClass(
+      "rounded-[var(--mz-card-radius-lg,var(--mz-card-radius))]",
+      "shadow-[shadow:var(--mz-card-shadow-lg,var(--mz-card-shadow))]",
+    );
     await expect(lg.borderTopLeftRadius).toBe(md.borderTopLeftRadius);
     await expect(lg.boxShadow).toBe(md.boxShadow);
     // The size does not touch the padding.
@@ -429,6 +432,48 @@ export const ThemedSizes: Story = {
     await expect(md.boxShadow).toContain("4px 4px 0px 0px");
     await expect(lg.borderTopLeftRadius).toBe("20px");
     await expect(lg.boxShadow).toContain("6px 6px 0px 0px");
+  },
+};
+
+/*
+ * A theme set only in an area of the page, in a class inside the element with data-theme. The `lg` tokens
+ * are optional and read with the `md` ones as the fallback on the card itself, so the class reaches the
+ * large card too.
+ */
+const areaThemeCss = `
+.card-area-theme {
+  --mz-card-radius: var(--mz-radius-2xl);
+  --mz-card-shadow: 4px 4px 0 var(--mz-color-fg-default);
+}
+`;
+
+/** A theme in a nested class reaches the large card, which follows the `md` tokens by default. */
+export const AreaTheme: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6 p-2">
+      <style>{areaThemeCss}</style>
+      <Card.Root className="w-56" size="lg" data-testid="default-lg">
+        <Card.Title>Featured card</Card.Title>
+      </Card.Root>
+      <div className="card-area-theme flex gap-6">
+        <Card.Root className="w-56" data-testid="md">
+          <Card.Title>Regular card</Card.Title>
+        </Card.Root>
+        <Card.Root className="w-56" size="lg" data-testid="lg">
+          <Card.Title>Featured card in the area</Card.Title>
+        </Card.Root>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const base = getComputedStyle(canvas.getByTestId("default-lg"));
+    await expect(base.borderTopLeftRadius).toBe("8px");
+    await expect(base.boxShadow).not.toMatch(/[1-9]px/);
+    for (const id of ["md", "lg"]) {
+      const card = getComputedStyle(canvas.getByTestId(id));
+      await expect(card.borderTopLeftRadius).toBe("16px");
+      await expect(card.boxShadow).toContain("4px 4px 0px 0px");
+    }
   },
 };
 

@@ -148,13 +148,9 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | `--mz-card-border-color` | `var(--mz-color-border-default)` | Borda do `Card` com contorno. Deixa os cards com uma borda mais forte que as divisórias de dentro (linhas de tabela, de lista). |
 | `--mz-card-link-hover-color` | `var(--mz-color-fg-default)` | Cor do texto e do título do `Card` usado como link com o ponteiro em cima. O padrão é a cor do texto do card: nada muda no hover. |
 | `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
-| `--mz-card-radius-lg` | `var(--mz-card-radius)` | Raio do `Card` com `size="lg"`, por exemplo um card em destaque mais arredondado. |
 | `--mz-card-shadow` | sombra transparente | Sombra do `Card` com contorno. O `Card` elevado continua com `--mz-shadow-md`. |
-| `--mz-card-shadow-lg` | `var(--mz-card-shadow)` | Sombra do `Card` com contorno e `size="lg"`. |
 | `--mz-carousel-arrow-icon-size` | `calc(var(--mz-spacing-base) * 4)` (16px) | Ícone das setas do `Carousel` (`Previous` e `Next`) sem a prop `size`. |
 | `--mz-carousel-arrow-inset` | `calc(var(--mz-spacing-base) * 2)` (8px) | Distância das setas até as bordas do carrossel. |
-| `--mz-carousel-arrow-radius` | `var(--mz-button-radius)` | Raio das setas. `var(--mz-radius-full)` deixa as setas redondas. |
-| `--mz-carousel-arrow-shadow` | `var(--mz-button-shadow)` | Sombra das setas em repouso. |
 | `--mz-carousel-arrow-size` | `calc(var(--mz-spacing-base) * 10)` (40px) | Lado das setas sem a prop `size`. |
 | `--mz-carousel-indicator-border-color` | `var(--mz-color-border-strong)` | Cor da borda das bolinhas dos indicadores. |
 | `--mz-carousel-indicator-border-width` | `0px` | Borda das bolinhas, contada dentro do tamanho delas. |
@@ -165,13 +161,11 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | `--mz-carousel-indicator-radius` | `var(--mz-radius-full)` | Raio das bolinhas. |
 | `--mz-carousel-indicator-target-size` | `calc(var(--mz-spacing-base) * 6)` (24px) | Lado do botão de cada indicador, a área que recebe o clique. 44px é o alvo de toque. |
 | `--mz-carousel-indicator-width` | `calc(var(--mz-spacing-base) * 2)` (8px) | Largura das bolinhas que não são a atual. |
-| `--mz-carousel-play-pause-active-shadow` | `var(--mz-button-active-shadow)` | Sombra do `Carousel.PlayPause` enquanto é apertado. |
-| `--mz-carousel-play-pause-shadow` | `var(--mz-button-shadow)` | Sombra do `Carousel.PlayPause` em repouso. |
 | `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. |
 | `--mz-sortable-list-dragging-opacity` | `0.6` | Opacidade do item da `SortableList` enquanto é arrastado. |
 | `--mz-sortable-list-move-button-disabled-opacity` | `0.5` | Opacidade dos botões de mover da `SortableList` desligados (o "anterior" do primeiro item, o "próximo" do último). |
 
-Os tokens de espaço e de tamanho partem de `--mz-spacing-base`, como as utilities do Tailwind, então acompanham um tema que muda a grade. Alguns tokens seguem outro token de componente (`--mz-card-radius-lg` segue `--mz-card-radius`, e as setas do `Carousel` seguem o raio e a sombra do botão): o tema que muda o primeiro muda os dois, desde que defina os tokens no `:root` e nos seletores de modo, como abaixo. Numa classe de [tema só numa área](#tema-só-numa-área), defina também os que seguem, porque eles já chegam resolvidos de fora.
+Os tokens de espaço e de tamanho partem de `--mz-spacing-base`, como as utilities do Tailwind, então acompanham um tema que muda a grade. Os que seguem outro token de componente (`--mz-card-radius-lg` e `--mz-card-shadow-lg`, o raio e a sombra das setas e a sombra do `PlayPause` do `Carousel`) são [opcionais](#tokens-opcionais): sem valor, o componente lê o token que eles seguem, então o tema que muda o `--mz-card-radius` ou o botão, até numa classe de [tema só numa área](#tema-só-numa-área), muda também o card `lg`, as setas e o `PlayPause`.
 
 Um valor por tamanho de tela vai numa media query em volta das mesmas declarações. Por exemplo, cards de 16px no celular e de 18px a partir de 768px, com o card em destaque (`size="lg"`) a 20px:
 
@@ -181,7 +175,6 @@ Um valor por tamanho de tela vai numa media query em volta das mesmas declaraç�
 [data-theme="dark"],
 [data-theme="system"] {
   --mz-card-radius: 1rem;
-  --mz-card-radius-lg: 1rem;
 }
 
 @media (min-width: 48rem) {
@@ -190,10 +183,15 @@ Um valor por tamanho de tela vai numa media query em volta das mesmas declaraç�
   [data-theme="dark"],
   [data-theme="system"] {
     --mz-card-radius: 1.125rem;
+  }
+
+  :root {
     --mz-card-radius-lg: 1.25rem;
   }
 }
 ```
+
+No celular, o `--mz-card-radius-lg` não precisa de valor: ele é opcional e, sem valor, o card `lg` usa o `--mz-card-radius`. Como não é declarado nos blocos de modo, basta defini-lo no `:root`.
 
 O peso e os raios não dependem do modo de cor, mas todo token de componente é declarado de novo em cada bloco de modo (ADR 0025). Defina-os no `:root` e também nos seletores de modo do exemplo abaixo, para valerem dentro de áreas aninhadas com `data-theme`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
 
@@ -252,6 +250,12 @@ Alguns tokens de componente são opcionais ([ADR 0032](https://github.com/matheu
 | `--mz-button-link-font-weight` | `var(--mz-button-font-weight)` | Peso do texto da variante `link`. |
 | `--mz-button-inverse-border-color` | `var(--mz-color-fg-inverse)` | Borda dos botões com `surface="inverse"`. |
 | `--mz-button-inverse-link-color` | `var(--mz-color-fg-inverse)` | Texto da variante `link` com `surface="inverse"`. |
+| `--mz-card-radius-lg` | `var(--mz-card-radius)` | Raio do `Card` com `size="lg"`, por exemplo um card em destaque mais arredondado. |
+| `--mz-card-shadow-lg` | `var(--mz-card-shadow)` | Sombra do `Card` com contorno e `size="lg"`. |
+| `--mz-carousel-arrow-radius` | `var(--mz-button-radius-<tamanho>)`, e então `var(--mz-button-radius)` | Raio das setas do `Carousel` (`Previous` e `Next`), no lugar do raio do botão do tamanho delas. `var(--mz-radius-full)` deixa as setas redondas. |
+| `--mz-carousel-arrow-shadow` | `var(--mz-button-shadow-<tamanho>)`, e então `var(--mz-button-shadow)` | Sombra das setas em repouso. |
+| `--mz-carousel-play-pause-shadow` | `var(--mz-button-shadow-<tamanho>)`, e então `var(--mz-button-shadow)` | Sombra do `Carousel.PlayPause` em repouso. |
+| `--mz-carousel-play-pause-active-shadow` | `var(--mz-button-active-shadow)` | Sombra do `Carousel.PlayPause` enquanto é apertado. |
 
 Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
 
