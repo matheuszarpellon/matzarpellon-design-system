@@ -34,6 +34,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0028](0028-theme-shape-tokens.md) | Tokens de forma do tema: borda, anel de foco, fonte de título, pesos e raios | Aceito |
 | [0029](0029-accent-colors.md) | Cores de destaque da marca: `accent`, `accent-2` e `accent-3` | Aceito |
 | [0030](0030-scope-extension-empty-state-error-summary.md) | Ampliação do escopo: EmptyState e ErrorSummary | Aceito |
+| [0031](0031-sortable-list.md) | Ampliação do escopo: lista reordenável (SortableList) | Aceito |
 
 ## Modelo
 
