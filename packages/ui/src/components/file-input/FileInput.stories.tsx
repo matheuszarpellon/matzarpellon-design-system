@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Upload } from "lucide-react";
-import type { FormEvent, MouseEvent } from "react";
+import { FileSpreadsheet, Upload } from "lucide-react";
+import type { CSSProperties, FormEvent, MouseEvent } from "react";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
+import { ErrorSummary } from "../error-summary/ErrorSummary";
 import { Field } from "../field/Field";
 import { FileInput, type FileInputProps } from "./FileInput";
 
@@ -325,5 +326,256 @@ export const FormSubmission: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
     await waitFor(() => expect(canvas.getByText("No file chosen")).toBeVisible());
+  },
+};
+
+/* ------------------------------------------------------------------------------------ */
+/* Dropzone: a block with a dashed border, where files can also be dropped.              */
+/* ------------------------------------------------------------------------------------ */
+
+const spreadsheetDropzone = {
+  variant: "dropzone",
+  name: "sheet",
+  accept: ".xlsx,.csv",
+  startIcon: <FileSpreadsheet />,
+  hint: ".xlsx or .csv",
+} as const satisfies Partial<FileInputProps>;
+
+/** Fires a drag event on the input, as the browser does when files are dragged over it. */
+function drag(input: HTMLElement, type: "dragenter" | "dragleave" | "drop") {
+  const dataTransfer = new DataTransfer();
+  dataTransfer.items.add(csv("sheet.csv"));
+  input.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }));
+}
+
+/**
+ * `variant="dropzone"`: um bloco na largura toda, com borda tracejada e o ícone, o texto e
+ * a dica (`hint`) em coluna. O input invisível cobre o bloco inteiro: um toque em qualquer
+ * ponto abre o seletor, e os arquivos soltos nele chegam ao input. A dica faz parte da
+ * descrição lida pelo leitor de tela.
+ */
+export const Dropzone: Story = {
+  args: spreadsheetDropzone,
+  render: (args) => (
+    <Field.Root className="w-96">
+      <Field.Label>Spreadsheet</Field.Label>
+      <FileInput {...args} />
+    </Field.Root>
+  ),
+  play: async ({ args, canvas }) => {
+    const input = canvas.getByLabelText("Spreadsheet");
+    const block = triggerOf(input);
+    await expect(canvas.getByText("Choose a file or drop it here")).toBeVisible();
+    await expect(canvas.getByText(".xlsx or .csv")).toBeVisible();
+    await expect(input).toHaveAccessibleDescription("No file chosen .xlsx or .csv");
+
+    const style = getComputedStyle(block);
+    await expect(style.borderTopStyle).toBe("dashed");
+    await expect(style.flexDirection).toBe("column");
+    // The block spans the field, and the input covers it.
+    await expect(block.getBoundingClientRect().width).toBe(canvas.getByText("Spreadsheet").parentElement!.getBoundingClientRect().width);
+    const box = block.getBoundingClientRect();
+    await expect(document.elementFromPoint(box.left + 8, box.top + 8)).toBe(input);
+    await expect(document.elementFromPoint(box.right - 8, box.bottom - 8)).toBe(input);
+
+    const file = csv("sheet.csv");
+    await userEvent.upload(input, file);
+    await expect(canvas.getByText("sheet.csv")).toBeVisible();
+    await expect(args.onFilesChange).toHaveBeenLastCalledWith([file], expect.anything());
+  },
+};
+
+/** Enquanto arquivos são arrastados por cima, a borda fica contínua na cor do foco; volta quando saem ou são soltos. */
+export const DropzoneDragging: Story = {
+  args: spreadsheetDropzone,
+  render: (args) => <FileInput {...args} className="w-96" />,
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText("Choose a file or drop it here");
+    const block = triggerOf(input);
+    await expect(block).not.toHaveAttribute("data-dragging");
+    drag(input, "dragenter");
+    await waitFor(() => expect(block).toHaveAttribute("data-dragging"));
+    await expect(getComputedStyle(block).borderTopStyle).toBe("solid");
+    drag(input, "dragleave");
+    await waitFor(() => expect(block).not.toHaveAttribute("data-dragging"));
+    drag(input, "dragenter");
+    await waitFor(() => expect(block).toHaveAttribute("data-dragging"));
+    drag(input, "drop");
+    await waitFor(() => expect(block).not.toHaveAttribute("data-dragging"));
+  },
+};
+
+/** Pelo teclado, o Tab chega ao input da área de soltar, o anel aparece no bloco, e Enter e Espaço abrem o seletor. */
+export const DropzoneKeyboard: Story = {
+  args: {
+    ...spreadsheetDropzone,
+    onClick: (event: MouseEvent<HTMLInputElement>) => {
+      event.preventDefault();
+      pickerOpened();
+    },
+  },
+  render: (args) => <FileInput {...args} className="w-96" />,
+  play: async ({ canvas }) => {
+    pickerOpened.mockClear();
+    const input = canvas.getByLabelText("Choose a file or drop it here");
+    await userEvent.tab();
+    await expect(input).toHaveFocus();
+    await waitFor(() => expect(getComputedStyle(triggerOf(input)).outlineStyle).toBe("solid"));
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    await expect(pickerOpened).toHaveBeenCalledTimes(2);
+  },
+};
+
+/**
+ * Com um `id`, o input da área de soltar recebe o foco a partir de um link do
+ * `ErrorSummary` (ou de `focus()` no código). Inválido, o bloco ganha a borda de erro.
+ */
+export const DropzoneFocusFromErrorSummary: Story = {
+  args: { ...spreadsheetDropzone, id: "sheet-input" },
+  render: (args) => (
+    <div className="flex w-96 flex-col gap-6">
+      <ErrorSummary.Root>
+        <ErrorSummary.Title>There is a problem</ErrorSummary.Title>
+        <ErrorSummary.List>
+          <ErrorSummary.Item targetId="sheet-input">Choose a spreadsheet</ErrorSummary.Item>
+        </ErrorSummary.List>
+      </ErrorSummary.Root>
+      <Field.Root invalid>
+        <Field.Label>Spreadsheet</Field.Label>
+        <FileInput {...args} />
+        <Field.Error>Choose a spreadsheet</Field.Error>
+      </Field.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText("Spreadsheet");
+    await expect(input).toHaveAttribute("id", "sheet-input");
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    const block = triggerOf(input);
+    await expect(block).toHaveAttribute("data-invalid");
+    // The danger border color, resolved by the browser on a probe element.
+    const probe = document.createElement("span");
+    probe.style.borderColor = "var(--mz-color-border-danger)";
+    document.body.append(probe);
+    const danger = getComputedStyle(probe).borderTopColor;
+    probe.remove();
+    await expect(getComputedStyle(block).borderTopColor).toBe(danger);
+
+    // From the keyboard: Tab to the link, Enter moves the focus and shows the ring.
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Choose a spreadsheet" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(input).toHaveFocus();
+    await waitFor(() => expect(getComputedStyle(block).outlineStyle).toBe("solid"));
+
+    // With the mouse it moves the focus too.
+    input.blur();
+    await userEvent.click(canvas.getByRole("link", { name: "Choose a spreadsheet" }));
+    await expect(input).toHaveFocus();
+  },
+};
+
+/** Desabilitada, a área de soltar fica apagada, fora da ordem do Tab e não reage ao arrastar. */
+export const DropzoneDisabled: Story = {
+  args: { ...spreadsheetDropzone, disabled: true },
+  render: (args) => <FileInput {...args} className="w-96" />,
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText("Choose a file or drop it here");
+    const block = triggerOf(input);
+    await expect(input).toBeDisabled();
+    await expect(block).toHaveAttribute("data-disabled");
+    await userEvent.tab();
+    await expect(input).not.toHaveFocus();
+    drag(input, "dragenter");
+    await expect(block).not.toHaveAttribute("data-dragging");
+  },
+};
+
+/** Com `multiple`, o texto padrão vai para o plural; todo texto pode ser trocado por prop. */
+export const DropzoneTexts: Story = {
+  args: { variant: "dropzone", multiple: true, clearable: true, startIcon: <Upload /> },
+  render: (args) => (
+    <div className="flex w-96 flex-col gap-6">
+      <FileInput {...args} name="photos" />
+      <FileInput
+        {...args}
+        name="fotos"
+        hint="JPG ou PNG, até 5 MB"
+        noFileLabel="Nenhuma foto escolhida"
+        clearLabel="Limpar fotos"
+        formatFiles={(files) => `${files.length} fotos`}
+      >
+        Escolher fotos
+      </FileInput>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByLabelText("Choose files or drop them here")).toBeInTheDocument();
+    const input = canvas.getByLabelText<HTMLInputElement>("Escolher fotos");
+    await expect(input).toHaveAccessibleDescription("Nenhuma foto escolhida JPG ou PNG, até 5 MB");
+    chooseFiles(input, [csv("a.csv"), csv("b.csv")]);
+    await expect(canvas.getByText("2 fotos")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Limpar fotos" }));
+    await expect(input).toHaveFocus();
+    await expect(canvas.getByText("Nenhuma foto escolhida")).toBeVisible();
+  },
+};
+
+/**
+ * O tema muda a área de soltar só com os tokens `--mz-file-input-dropzone-*` (aqui num
+ * elemento em volta): raio, espessura e cor da borda, fundo, sombra, altura mínima,
+ * tamanho e peso do texto e tamanho do ícone.
+ */
+export const DropzoneThemed: Story = {
+  args: spreadsheetDropzone,
+  render: (args) => (
+    <div
+      className="w-96"
+      style={
+        {
+          "--mz-file-input-dropzone-radius": "14px",
+          "--mz-file-input-dropzone-border-width": "3px",
+          "--mz-file-input-dropzone-border-color": "var(--mz-color-fg-default)",
+          "--mz-file-input-dropzone-bg": "var(--mz-color-bg-canvas)",
+          "--mz-file-input-dropzone-shadow": "4px 4px 0 var(--mz-color-fg-default)",
+          "--mz-file-input-dropzone-min-height": "110px",
+          "--mz-file-input-dropzone-font-size": "17px",
+          "--mz-file-input-dropzone-font-weight": "900",
+          "--mz-file-input-dropzone-icon-size": "34px",
+        } as CSSProperties
+      }
+    >
+      <FileInput {...args} hideFileName />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const block = triggerOf(canvas.getByLabelText("Choose a file or drop it here"));
+    const style = getComputedStyle(block);
+    await expect(style.borderTopLeftRadius).toBe("14px");
+    await expect(style.borderTopWidth).toBe("3px");
+    await expect(style.minHeight).toBe("110px");
+    await expect(style.fontSize).toBe("17px");
+    await expect(style.fontWeight).toBe("900");
+    await expect(style.boxShadow).not.toBe("none");
+    await expect(block.querySelector("svg")!.getBoundingClientRect().width).toBe(34);
+  },
+};
+
+/** A área de soltar no modo escuro, para o axe conferir as cores escuras. */
+export const DropzoneDarkMode: Story = {
+  args: spreadsheetDropzone,
+  globals: { theme: "dark" },
+  render: (args) => (
+    <div className="w-96 rounded-lg bg-canvas p-6">
+      <Field.Root>
+        <Field.Label>Spreadsheet</Field.Label>
+        <FileInput {...args} />
+      </Field.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await expect(canvas.getByLabelText("Spreadsheet")).toBeInTheDocument();
   },
 };

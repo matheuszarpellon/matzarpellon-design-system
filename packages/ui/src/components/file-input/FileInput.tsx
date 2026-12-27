@@ -33,8 +33,35 @@ const fileInputVariants = tv({
       "file:cursor-pointer disabled:cursor-not-allowed disabled:file:cursor-not-allowed",
     ],
     fileName: "min-w-0 truncate text-fg-muted data-filled:text-fg",
+    // The file name and the clear button. Part of the root's row with the Button trigger;
+    // a row of its own under the dropzone.
+    status: "contents",
+    // Only in the dropzone: the icon above the text and the hint under it.
+    dropzoneContent: "flex flex-col items-center gap-1.5",
+    dropzoneIcon: "inline-flex shrink-0 items-center [&_svg]:size-(--mz-file-input-dropzone-icon-size)",
+    hint: "text-sm font-normal text-fg-muted",
   },
   variants: {
+    dropzone: {
+      true: {
+        root: "flex w-full flex-col items-stretch gap-2",
+        // Component tokens: radius, border, background, shadow, height, text and icon size.
+        // `variant="dropzone"` is new, so the defaults only have to fit the system.
+        trigger: [
+          "relative flex w-full flex-col items-center justify-center p-4 text-center text-fg select-none",
+          "min-h-(--mz-file-input-dropzone-min-height) rounded-(--mz-file-input-dropzone-radius)",
+          "border-(length:--mz-file-input-dropzone-border-width) border-dashed border-(color:--mz-file-input-dropzone-border-color)",
+          "bg-(--mz-file-input-dropzone-bg) shadow-(--mz-file-input-dropzone-shadow)",
+          "text-(length:--mz-file-input-dropzone-font-size) font-(--mz-file-input-dropzone-font-weight)",
+          "transition-colors data-disabled:cursor-not-allowed data-disabled:opacity-50",
+          // While files are dragged over it, the border turns solid in the focus color.
+          "data-dragging:border-solid data-dragging:border-border-focus",
+          "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+        ],
+        status: "flex min-w-0 items-center gap-2",
+        fileName: "text-sm",
+      },
+    },
     size: {
       sm: { fileName: "text-sm" },
       md: { fileName: "text-sm" },
@@ -49,6 +76,10 @@ const fileInputVariants = tv({
   defaultVariants: {
     size: "md",
   },
+  compoundVariants: [
+    // The dropzone has one text size, whatever `size` says.
+    { dropzone: true, size: ["lg", "xl"], class: { fileName: "text-sm" } },
+  ],
 });
 
 /** The change event Base UI passes to `onChange` (a React change event with extras). */
@@ -67,25 +98,35 @@ export interface FileInputProps
     "className" | "render" | "type" | "value" | "defaultValue" | "onValueChange" | "size" | "children" | "ref"
   > {
   /**
-   * Visual style of the trigger, the same as Button.
+   * Visual style of the trigger: one of the Button variants, or `dropzone`, a full-width
+   * block with a dashed border and its content in a column, where files can also be
+   * dropped. The dropzone is styled by the `--mz-file-input-dropzone-*` tokens.
    * @default "secondary"
    */
-  variant?: ButtonProps["variant"];
+  variant?: ButtonProps["variant"] | "dropzone";
   /**
-   * Height, padding, text and icon size of the trigger, the same as Button.
+   * Height, padding, text and icon size of the trigger, the same as Button. The dropzone
+   * ignores it: its size comes from the `--mz-file-input-dropzone-*` tokens.
    * @default "md"
    */
   size?: ButtonProps["size"];
   /**
    * Text of the trigger. Pass it already localized.
-   * @default "Choose file" ("Choose files" with `multiple`)
+   * @default "Choose file" ("Choose files" with `multiple`); in the dropzone, "Choose a
+   * file or drop it here" ("Choose files or drop them here" with `multiple`)
    */
   children?: ReactNode;
   /**
-   * Icon shown before the trigger text. Any icon component works; it is sized to match
-   * `size` and hidden from screen readers.
+   * Icon shown before the trigger text (above it in the dropzone). Any icon component
+   * works; it is sized to match `size` (the dropzone icon token in the dropzone) and
+   * hidden from screen readers.
    */
   startIcon?: ReactNode;
+  /**
+   * Only in the dropzone: a smaller line under the text, for example the accepted
+   * formats (".xlsx or .csv"). It is also read as part of the input's description.
+   */
+  hint?: ReactNode;
   /**
    * Hides the chosen file name (or the "no file" text) visually. It stays available to
    * screen readers, as the input's description.
@@ -136,13 +177,17 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
 
 /**
  * Lets the user choose one or more files, with a trigger that looks like a Button and
- * the name of the chosen file next to it.
+ * the name of the chosen file next to it, or with a dropzone (`variant="dropzone"`).
  *
  * The native `<input type="file">` stays in the page, invisible, stretched over the
  * trigger: it gets the focus, opens the system picker on click, Enter and Space, and
  * submits the files with a native `form` through `name`. Inside a `Field.Root` it is
  * labelled, described and validated automatically. Outside one, its name is the trigger
  * text unless you pass `aria-label`, `aria-labelledby` or an `id` for a `<label>`.
+ *
+ * In the dropzone the same input covers the whole block, so files dropped on it reach
+ * the input as if chosen in the picker (with the same `change` event). While files are
+ * dragged over it, the block shows a solid border in the focus color.
  *
  * `ref` and native props (`accept`, `multiple`, `name`, `onChange`…) go to the `<input>`;
  * `className` goes to the outer wrapper. To clear the selection from code, call
@@ -153,6 +198,7 @@ export function FileInput({
   size = "md",
   children,
   startIcon,
+  hint,
   hideFileName = false,
   noFileLabel,
   formatFiles = defaultFormatFiles,
@@ -164,14 +210,21 @@ export function FileInput({
   multiple,
   className,
   ref,
+  onDragEnter,
+  onDragLeave,
+  onDragEnd,
+  onDrop,
   "aria-describedby": ariaDescribedBy,
   ...props
 }: FileInputProps) {
   const field = useFieldContext();
   const [files, setFiles] = useState<File[]>([]);
+  const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const triggerTextId = useId();
   const fileNameId = useId();
+  const hintId = useId();
+  const isDropzone = variant === "dropzone";
 
   const setInputRef = useCallback(
     (node: HTMLInputElement | null) => {
@@ -214,9 +267,20 @@ export function FileInput({
   const labelledByTrigger =
     !field.inField && props.id === undefined && props["aria-label"] === undefined && props["aria-labelledby"] === undefined;
 
-  const styles = fileInputVariants({ size, hideFileName });
-  const buttonStyles = buttonVariants({ variant, size });
+  const styles = fileInputVariants({ size, hideFileName, dropzone: isDropzone });
+  const buttonStyles = buttonVariants({ variant: isDropzone ? undefined : variant, size });
   const hasFiles = files.length > 0;
+  const showHint = isDropzone && hint != null;
+  // The file name first, then the hint, then the consumer's ids; Field adds its
+  // description and error.
+  const describedBy = [fileNameId, showHint ? hintId : undefined, ariaDescribedBy].filter(Boolean).join(" ");
+  const defaultText = isDropzone
+    ? multiple
+      ? "Choose files or drop them here"
+      : "Choose a file or drop it here"
+    : multiple
+      ? "Choose files"
+      : "Choose file";
 
   return (
     <BaseInput
@@ -226,47 +290,73 @@ export function FileInput({
       className={styles.input()}
       aria-labelledby={labelledByTrigger ? triggerTextId : undefined}
       {...props}
-      // The file name first, then the consumer's ids; Field adds its description and error.
-      aria-describedby={ariaDescribedBy ? `${fileNameId} ${ariaDescribedBy}` : fileNameId}
+      aria-describedby={describedBy}
       ref={setInputRef}
       onChange={handleChange}
+      onDragEnter={(event) => {
+        onDragEnter?.(event);
+        if (!event.currentTarget.disabled) setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        onDragLeave?.(event);
+        setDragging(false);
+      }}
+      onDragEnd={(event) => {
+        onDragEnd?.(event);
+        setDragging(false);
+      }}
+      onDrop={(event) => {
+        onDrop?.(event);
+        setDragging(false);
+      }}
       render={(inputProps, state) => (
         <div className={styles.root({ className })}>
           <span
-            className={buttonStyles.root({ className: styles.trigger() })}
+            className={isDropzone ? styles.trigger() : buttonStyles.root({ className: styles.trigger() })}
             data-disabled={state.disabled ? "" : undefined}
             data-invalid={state.valid === false ? "" : undefined}
+            data-dragging={dragging && !state.disabled ? "" : undefined}
           >
-            {/* Hidden from screen readers: the input itself carries the name. `aria-disabled`
-                marks the dimmed text as inactive for contrast checkers, as a disabled button. */}
+            {/* Hidden from screen readers: the input itself carries the name, and the hint
+                is part of its description. `aria-disabled` marks the dimmed text as
+                inactive for contrast checkers, as a disabled button. */}
             <span
-              className={buttonStyles.content()}
+              className={isDropzone ? styles.dropzoneContent() : buttonStyles.content()}
               aria-hidden="true"
               aria-disabled={state.disabled || undefined}
             >
-              {startIcon != null && <span className={buttonStyles.icon()}>{startIcon}</span>}
-              <span id={triggerTextId}>{children ?? (multiple ? "Choose files" : "Choose file")}</span>
+              {startIcon != null && (
+                <span className={isDropzone ? styles.dropzoneIcon() : buttonStyles.icon()}>{startIcon}</span>
+              )}
+              <span id={triggerTextId}>{children ?? defaultText}</span>
+              {showHint && (
+                <span id={hintId} className={styles.hint()}>
+                  {hint}
+                </span>
+              )}
             </span>
             <input {...inputProps} />
           </span>
-          <span
-            id={fileNameId}
-            className={styles.fileName()}
-            data-filled={hasFiles ? "" : undefined}
-            aria-live="polite"
-          >
-            {hasFiles ? formatFiles(files) : (noFileLabel ?? (multiple ? "No files chosen" : "No file chosen"))}
+          <span className={styles.status()}>
+            <span
+              id={fileNameId}
+              className={styles.fileName()}
+              data-filled={hasFiles ? "" : undefined}
+              aria-live="polite"
+            >
+              {hasFiles ? formatFiles(files) : (noFileLabel ?? (multiple ? "No files chosen" : "No file chosen"))}
+            </span>
+            {clearable && hasFiles && !state.disabled && (
+              <IconButton
+                type="button"
+                variant="ghost"
+                size={clearButtonSize[size]}
+                label={clearLabel}
+                icon={<X />}
+                onClick={clear}
+              />
+            )}
           </span>
-          {clearable && hasFiles && !state.disabled && (
-            <IconButton
-              type="button"
-              variant="ghost"
-              size={clearButtonSize[size]}
-              label={clearLabel}
-              icon={<X />}
-              onClick={clear}
-            />
-          )}
         </div>
       )}
     />
