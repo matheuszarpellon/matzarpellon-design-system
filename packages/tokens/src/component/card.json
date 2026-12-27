@@ -40,7 +40,8 @@
     "link-hover-color": {
       "$type": "color",
       "$value": "{color.fg.default}",
-      "$description": "Text color of a Card rendered as a link (an element with href), and of its title, while the pointer is over it. Defaults to the card's text color (no change on hover)."
+      "$description": "Text color of a Card rendered as a link (an element with href), and of its title, while the pointer is over it. Defaults to the card's text color (no change on hover). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     }
   }
 }

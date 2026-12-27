@@ -6,15 +6,17 @@ import type { PartProps } from "../../utils/createPart";
 
 const actionBarVariants = tv({
   base: [
-    // Border width, background, padding and gap are component tokens, so a theme can
-    // restyle the bar without touching the dividers (`--mz-border-width-divider`) or the
-    // surfaces (`--mz-color-bg-surface`) that the defaults point to.
-    "flex items-center gap-(--mz-action-bar-gap) border-t-(length:--mz-action-bar-border-width) border-border bg-(--mz-action-bar-background) text-fg",
-    "px-(--mz-action-bar-padding-x) pt-(--mz-action-bar-padding-y)",
+    // Border width, background, padding and gap are optional component tokens (ADR 0032), so a
+    // theme can restyle the bar without touching the dividers (`--mz-border-width-divider`) or
+    // the surfaces (`--mz-color-bg-surface`). Unset, each falls back to the value the bar used
+    // before, resolved on the bar itself, so a theme set in a class of an area still reaches it.
+    "flex items-center gap-[var(--mz-action-bar-gap,--spacing(2))] border-border text-fg",
+    "border-t-[length:var(--mz-action-bar-border-width,var(--mz-border-width-divider))] bg-[color:var(--mz-action-bar-background,var(--mz-color-bg-surface))]",
+    "px-[var(--mz-action-bar-padding-x,--spacing(4))] pt-[var(--mz-action-bar-padding-y,--spacing(3))]",
     // Keeps the actions above the device's home indicator: the regular bottom padding
     // plus the safe area inset (zero on devices without one). Needs
     // `viewport-fit=cover` in the page's viewport meta tag to take effect.
-    "pb-[calc(var(--mz-action-bar-padding-y)+env(safe-area-inset-bottom))]",
+    "pb-[calc(var(--mz-action-bar-padding-y,--spacing(3))+env(safe-area-inset-bottom))]",
   ],
   variants: {
     position: {
@@ -68,7 +70,8 @@ export interface ActionBarProps extends PartProps<"div"> {
  * top border, and its bottom padding includes the device safe area
  * (`env(safe-area-inset-bottom)`). A theme changes the border width, the background, the
  * padding and the gap with `--mz-action-bar-border-width`, `--mz-action-bar-background`,
- * `--mz-action-bar-padding-x`, `--mz-action-bar-padding-y` and `--mz-action-bar-gap`.
+ * `--mz-action-bar-padding-x`, `--mz-action-bar-padding-y` and `--mz-action-bar-gap`, optional tokens
+ * (ADR 0032) read with today's values as the fallback.
  *
  * A fixed bar covers the end of the page, so add bottom padding to the page (at least
  * the bar's height) to keep the last content reachable. The bar does not hide itself at

@@ -42,6 +42,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** The computed `rgb()` of a CSS color, resolved on an element inside `parent`. */
+function colorOf(color: string, parent: Element = document.body) {
+  const probe = document.createElement("span");
+  probe.style.color = color;
+  parent.append(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}
+
 function visibleSlide(canvasElement: HTMLElement) {
   return Array.from(canvasElement.querySelectorAll<HTMLElement>('[aria-roledescription="slide"]')).find(
     (slide) => !slide.hidden,
@@ -340,6 +350,9 @@ export const DefaultTokens: Story = {
     await expect(dot.borderTopWidth).toBe("0px");
     const current = getComputedStyle(canvas.getByRole("button", { name: "Slide 1 of 3" }).firstElementChild!);
     await expect(current.width).toBe("20px");
+    // The dots keep the strong border color, and the current one the primary color.
+    await expect(dot.backgroundColor).toBe(colorOf("var(--mz-color-border-strong)", indicator));
+    await expect(current.backgroundColor).toBe(colorOf("var(--mz-color-primary-default)", indicator));
 
     // The play/pause button is still an icon button by default, with no visible text.
     const stop = canvas.getByRole("button", { name: "Stop automatic slide show" });
@@ -544,5 +557,48 @@ export const AreaTheme: Story = {
     await expect(largeStop).toHaveClass(
       "not-data-disabled:active:shadow-[shadow:var(--mz-carousel-play-pause-active-shadow,var(--mz-button-active-shadow))]",
     );
+  },
+};
+
+/*
+ * A theme set in a class of an area that changes only semantic tokens: the colors the dots use and the
+ * grid unit. The carousel's optional tokens fall back to them on the element itself, so the arrows and the
+ * indicators follow the area.
+ */
+const semanticAreaThemeCss = `
+.carousel-semantic-area-theme {
+  --mz-color-border-strong: var(--mz-color-fg-muted);
+  --mz-color-primary-default: var(--mz-color-fg-default);
+  --mz-spacing-base: 0.3125rem;
+}
+`;
+
+/** A theme in a nested class that changes semantic tokens reaches the arrows and the indicators. */
+export const SemanticAreaTheme: Story = {
+  render: (args) => (
+    <>
+      <style>{semanticAreaThemeCss}</style>
+      <div className="carousel-semantic-area-theme">{meta.render(args)}</div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const area = canvas.getByRole("region", { name: "Featured campaigns" }).parentElement!;
+    // A 5px grid: 50px arrows 10px from the edges with a 20px icon.
+    const next = canvas.getByRole("button", { name: "Next slide" });
+    const nextStyle = getComputedStyle(next);
+    await expect(nextStyle.width).toBe("50px");
+    await expect(nextStyle.marginTop).toBe("-25px");
+    await expect(nextStyle.right).toBe("10px");
+    await expect(getComputedStyle(next.querySelector("svg")!).width).toBe("20px");
+    // 30px targets with 10px dots (25px when current), in the area's colors.
+    const indicator = canvas.getByRole("button", { name: "Slide 2 of 3" });
+    await expect(getComputedStyle(indicator).width).toBe("30px");
+    const dot = getComputedStyle(indicator.firstElementChild!);
+    await expect(dot.width).toBe("10px");
+    await expect(dot.height).toBe("10px");
+    await expect(dot.backgroundColor).toBe(colorOf("var(--mz-color-fg-muted)", area));
+    const current = getComputedStyle(canvas.getByRole("button", { name: "Slide 1 of 3" }).firstElementChild!);
+    await expect(current.width).toBe("25px");
+    await expect(current.backgroundColor).toBe(colorOf("var(--mz-color-fg-default)", area));
   },
 };

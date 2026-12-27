@@ -493,10 +493,12 @@ export const LinkHoverColor: Story = {
   ),
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: /Space capybara/ });
-    await expect(link).toHaveClass("[&[href]]:hover:text-(color:--mz-card-link-hover-color)");
+    await expect(link).toHaveClass("[&[href]]:hover:text-[color:var(--mz-card-link-hover-color,var(--mz-color-fg-default))]");
     await expect(canvas.getByRole("heading", { name: "Space capybara" })).toHaveClass(
-      "group-[[href]]/card:group-hover/card:text-(color:--mz-card-link-hover-color)",
+      "group-[[href]]/card:group-hover/card:text-[color:var(--mz-card-link-hover-color,var(--mz-color-fg-default))]",
     );
+    // The hover rule resolves the token set by the wrapper.
+    await expect(hoverColorOn(link)).toBe(colorOf("var(--mz-color-primary-text)", link));
     // At rest the card keeps its text color.
     await expect(getComputedStyle(link).color).toBe(colorOf("var(--mz-color-fg-default)", link));
     // Tailwind generated both hover rules (the card's and the title's), behind `(hover: hover)`.
@@ -508,7 +510,21 @@ export const LinkHoverColor: Story = {
   },
 };
 
-/** The hover color token defaults to the card's text color: no change on hover by default. */
+/**
+ * The color of the card's hover rule (`var(--mz-card-link-hover-color, <fallback>)`), resolved on
+ * an element inside `parent`, as the hovered card would compute it.
+ */
+function hoverColorOn(parent: Element) {
+  const rule = cssRules().find(
+    (rule) => rule instanceof CSSStyleRule && rule.style.color.includes("--mz-card-link-hover-color"),
+  ) as CSSStyleRule | undefined;
+  return colorOf(rule?.style.color ?? "", parent);
+}
+
+/**
+ * The hover color token is optional (ADR 0032): unset, the hover rule falls back to the card's
+ * text color, so nothing changes on hover by default.
+ */
 export const LinkHoverColorDefault: Story = {
   render: () => (
     <Card.Root className="w-64 no-underline" render={<a href="#product" />} data-testid="card">
@@ -517,7 +533,29 @@ export const LinkHoverColorDefault: Story = {
   ),
   play: async ({ canvas }) => {
     const card = canvas.getByTestId("card");
-    await expect(getComputedStyle(card).getPropertyValue("--mz-card-link-hover-color").trim()).not.toBe("");
-    await expect(colorOf("var(--mz-card-link-hover-color)", card)).toBe(colorOf("var(--mz-color-fg-default)", card));
+    await expect(getComputedStyle(card).getPropertyValue("--mz-card-link-hover-color").trim()).toBe("");
+    await expect(hoverColorOn(card)).toBe(colorOf("var(--mz-color-fg-default)", card));
+  },
+};
+
+/**
+ * A theme set in a class of an area changes `--mz-color-fg-default`. The hover color's fallback
+ * is resolved on the card, so the card rendered as a link follows the area on hover too.
+ */
+export const LinkHoverColorAreaTheme: Story = {
+  render: () => (
+    <>
+      <style>{`.card-area-theme { --mz-color-fg-default: var(--mz-color-primary-text); }`}</style>
+      <div className="card-area-theme">
+        <Card.Root className="w-64 no-underline" render={<a href="#product" />} data-testid="card">
+          <Card.Title>Space capybara</Card.Title>
+        </Card.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const card = canvas.getByTestId("card");
+    await expect(hoverColorOn(card)).toBe(colorOf("var(--mz-color-primary-text)", document.body));
+    await expect(hoverColorOn(card)).not.toBe(colorOf("var(--mz-color-fg-default)", document.body));
   },
 };

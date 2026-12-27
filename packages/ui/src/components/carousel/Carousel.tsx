@@ -48,25 +48,26 @@ const carouselVariants = tv({
     // The arrows. Centered with a negative margin, not a translate, which the pressed state
     // of a themed button may use. Their radius and shadow come from `arrowShapeBySize`.
     step: "absolute top-1/2",
-    previous: "left-(--mz-carousel-arrow-inset)",
-    next: "right-(--mz-carousel-arrow-inset)",
-    // Without a `size` prop, the side and the icon come from component tokens (40px and
-    // 16px by default, the `md` IconButton).
+    previous: "left-[var(--mz-carousel-arrow-inset,--spacing(2))]",
+    next: "right-[var(--mz-carousel-arrow-inset,--spacing(2))]",
+    // Without a `size` prop, the side and the icon come from optional component tokens
+    // (ADR 0032), read with 40px and 16px as the fallback (the `md` IconButton).
     stepTokenSize:
-      "size-(--mz-carousel-arrow-size) -mt-[calc(var(--mz-carousel-arrow-size)/2)] [&_svg]:size-(--mz-carousel-arrow-icon-size)",
+      "size-[var(--mz-carousel-arrow-size,--spacing(10))] -mt-[calc(var(--mz-carousel-arrow-size,--spacing(10))/2)] [&_svg]:size-[var(--mz-carousel-arrow-icon-size,--spacing(4))]",
     stepPropSize: "-mt-5",
     indicators: "flex items-center justify-center gap-1",
     // The button is the target (24px by default, the WCAG 2.2 target size); the dot inside
-    // is the visual. Sizes, border and colors are component tokens.
+    // is the visual. Sizes, border and colors are component tokens; all but the border width
+    // are optional (ADR 0032), read with today's value as the fallback, resolved on the dot.
     indicator: [
-      "inline-flex size-(--mz-carousel-indicator-target-size) cursor-pointer items-center justify-center rounded-full",
+      "inline-flex size-[var(--mz-carousel-indicator-target-size,--spacing(6))] cursor-pointer items-center justify-center rounded-full",
       focusRing,
     ],
     dot: [
-      "h-(--mz-carousel-indicator-height) w-(--mz-carousel-indicator-width) rounded-(--mz-carousel-indicator-radius)",
-      "border-(length:--mz-carousel-indicator-border-width) border-(--mz-carousel-indicator-border-color) bg-(--mz-carousel-indicator-color)",
+      "h-[var(--mz-carousel-indicator-height,--spacing(2))] w-[var(--mz-carousel-indicator-width,--spacing(2))] rounded-[var(--mz-carousel-indicator-radius,var(--mz-radius-full))]",
+      "border-(length:--mz-carousel-indicator-border-width) border-[color:var(--mz-carousel-indicator-border-color,var(--mz-color-border-strong))] bg-[color:var(--mz-carousel-indicator-color,var(--mz-color-border-strong))]",
       "transition-[width,background-color] duration-(--mz-motion-duration-fast) ease-standard motion-reduce:transition-none",
-      "group-aria-current/indicator:w-(--mz-carousel-indicator-current-width) group-aria-current/indicator:bg-(--mz-carousel-indicator-current-color)",
+      "group-aria-current/indicator:w-[var(--mz-carousel-indicator-current-width,--spacing(5))] group-aria-current/indicator:bg-[color:var(--mz-carousel-indicator-current-color,var(--mz-color-primary-default))]",
     ],
     playPause:
       "not-data-disabled:active:shadow-[shadow:var(--mz-carousel-play-pause-active-shadow,var(--mz-button-active-shadow))]",
@@ -420,9 +421,10 @@ function useStep(direction: -1 | 1) {
  * vertically centered (move it with `className`). Not rendered when there is only one slide.
  *
  * Its look comes from component tokens a theme can override: `--mz-carousel-arrow-radius` and
- * `--mz-carousel-arrow-shadow` (optional, ADR 0032: unset, the Button's radius and shadow of the same size), `--mz-carousel-arrow-inset`
+ * `--mz-carousel-arrow-shadow` (unset, the Button's radius and shadow of the same size), `--mz-carousel-arrow-inset`
  * (the distance to the edge, 8px) and, without a `size` prop, `--mz-carousel-arrow-size` and
- * `--mz-carousel-arrow-icon-size` (40px and 16px, the `md` IconButton).
+ * `--mz-carousel-arrow-icon-size` (40px and 16px, the `md` IconButton). All are optional (ADR 0032):
+ * read with the fallback on the button itself, so a theme set in a class of an area reaches them.
  */
 function CarouselPrevious({ label = "Previous slide", icon, variant = "secondary", size, className, disabled, ...props }: CarouselStepProps) {
   const step = useStep(-1);
@@ -485,7 +487,9 @@ export interface CarouselIndicatorsProps extends Omit<ComponentPropsWithRef<"div
  *
  * A theme changes the target and the dots with component tokens: `--mz-carousel-indicator-target-size`,
  * `-width`, `-height`, `-current-width`, `-radius`, `-border-width` (0px by default), `-border-color`,
- * `-color` and `-current-color`, all after `--mz-carousel-indicator`.
+ * `-color` and `-current-color`, all after `--mz-carousel-indicator`. All but `-border-width` are optional
+ * (ADR 0032): unset, the dots read today's sizes and colors (`--mz-color-border-strong`,
+ * `--mz-color-primary-default`) on the element itself.
  */
 function CarouselIndicators({ getLabel = (slide, total) => `Slide ${slide} of ${total}`, className, ...props }: CarouselIndicatorsProps) {
   const { index, total, goTo } = useCarouselContext("Indicators");

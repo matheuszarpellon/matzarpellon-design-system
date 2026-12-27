@@ -35,7 +35,12 @@ function colorOf(color: string, parent: Element = document.body) {
 export const Default: Story = {
   play: async ({ canvas }) => {
     const bar = canvas.getByTestId("action-bar");
-    await expect(bar).toHaveClass("border-t-(length:--mz-action-bar-border-width)", "border-border", "bg-(--mz-action-bar-background)", "justify-end");
+    await expect(bar).toHaveClass(
+      "border-t-[length:var(--mz-action-bar-border-width,var(--mz-border-width-divider))]",
+      "border-border",
+      "bg-[color:var(--mz-action-bar-background,var(--mz-color-bg-surface))]",
+      "justify-end",
+    );
     // The bottom padding adds the device safe area to the regular padding.
     await expect(bar.className).toContain("env(safe-area-inset-bottom)");
     // The component tokens reproduce the earlier fixed values: the divider width, the
@@ -211,5 +216,39 @@ export const ThemedTokens: Story = {
     await expect(style.paddingTop).toBe("10px");
     await expect(style.paddingBottom).toBe("10px");
     await expect(style.columnGap).toBe("12px");
+  },
+};
+
+/**
+ * A theme set in a class of an area (like the `.brand-bold` example of the Theme guide) changes
+ * the semantic tokens the bar's optional tokens fall back to. The fallbacks are resolved on the
+ * bar itself, so the bar follows the area: a 2px divider, the muted surface and a larger grid.
+ */
+export const AreaTheme: Story = {
+  render: (args: ActionBarProps) => (
+    <>
+      <style>{`.action-bar-area-theme {
+  --mz-border-width-divider: 2px;
+  --mz-color-bg-surface: var(--mz-color-bg-muted);
+  --mz-spacing-base: 0.3125rem;
+}`}</style>
+      <div className="action-bar-area-theme">
+        <ActionBar {...args}>
+          <Button variant="secondary">Cancel</Button>
+          <Button>Save</Button>
+        </ActionBar>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const bar = canvas.getByTestId("action-bar");
+    const style = getComputedStyle(bar);
+    await expect(style.borderTopWidth).toBe("2px");
+    await expect(style.backgroundColor).toBe(colorOf("var(--mz-color-bg-muted)", bar));
+    // 5px grid: 4, 3 and 2 steps.
+    await expect(style.paddingLeft).toBe("20px");
+    await expect(style.paddingTop).toBe("15px");
+    await expect(style.paddingBottom).toBe("15px");
+    await expect(style.columnGap).toBe("10px");
   },
 };

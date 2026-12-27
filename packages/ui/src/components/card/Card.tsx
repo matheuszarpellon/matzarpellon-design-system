@@ -18,13 +18,13 @@ const cardVariants = tv({
       // Rendered as a link, the text takes the hover color token while the pointer is over
       // it. It defaults to the card's own text color, so nothing changes on hover by default;
       // without it, the root's `text-fg` would beat a host's `a:hover { color }` rule.
-      "[&[href]]:hover:text-(color:--mz-card-link-hover-color)",
+      "[&[href]]:hover:text-[color:var(--mz-card-link-hover-color,var(--mz-color-fg-default))]",
     ],
     header: "flex flex-col gap-1.5",
     title: [
       "font-display text-lg font-semibold text-fg",
       // The title of a card rendered as a link follows the hover color too.
-      "group-[[href]]/card:group-hover/card:text-(color:--mz-card-link-hover-color)",
+      "group-[[href]]/card:group-hover/card:text-[color:var(--mz-card-link-hover-color,var(--mz-color-fg-default))]",
     ],
     description: "text-sm text-fg-muted",
     body: "text-sm",

@@ -123,11 +123,13 @@ describe("optional component tokens", () => {
 });
 
 describe("component tokens with an expression", () => {
-  // A reference inside an expression stays a var(), so a theme that changes the grid unit
-  // moves the token too, as it moves Tailwind's spacing utilities.
-  it("keeps references as var() inside calc()", () => {
-    const rootBlock = tokensCss.slice(tokensCss.indexOf(":root {"), tokensCss.indexOf("}"));
-    expect(/--mz-action-bar-padding-x:\s*([^;]+);/.exec(rootBlock)?.[1]).toBe("calc(var(--mz-spacing-base) * 4)");
-    expect(/--mz-carousel-arrow-size:\s*([^;]+);/.exec(rootBlock)?.[1]).toBe("calc(var(--mz-spacing-base) * 10)");
+  // A token built from a semantic one (`calc({spacing.base} * 4)`) is optional (ADR 0032): the
+  // component reads it with the same expression as the fallback (`--spacing(4)`), resolved on the
+  // element. tokens.json keeps the resolved value for the tests and other platforms.
+  it("resolves calc() references in tokens.json and leaves them out of tokens.css", () => {
+    expect(optionalComponentNames.has("mz-action-bar-padding-x")).toBe(true);
+    expect(tokens.light["mz-action-bar-padding-x"]).toBe("calc(0.25rem * 4)");
+    expect(tokens.dark["mz-carousel-arrow-size"]).toBe("calc(0.25rem * 10)");
+    expect(tokensCss).not.toContain("--mz-action-bar-padding-x");
   });
 });
