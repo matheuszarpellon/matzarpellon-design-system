@@ -32,4 +32,5 @@ Segue os ADRs [0005](0005-headless-base-ui.md) (a Base UI não tem esse comporta
 
 - A Capivara Cósmica pode trocar a grade de fotos e a lista de banners do painel pela SortableList, mantendo a ordem como estado dela.
 - Fica de fora, por enquanto: arrastar entre listas diferentes, rolar a página sozinho quando o arraste chega na borda e arrastar pelo item inteiro em vez da alça. Cada um volta como issue se um projeto precisar.
+- Atualização ([issue #90](https://github.com/matheuszarpellon/matzarpellon-design-system/issues/90)): o arraste pelo item inteiro entrou como opção (`dragFrom="item"` na `Root`), com as mesmas regras do arraste pela alça (o mouse depois de andar alguns pixels, o dedo depois de segurar por `touchDelay`), e a alça ganhou a forma decorativa (`decorative`), fora do Tab e escondida dos leitores de tela, para itens que têm os botões de mover. O teclado e o leitor de tela continuam cobertos pelos botões de mover.
 - Novos componentes fora das listas dos ADRs 0015, 0019, 0020, 0021, 0022, 0023, 0024, 0027 e 0031 continuam precisando do acordo do autor.

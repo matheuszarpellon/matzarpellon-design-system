@@ -1,0 +1,16 @@
+{
+  "sortable-list": {
+    "dragging-opacity": {
+      "$type": "number",
+      "$value": 0.6,
+      "$description": "Opacity of the item while it is dragged."
+    },
+    "move-button": {
+      "disabled-opacity": {
+        "$type": "number",
+        "$value": 0.5,
+        "$description": "Opacity of a disabled SortableList move button (the first item's previous, the last item's next). 0.5 by default, like every disabled button."
+      }
+    }
+  }
+}
