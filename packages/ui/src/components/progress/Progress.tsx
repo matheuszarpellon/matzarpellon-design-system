@@ -61,11 +61,12 @@ const progressVariants = tv({
     legendValue: "text-fg-muted tabular-nums",
   },
   variants: {
+    // Optional component tokens (ADR 0032), unset by default: Tailwind's h-1, h-2, h-3 and h-5.
     size: {
-      sm: { track: "h-1" },
-      md: { track: "h-2" },
-      lg: { track: "h-3" },
-      xl: { track: "h-5" },
+      sm: { track: "h-[var(--mz-progress-height-sm,--spacing(1))]" },
+      md: { track: "h-[var(--mz-progress-height-md,--spacing(2))]" },
+      lg: { track: "h-[var(--mz-progress-height-lg,--spacing(3))]" },
+      xl: { track: "h-[var(--mz-progress-height-xl,--spacing(5))]" },
     },
     indeterminateStyle: {
       // A full bar that pulses. Under reduced motion it stays still, at a lower opacity,
@@ -128,7 +129,8 @@ interface ProgressBaseProps
   /** The locale used to format values. Defaults to the user's runtime locale. */
   locale?: Intl.LocalesArgument;
   /**
-   * Thickness of the bar: `sm` 4px, `md` 8px, `lg` 12px, `xl` 20px, borders included.
+   * Thickness of the bar: `sm` 4px, `md` 8px, `lg` 12px, `xl` 20px, borders included. A theme changes each
+   * one with the optional `--mz-progress-height-<size>` tokens.
    * @default "md"
    */
   size?: VariantProps<typeof progressVariants>["size"];

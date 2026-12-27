@@ -478,6 +478,7 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-file-input-dropzone-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto principal da área de soltar. |
 | `--mz-file-input-dropzone-radius` | `var(--mz-radius-lg)` | Raio da área de soltar, sem mudar o dos cards e popovers. |
 | `--mz-progress-border-color` | `var(--mz-color-border-strong)` | Cor da borda da trilha do `Progress` e da linha no fim do indicador. Não aparece enquanto as duas espessuras são `0px`. |
+| `--mz-progress-height-sm`, `-md`, `-lg`, `-xl` | `calc(var(--mz-spacing-base) * 1)`, `* 2`, `* 3`, `* 5` (4px, 8px, 12px, 20px) | Espessura da trilha do `Progress` em cada tamanho, bordas incluídas, por exemplo `1.375rem` (22px) no `xl`. |
 | `--mz-progress-indicator-radius` | `var(--mz-radius-full)` | Raio do indicador do `Progress` de valor único. Com `0px`, o fim fica reto, como pede uma linha no fim. |
 | `--mz-progress-track-color` | `var(--mz-color-bg-muted)` | Fundo da trilha do `Progress` e das folgas entre os segmentos empilhados. Os tons de preenchimento têm 3:1 sobre o padrão; quem muda o fundo confere de novo. |
 | `--mz-radio-pill-checked-bg` | `var(--mz-color-primary-default)` | Fundo e borda da opção escolhida no `Radio.Group` com `variant="pill"`. |
@@ -527,6 +528,9 @@ A `SortableList` também lê tokens opcionais ([ADR 0032](https://github.com/mat
 |---|---|---|
 | `--mz-sortable-list-list-gap` | `gap-2` (0.5rem) | Espaço entre os itens com `layout="list"`. |
 | `--mz-sortable-list-grid-gap` | `gap-3` (0.75rem) | Espaço entre os itens com `layout="grid"`. |
+| `--mz-sortable-list-handle-size-sm`, `-md`, `-touch` | `size-8`, `size-10`, `size-11` (32px, 40px, 44px) | Lado da alça quadrada em cada tamanho. Abaixo de 44px (o `touch`), a alça fica menor que o alvo de toque recomendado. |
+| `--mz-sortable-list-handle-width-slim` | `w-6` (24px) | Largura da alça `size="slim"`, a faixa da altura da linha, por exemplo `1.25rem` (20px). |
+| `--mz-sortable-list-handle-icon-width`, `--mz-sortable-list-handle-icon-height` | `size-4` (16px) no `sm`, `size-5` (20px) nos outros tamanhos | Largura e altura do ícone dentro da alça, por exemplo `0.875rem` por `1.5rem` para um ícone de 14×24. |
 | `--mz-sortable-list-handle-color` | `var(--mz-color-fg-muted)` | Cor do ícone da alça, a de botão e a decorativa. A alça de botão continua ficando `fg-default` no hover. |
 | `--mz-sortable-list-move-button-radius` | `var(--mz-button-radius)` | Raio dos botões de mover. |
 | `--mz-sortable-list-move-button-border-width` | `var(--mz-border-width-control)` | Espessura da borda dos botões de mover nas variantes com contorno (`secondary`, o padrão, e as `*-outline`). |
