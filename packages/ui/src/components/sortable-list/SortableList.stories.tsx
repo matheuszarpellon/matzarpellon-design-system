@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { Trash2 } from "lucide-react";
+import { useState, type CSSProperties } from "react";
 import { expect, fireEvent, fn, userEvent, waitFor } from "storybook/test";
 import { reducedMotionDeclarations } from "../../test/reducedMotion";
+import { IconButton } from "../icon-button/IconButton";
 import { SortableList, type SortableListRootProps } from "./SortableList";
 
 const banners = ["Summer sale", "New arrivals", "Free shipping", "Gift cards"];
@@ -67,6 +69,22 @@ function liveRegion(canvasElement: HTMLElement) {
   return canvasElement.querySelector<HTMLElement>('[aria-live="polite"]')!;
 }
 
+/** The text color a utility class gives, read from a probe element. */
+function colorOf(className: string, container: HTMLElement) {
+  const probe = document.createElement("span");
+  probe.className = className;
+  container.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/** Whether every shadow of the element is transparent (or there is none). */
+function hasNoShadow(element: Element) {
+  const shadow = getComputedStyle(element).boxShadow;
+  return shadow === "none" || (shadow.match(/rgba?\([^)]*\)/g) ?? []).every((color) => /rgba\(.*,\s*0\)/.test(color));
+}
+
 function center(element: Element) {
   const rect = element.getBoundingClientRect();
   return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
@@ -77,7 +95,7 @@ function center(element: Element) {
  * buttons that move it one place up or down. The first row cannot go up, and the last cannot go down.
  */
 export const Default: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const list = canvas.getByRole("list", { name: "Banners" });
     await expect(list.children).toHaveLength(4);
     await expect(canvas.getByRole("button", { name: "Reorder Summer sale" })).toHaveAccessibleDescription(
@@ -86,6 +104,17 @@ export const Default: Story = {
     await expect(canvas.getByRole("button", { name: "Move Summer sale up" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Move Gift cards down" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Move Summer sale down" })).toBeEnabled();
+
+    // The component tokens keep the look the list had before them.
+    await expect(getComputedStyle(list).rowGap).toBe("8px");
+    const handle = canvas.getByRole("button", { name: "Reorder Summer sale" });
+    await expect(getComputedStyle(handle).color).toBe(colorOf("text-fg-muted", canvasElement));
+    const up = canvas.getByRole("button", { name: "Move Summer sale up" });
+    const down = canvas.getByRole("button", { name: "Move Summer sale down" });
+    await expect(getComputedStyle(down).borderTopLeftRadius).toBe("6px");
+    await expect(getComputedStyle(down).borderTopWidth).toBe("1px");
+    await expect(hasNoShadow(down)).toBe(true);
+    await expect(getComputedStyle(up).opacity).toBe("0.5");
   },
 };
 
@@ -181,6 +210,7 @@ export const MouseDrag: Story = {
 
     await waitFor(() => expect(rowTexts(canvasElement)[2]).toBe("Summer sale"));
     await expect(canvasElement.querySelectorAll("li")[2]).toHaveAttribute("data-dragging");
+    await waitFor(() => expect(getComputedStyle(canvasElement.querySelectorAll("li")[2]!).opacity).toBe("0.6"));
     await expect(args.onValueChange).toHaveBeenLastCalledWith(expect.any(Array), {
       item: "Summer sale",
       from: 0,
@@ -294,6 +324,7 @@ export const Grid: Story = {
   },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("list", { name: "Product photos" })).toHaveAttribute("data-layout", "grid");
+    await expect(getComputedStyle(canvas.getByRole("list", { name: "Product photos" })).rowGap).toBe("12px");
     await expect(canvas.getByRole("button", { name: "Move Photo 1 left" })).toBeDisabled();
 
     await userEvent.click(canvas.getByRole("button", { name: "Move Photo 2 left" }));
@@ -382,5 +413,289 @@ export const ReducedMotion: Story = {
     const item = canvasElement.querySelector("li")!;
     await expect(getComputedStyle(item).transitionProperty).toContain("opacity");
     await expect(reducedMotionDeclarations(item)["transition-property"]).toBe("none");
+  },
+};
+
+/**
+ * A decorative handle (`decorative`) is only a grip for the mouse and the finger: a `<span>` hidden from screen
+ * readers and out of the Tab order, with no hover background. The move buttons stay, and they are the keyboard
+ * and screen reader way to reorder. `size="slim"` makes it a narrow strip as tall as the row.
+ */
+export const DecorativeHandle: Story = {
+  render: function Render(args) {
+    const [order, setOrder] = useState(banners);
+    return (
+      <SortableList.Root
+        aria-label="Banners"
+        {...(args as ListArgs)}
+        value={order}
+        onValueChange={(value, details) => {
+          setOrder(value);
+          args.onValueChange(value, details);
+        }}
+        className="w-md"
+      >
+        {order.map((title) => (
+          <SortableList.Item
+            key={title}
+            value={title}
+            label={title}
+            className="flex items-center gap-2 rounded-lg border border-border bg-surface p-2"
+          >
+            <SortableList.Handle decorative size="slim" />
+            <span data-title className="flex-1 text-sm font-medium text-fg">
+              {title}
+            </span>
+            <SortableList.MoveButtons size="sm" />
+          </SortableList.Item>
+        ))}
+      </SortableList.Root>
+    );
+  },
+  play: async ({ args, canvas, canvasElement }) => {
+    // No handle in the accessibility tree: only the move buttons.
+    await expect(canvas.queryByRole("button", { name: /^Reorder/ })).toBeNull();
+    const grip = canvasElement.querySelector<HTMLElement>("li [data-sortable-control='handle']")!;
+    await expect(grip.tagName).toBe("SPAN");
+    await expect(grip).toHaveAttribute("aria-hidden", "true");
+    await expect(grip).not.toHaveAttribute("tabindex");
+    await expect(getComputedStyle(grip).width).toBe("24px");
+    await expect(grip.getBoundingClientRect().height).toBe(grip.closest("li")!.querySelector("button")!.getBoundingClientRect().height);
+
+    // Tab goes straight to the move buttons, which still reorder and keep the focus.
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Move Summer sale down" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(rowTexts(canvasElement)[1]).toBe("Summer sale");
+    await expect(canvas.getByRole("button", { name: "Move Summer sale down" })).toHaveFocus();
+    await expect(liveRegion(canvasElement)).toHaveTextContent("Summer sale: position 2 of 4");
+
+    // The grip drags with the mouse.
+    const pointer = { pointerId: 1, isPrimary: true, button: 0, pointerType: "mouse" };
+    const firstGrip = canvasElement.querySelector<HTMLElement>("li [data-sortable-control='handle']")!;
+    const start = center(firstGrip);
+    fireEvent.pointerDown(firstGrip, { ...pointer, ...start });
+    const last = center(canvasElement.querySelectorAll("li")[3]!);
+    fireEvent.pointerMove(window, { ...pointer, clientX: start.clientX, clientY: last.clientY + 4 });
+    fireEvent.pointerUp(window, { ...pointer, clientX: start.clientX, clientY: last.clientY + 4 });
+    await waitFor(() => expect(rowTexts(canvasElement)[3]).toBe("New arrivals"));
+    await expect(args.onValueCommitted).toHaveBeenLastCalledWith(expect.any(Array), {
+      item: "New arrivals",
+      from: 0,
+      to: 3,
+      reason: "drag",
+    });
+  },
+};
+
+/** The photos grid, as in a product form: the whole photo drags, and the move buttons share a row with "Delete". */
+function PhotoGrid(args: ListArgs) {
+  const [order, setOrder] = useState(photos.map((photo) => photo.id));
+  return (
+    <SortableList.Root
+      aria-label="Product photos"
+      {...args}
+      layout="grid"
+      dragFrom="item"
+      value={order}
+      onValueChange={(value, details) => {
+        setOrder(value);
+        args.onValueChange?.(value, details);
+      }}
+      className="w-md"
+    >
+      {order.map((id) => {
+        const photo = photos.find((item) => item.id === id)!;
+        return (
+          <SortableList.Item key={id} value={id} label={`Photo ${id.slice(1)}`} className="flex flex-col gap-2">
+            <div
+              data-photo={id}
+              className={`flex aspect-square items-center justify-center rounded-lg ${photo.tone}`}
+            >
+              <span className="text-sm font-medium text-fg">Photo {id.slice(1)}</span>
+            </div>
+            <div className="flex gap-1">
+              <SortableList.MoveButtons size="touch" stretch />
+              <IconButton
+                variant="secondary"
+                size="touch"
+                label={`Delete Photo ${id.slice(1)}`}
+                icon={<Trash2 />}
+                className="flex-1"
+                onClick={() => setOrder((current) => current.filter((item) => item !== id))}
+              />
+            </div>
+          </SortableList.Item>
+        );
+      })}
+    </SortableList.Root>
+  );
+}
+
+/**
+ * With `dragFrom="item"`, the whole item drags: a mouse after moving a few pixels, a finger after holding still
+ * for `touchDelay` (moving sooner scrolls the page). Presses on the buttons inside keep their own behavior. With
+ * `stretch`, the move buttons grow to share the row.
+ */
+export const DragFromItem: Story = {
+  args: { touchDelay: 150 },
+  render: (args) => <PhotoGrid {...(args as ListArgs)} />,
+  play: async ({ args, canvas, canvasElement }) => {
+    const photoOrder = () => Array.from(canvasElement.querySelectorAll("[data-photo]")).map((el) => el.getAttribute("data-photo"));
+    const mouse = { pointerId: 1, isPrimary: true, button: 0, pointerType: "mouse" };
+    const first = canvasElement.querySelector<HTMLElement>("[data-photo='p1']")!;
+    const start = center(first);
+
+    // A mouse press that barely moves is not a drag.
+    fireEvent.pointerDown(first, { ...mouse, ...start });
+    fireEvent.pointerMove(window, { ...mouse, clientX: start.clientX + 2, clientY: start.clientY });
+    await expect(canvasElement.querySelector("[data-dragging]")).toBeNull();
+    fireEvent.pointerUp(window, { ...mouse, ...start });
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+
+    // Moving further drags the photo onto another one's place.
+    fireEvent.pointerDown(first, { ...mouse, ...start });
+    const third = center(canvasElement.querySelector("[data-photo='p3']")!);
+    fireEvent.pointerMove(window, { ...mouse, ...third });
+    await waitFor(() => expect(photoOrder()[2]).toBe("p1"));
+    fireEvent.pointerUp(window, { ...mouse, ...third });
+    await expect(args.onValueCommitted).toHaveBeenLastCalledWith(["p2", "p3", "p1", "p4"], {
+      item: "p1",
+      from: 0,
+      to: 2,
+      reason: "drag",
+    });
+
+    // A press on a button inside the item does not start a drag, and the button still works.
+    const deleteButton = canvas.getByRole("button", { name: "Delete Photo 4" });
+    fireEvent.pointerDown(deleteButton, { ...mouse, ...center(deleteButton) });
+    fireEvent.pointerMove(window, { ...mouse, ...center(canvasElement.querySelector("[data-photo='p2']")!) });
+    await expect(canvasElement.querySelector("[data-dragging]")).toBeNull();
+    fireEvent.pointerUp(window, { ...mouse });
+    await userEvent.click(canvas.getByRole("button", { name: "Move Photo 1 right" }));
+    await expect(photoOrder()).toEqual(["p2", "p3", "p4", "p1"]);
+    await expect(canvas.getByRole("button", { name: "Move Photo 1 left" })).toHaveFocus();
+
+    // A finger that moves at once scrolls; one that holds still drags.
+    const touch = { pointerId: 2, isPrimary: true, button: 0, pointerType: "touch" };
+    const second = canvasElement.querySelector<HTMLElement>("[data-photo='p2']")!;
+    const target = center(canvasElement.querySelector("[data-photo='p4']")!);
+    fireEvent.pointerDown(second, { ...touch, ...center(second) });
+    fireEvent.pointerMove(window, { ...touch, ...target });
+    fireEvent.pointerUp(window, { ...touch, ...target });
+    await expect(photoOrder()[0]).toBe("p2");
+    fireEvent.pointerDown(second, { ...touch, ...center(second) });
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await waitFor(() => expect(second.closest("li")).toHaveAttribute("data-dragging"));
+    fireEvent.pointerMove(window, { ...touch, ...target });
+    fireEvent.pointerUp(window, { ...touch, ...target });
+    await waitFor(() => expect(photoOrder()[2]).toBe("p2"));
+
+    // The stretched move buttons share the row with "Delete" in equal parts.
+    const row = canvas.getByRole("button", { name: "Delete Photo 2" }).parentElement!;
+    const widths = Array.from(row.querySelectorAll("button")).map((button) => Math.round(button.getBoundingClientRect().width));
+    await expect(new Set(widths).size).toBe(1);
+  },
+};
+
+/**
+ * A theme gives the move buttons their own look with the `--mz-sortable-list-*` tokens, without `className`: here
+ * a flat, thick-bordered style next to buttons that have a hard shadow, a wider gap and a lighter dimming while
+ * dragging. The theme sets them on `:root` and the mode selectors; this story sets them on a wrapper.
+ */
+export const ThemedTokens: Story = {
+  render: (args) => (
+    <div
+      style={
+        {
+          "--mz-button-shadow": "4px 4px 0 var(--mz-color-fg-default)",
+          "--mz-sortable-list-list-gap": "calc(var(--mz-spacing-base) * 3)",
+          "--mz-sortable-list-dragging-opacity": "0.7",
+          "--mz-sortable-list-handle-color": "var(--mz-color-fg-default)",
+          "--mz-sortable-list-move-button-radius": "0.625rem",
+          "--mz-sortable-list-move-button-border-width": "3px",
+          "--mz-sortable-list-move-button-shadow": "0 0 transparent",
+          "--mz-sortable-list-move-button-active-shadow": "0 0 transparent",
+          "--mz-sortable-list-move-button-disabled-opacity": "0.4",
+        } as CSSProperties
+      }
+    >
+      <BannerList {...(args as ListArgs)} />
+      <IconButton variant="secondary" label="Delete" icon={<Trash2 />} className="mt-4" />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const list = canvas.getByRole("list", { name: "Banners" });
+    await expect(getComputedStyle(list).rowGap).toBe("12px");
+    const up = canvas.getByRole("button", { name: "Move Summer sale up" });
+    const down = canvas.getByRole("button", { name: "Move Summer sale down" });
+    await expect(getComputedStyle(down).borderTopLeftRadius).toBe("10px");
+    await expect(getComputedStyle(down).borderTopWidth).toBe("3px");
+    await expect(hasNoShadow(down)).toBe(true);
+    // The other buttons keep the theme's shadow.
+    await expect(hasNoShadow(canvas.getByRole("button", { name: "Delete" }))).toBe(false);
+    await expect(getComputedStyle(up).opacity).toBe("0.4");
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "Reorder Summer sale" })).color).toBe(
+      colorOf("text-fg", canvasElement),
+    );
+
+    const handle = canvas.getByRole("button", { name: "Reorder Summer sale" });
+    const pointer = { pointerId: 1, isPrimary: true, button: 0, pointerType: "mouse" };
+    const start = center(handle);
+    fireEvent.pointerDown(handle, { ...pointer, ...start });
+    fireEvent.pointerMove(window, { ...pointer, clientX: start.clientX, clientY: start.clientY + 10 });
+    const item = await waitFor(() => {
+      const dragged = canvasElement.querySelector<HTMLElement>("[data-dragging]");
+      expect(dragged).not.toBeNull();
+      return dragged!;
+    });
+    await waitFor(() => expect(getComputedStyle(item).opacity).toBe("0.7"));
+    fireEvent.pointerUp(window, { ...pointer, ...start });
+  },
+};
+
+/**
+ * Unset, the move buttons follow the Button tokens wherever they are set, also in a theme applied only to an
+ * area of the page: here a class-like wrapper with rounder buttons, thicker borders and a shadow.
+ */
+export const FollowsButtonTokens: Story = {
+  render: (args) => (
+    <div
+      style={
+        {
+          "--mz-button-radius": "var(--mz-radius-2xl)",
+          "--mz-border-width-control": "3px",
+          "--mz-button-shadow": "4px 4px 0 var(--mz-color-fg-default)",
+        } as CSSProperties
+      }
+    >
+      <BannerList {...(args as ListArgs)} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const down = canvas.getByRole("button", { name: "Move Summer sale down" });
+    await expect(getComputedStyle(down).borderTopLeftRadius).toBe("16px");
+    await expect(getComputedStyle(down).borderTopWidth).toBe("3px");
+    await expect(hasNoShadow(down)).toBe(false);
+  },
+};
+
+/** `variant="ghost"` move buttons stay borderless: the border width only applies to the outlined variants. */
+export const GhostMoveButtons: Story = {
+  render: function Render(args) {
+    const [order, setOrder] = useState(banners.slice(0, 2));
+    return (
+      <SortableList.Root aria-label="Banners" {...(args as ListArgs)} value={order} onValueChange={setOrder} className="w-md">
+        {order.map((title) => (
+          <SortableList.Item key={title} value={title} label={title} className="flex items-center gap-2">
+            <span className="flex-1 text-sm text-fg">{title}</span>
+            <SortableList.MoveButtons size="sm" variant="ghost" />
+          </SortableList.Item>
+        ))}
+      </SortableList.Root>
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "Move Summer sale down" })).borderTopWidth).toBe("0px");
   },
 };

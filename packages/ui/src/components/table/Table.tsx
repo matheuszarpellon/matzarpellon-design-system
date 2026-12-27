@@ -19,13 +19,20 @@ import { type PartProps } from "../../utils/createPart";
 const tableVariants = tv({
   slots: {
     // The container scrolls when the table is wider than the space it has. It is the
-    // element that takes keyboard focus in that case, so it carries the focus ring.
-    container: ["w-full overflow-x-auto rounded-md bg-surface", focusRing],
+    // element that takes keyboard focus in that case, so it carries the focus ring. Its
+    // radius, border and shadow are component tokens (no border and no shadow by default).
+    container: [
+      "w-full overflow-x-auto rounded-[var(--mz-table-radius,var(--mz-radius-md))] bg-surface",
+      "border-(length:--mz-table-border-width) border-[color:var(--mz-table-border-color,var(--mz-color-border-default))] shadow-(--mz-table-shadow)",
+      focusRing,
+    ],
     // `border-separate` keeps the borders on the cells, so they move with a sticky
     // first column (collapsed borders stay behind when the cell sticks).
     table: "w-full border-separate border-spacing-0 text-sm text-fg",
     caption: "caption-top pb-3 text-start text-sm text-fg-muted",
-    header: "",
+    // The header background goes on the `<thead>`, so a background on a header row
+    // (`className` on `Table.Row`) still paints over it.
+    header: "bg-[color:var(--mz-table-header-bg,var(--mz-color-bg-surface))]",
     body: "",
     footer: "",
     row: "group/row",
@@ -35,22 +42,32 @@ const tableVariants = tv({
   variants: {
     density: {
       default: { headerCell: "px-4 py-3", cell: "px-4 py-3" },
+      comfortable: { headerCell: "px-3 py-2.5", cell: "px-3 py-2" },
       compact: { headerCell: "px-3 py-1.5", cell: "px-3 py-1.5" },
     },
     section: {
       head: {
-        headerCell: "border-b-(length:--mz-border-width-divider) border-border align-bottom text-fg-muted",
-        cell: "border-b-(length:--mz-border-width-divider) border-border align-bottom text-fg-muted",
+        headerCell:
+          "border-b-[length:var(--mz-table-header-border-width,var(--mz-border-width-divider))] border-[color:var(--mz-table-header-border-color,var(--mz-color-border-default))] align-bottom font-[number:var(--mz-table-header-font-weight,var(--mz-font-weight-medium))] text-[color:var(--mz-table-header-fg,var(--mz-color-fg-muted))]",
+        cell: "border-b-[length:var(--mz-table-header-border-width,var(--mz-border-width-divider))] border-[color:var(--mz-table-header-border-color,var(--mz-color-border-default))] align-bottom text-[color:var(--mz-table-header-fg,var(--mz-color-fg-muted))]",
       },
       body: {
         // A divider under every body row except the last one.
-        headerCell: "border-b-(length:--mz-border-width-divider) border-border align-top text-fg [tr:last-child>&]:border-b-0",
-        cell: "border-b-(length:--mz-border-width-divider) border-border align-top [tr:last-child>&]:border-b-0",
+        headerCell:
+          "border-b-(length:--mz-border-width-divider) border-[color:var(--mz-table-divider-color,var(--mz-color-border-default))] align-top text-fg [tr:last-child>&]:border-b-0",
+        cell: "border-b-(length:--mz-border-width-divider) border-[color:var(--mz-table-divider-color,var(--mz-color-border-default))] align-top [tr:last-child>&]:border-b-0",
       },
       foot: {
-        headerCell: "border-t-(length:--mz-border-width-divider) border-border align-top text-fg",
-        cell: "border-t-(length:--mz-border-width-divider) border-border align-top font-medium",
+        headerCell: "border-t-(length:--mz-border-width-divider) border-[color:var(--mz-table-divider-color,var(--mz-color-border-default))] align-top text-fg",
+        cell: "border-t-(length:--mz-border-width-divider) border-[color:var(--mz-table-divider-color,var(--mz-color-border-default))] align-top font-medium",
       },
+    },
+    // Declared after `section`, so it replaces the section's alignment (bottom in the
+    // header, top elsewhere) when set.
+    verticalAlign: {
+      top: { headerCell: "align-top", cell: "align-top" },
+      middle: { headerCell: "align-middle", cell: "align-middle" },
+      bottom: { headerCell: "align-bottom", cell: "align-bottom" },
     },
     align: {
       start: { headerCell: "text-start", cell: "text-start" },
@@ -61,36 +78,52 @@ const tableVariants = tv({
       true: { headerCell: "tabular-nums", cell: "tabular-nums" },
     },
     // The first cell of every row sticks to the start edge, on the surface color, so the
-    // cells scrolling under it stay hidden. In a selected row it takes the row's tint.
+    // cells scrolling under it stay hidden. In a dimmed or selected row it takes the row's
+    // tint (a row is never both: `selected` wins).
     stickyFirstColumn: {
       true: {
-        headerCell: "first:sticky first:start-0 first:bg-surface first:group-data-selected/row:bg-primary-subtle",
-        cell: "first:sticky first:start-0 first:bg-surface first:group-data-selected/row:bg-primary-subtle",
+        headerCell:
+          "first:sticky first:start-0 first:bg-surface first:group-data-dimmed/row:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))] first:group-data-selected/row:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
+        cell: "first:sticky first:start-0 first:bg-surface first:group-data-dimmed/row:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))] first:group-data-selected/row:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
       },
     },
     highlightOnHover: {
       true: {},
     },
+    // A dimmed row is tinted to look past or inactive (an expired item, for example).
+    dimmed: {
+      true: {
+        row: "bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]",
+      },
+    },
     // A selected row is tinted with the primary color. Selection belongs to the host: the
     // row only shows it (the checkbox in the row is what screen readers announce).
     selected: {
       true: {
-        row: "bg-primary-subtle",
+        row: "bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
       },
     },
   },
   compoundVariants: [
+    // In the header, the sticky cell paints the header background instead of the surface.
+    {
+      section: "head",
+      stickyFirstColumn: true,
+      class: { headerCell: "first:bg-[color:var(--mz-table-header-bg,var(--mz-color-bg-surface))]", cell: "first:bg-[color:var(--mz-table-header-bg,var(--mz-color-bg-surface))]" },
+    },
     { section: "body", highlightOnHover: true, class: { row: "transition-colors hover:bg-muted" } },
-    // A selected row keeps its tint under the pointer.
-    { section: "body", highlightOnHover: true, selected: true, class: { row: "hover:bg-primary-subtle" } },
+    // A dimmed or selected row keeps its tint under the pointer.
+    { section: "body", highlightOnHover: true, dimmed: true, class: { row: "hover:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]" } },
+    { section: "body", highlightOnHover: true, selected: true, class: { row: "hover:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]" } },
     {
       // The sticky cell paints its own background, so it follows the row highlight.
       section: "body",
       highlightOnHover: true,
       stickyFirstColumn: true,
       class: {
-        headerCell: "first:group-hover/row:bg-muted first:group-hover/row:group-data-selected/row:bg-primary-subtle",
-        cell: "first:group-hover/row:bg-muted first:group-hover/row:group-data-selected/row:bg-primary-subtle",
+        headerCell:
+          "first:group-hover/row:bg-muted first:group-hover/row:group-data-dimmed/row:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))] first:group-hover/row:group-data-selected/row:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
+        cell: "first:group-hover/row:bg-muted first:group-hover/row:group-data-dimmed/row:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))] first:group-hover/row:group-data-selected/row:bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]",
       },
     },
   ],
@@ -109,10 +142,14 @@ export type TableDensity = NonNullable<VariantProps<typeof tableVariants>["densi
 /** Horizontal alignment of a cell's content. */
 export type TableCellAlign = NonNullable<VariantProps<typeof tableVariants>["align"]>;
 
+/** Vertical alignment of a cell's content. */
+export type TableVerticalAlign = NonNullable<VariantProps<typeof tableVariants>["verticalAlign"]>;
+
 type TableSection = NonNullable<VariantProps<typeof tableVariants>["section"]>;
 
 interface TableContextValue {
   density: TableDensity;
+  verticalAlign: TableVerticalAlign | undefined;
   stickyFirstColumn: boolean;
   highlightOnHover: boolean;
   setCaptionId: (id: string | undefined) => void;
@@ -120,6 +157,7 @@ interface TableContextValue {
 
 const TableContext = createContext<TableContextValue>({
   density: "default",
+  verticalAlign: undefined,
   stickyFirstColumn: false,
   highlightOnHover: true,
   setCaptionId: () => {},
@@ -161,10 +199,16 @@ export interface TableRootProps extends Omit<ComponentProps<"table">, "className
    */
   label?: string;
   /**
-   * Row spacing. `compact` fits more rows on screen, for dense data.
+   * Row spacing. `comfortable` is a little tighter than `default`, and `compact` fits
+   * the most rows on screen, for dense data.
    * @default "default"
    */
   density?: TableDensity;
+  /**
+   * Vertical alignment of every cell. Without it, header cells sit at the bottom and
+   * body and footer cells at the top. A cell's own `verticalAlign` wins.
+   */
+  verticalAlign?: TableVerticalAlign;
   /**
    * Keeps the first cell of every row in view while the table scrolls horizontally, on
    * the surface color. Use it when the first column names the row.
@@ -191,6 +235,7 @@ function TableRoot({
   containerClassName,
   label,
   density = "default",
+  verticalAlign,
   stickyFirstColumn = false,
   highlightOnHover = true,
   children,
@@ -201,8 +246,8 @@ function TableRoot({
   const [captionId, setCaptionId] = useState<string | undefined>(undefined);
 
   const context = useMemo(
-    () => ({ density, stickyFirstColumn, highlightOnHover, setCaptionId }),
-    [density, stickyFirstColumn, highlightOnHover],
+    () => ({ density, verticalAlign, stickyFirstColumn, highlightOnHover, setCaptionId }),
+    [density, verticalAlign, stickyFirstColumn, highlightOnHover],
   );
 
   // Only a scrolling container needs to be reachable: otherwise it would be an empty tab stop.
@@ -283,25 +328,42 @@ const TableFooter = createSection("tfoot", "foot", "Table.Footer");
 /** Props of `Table.Row`. Renders a `<tr>` by default. */
 export interface TableRowProps extends PartProps<"tr"> {
   /**
-   * Shows the row as selected, tinted with the primary color (and `data-selected` on the
-   * `<tr>`). The table keeps no selection state: the host tracks it, usually with a
-   * `Checkbox` in the first cell, which is what screen readers announce as checked.
+   * Shows the row as selected, tinted with `--mz-table-row-selected-bg` (the primary
+   * color by default), and sets `data-selected` on the `<tr>`. The table keeps no
+   * selection state: the host tracks it, usually with a `Checkbox` in the first cell,
+   * which is what screen readers announce as checked.
    * @default false
    */
   selected?: boolean;
+  /**
+   * Shows the row as past or inactive (an expired item, for example), tinted with
+   * `--mz-table-row-dimmed-bg`, and sets `data-dimmed` on the `<tr>`. The tint is only
+   * visual: say it in the row's content too (a status cell), for screen readers. A row
+   * that is also `selected` shows the selected tint.
+   * @default false
+   */
+  dimmed?: boolean;
 }
 
 /** A row of cells. Body rows are highlighted under the pointer, unless `Table.Root` turns it off. */
-function TableRow({ selected = false, className, render, ...props }: TableRowProps) {
+function TableRow({ selected = false, dimmed = false, className, render, ...props }: TableRowProps) {
   const { highlightOnHover } = useContext(TableContext);
   const section = useContext(SectionContext);
+  // Selection wins over the dimmed tint, so a row never carries both.
+  const isDimmed = dimmed && !selected;
   return useRender({
     render,
     defaultTagName: "tr",
     props: {
       "data-selected": selected ? "" : undefined,
+      "data-dimmed": isDimmed ? "" : undefined,
       ...props,
-      className: tableVariants({ section, highlightOnHover, selected: selected || undefined }).row({ className }),
+      className: tableVariants({
+        section,
+        highlightOnHover,
+        selected: selected || undefined,
+        dimmed: isDimmed || undefined,
+      }).row({ className }),
     },
   });
 }
@@ -318,10 +380,19 @@ interface CellOptions {
    * @default false
    */
   numeric?: boolean;
+  /**
+   * Vertical alignment of the content.
+   * @default the `verticalAlign` of `Table.Root`, or bottom in the header and top elsewhere
+   */
+  verticalAlign?: TableVerticalAlign;
 }
 
-function useCellClasses(slot: "cell" | "headerCell", { align, numeric }: CellOptions, className?: string) {
-  const { density, stickyFirstColumn, highlightOnHover } = useContext(TableContext);
+function useCellClasses(
+  slot: "cell" | "headerCell",
+  { align, numeric, verticalAlign }: CellOptions,
+  className?: string,
+) {
+  const { density, verticalAlign: tableVerticalAlign, stickyFirstColumn, highlightOnHover } = useContext(TableContext);
   const section = useContext(SectionContext);
   const variants = tableVariants({
     density,
@@ -329,6 +400,7 @@ function useCellClasses(slot: "cell" | "headerCell", { align, numeric }: CellOpt
     stickyFirstColumn,
     highlightOnHover,
     numeric: numeric || undefined,
+    verticalAlign: verticalAlign ?? tableVerticalAlign,
     align: align ?? (numeric ? "end" : "start"),
   });
   return { section, className: variants[slot]({ className }) };
@@ -341,8 +413,8 @@ export interface TableHeaderCellProps extends Omit<PartProps<"th">, "align">, Ce
  * `Table.Body` it heads its row (`scope="row"`), for a first column that names the row.
  * Pass `scope` to change it.
  */
-function TableHeaderCell({ align, numeric, className, render, ...props }: TableHeaderCellProps) {
-  const classes = useCellClasses("headerCell", { align, numeric }, className);
+function TableHeaderCell({ align, numeric, verticalAlign, className, render, ...props }: TableHeaderCellProps) {
+  const classes = useCellClasses("headerCell", { align, numeric, verticalAlign }, className);
   return useRender({
     render,
     defaultTagName: "th",
@@ -356,8 +428,8 @@ export interface TableCellProps extends Omit<PartProps<"td">, "align">, CellOpti
  * A data cell (`<td>`). Accepts `className` and `style`, so the host can paint each
  * cell, for example a heatmap with `style={{ backgroundColor: … }}`.
  */
-function TableCell({ align, numeric, className, render, ...props }: TableCellProps) {
-  const classes = useCellClasses("cell", { align, numeric }, className);
+function TableCell({ align, numeric, verticalAlign, className, render, ...props }: TableCellProps) {
+  const classes = useCellClasses("cell", { align, numeric, verticalAlign }, className);
   return useRender({ render, defaultTagName: "td", props: { ...props, className: classes.className } });
 }
 

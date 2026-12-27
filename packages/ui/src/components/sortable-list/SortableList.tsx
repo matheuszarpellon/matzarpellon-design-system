@@ -11,6 +11,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type DragEvent,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -56,55 +57,120 @@ export interface SortableListCommitDetails<Value extends SortableListValue = Sor
 /** The control that keeps the focus after a move: a move button or the handle. */
 type FocusTarget = "previous" | "next" | "handle";
 
+/*
+ * Theme tokens. Two are declared in @matzarpellon/tokens, with raw values:
+ *   --mz-sortable-list-dragging-opacity (0.6), --mz-sortable-list-move-button-disabled-opacity (0.5).
+ * The others are optional (ADR 0032: marked in the JSON, only in tokens.json): unset by default, read
+ * with a fallback to the token the list used before them, because they follow tokens that a theme may
+ * change only in an area of the page (a class inside the element with data-theme). A token declared on
+ * :root would resolve its fallback there and miss that area.
+ *   --mz-sortable-list-list-gap, --mz-sortable-list-grid-gap (Tailwind's gap-2 and gap-3),
+ *   --mz-sortable-list-handle-color (--mz-color-fg-muted),
+ *   --mz-sortable-list-move-button-radius, -shadow, -active-shadow, -active-translate (the Button tokens),
+ *   --mz-sortable-list-move-button-border-width (--mz-border-width-control).
+ */
 const sortableListVariants = tv({
   slots: {
     root: "m-0 list-none p-0",
     item: [
       "relative min-w-0",
       "transition-[opacity,box-shadow] duration-(--mz-motion-duration-fast) ease-standard motion-reduce:transition-none",
-      "data-dragging:z-10 data-dragging:opacity-60",
+      // Component token: 0.6 by default.
+      "data-dragging:z-10 data-dragging:opacity-(--mz-sortable-list-dragging-opacity)",
     ],
     handle: [
-      "inline-flex shrink-0 cursor-grab items-center justify-center rounded-md text-fg-muted select-none",
-      "transition-colors not-disabled:hover:bg-muted not-disabled:hover:text-fg active:cursor-grabbing",
+      "inline-flex shrink-0 cursor-grab items-center justify-center rounded-md select-none active:cursor-grabbing",
+      // Optional component token: --mz-color-fg-muted when unset.
+      "text-[color:var(--mz-sortable-list-handle-color,var(--mz-color-fg-muted))]",
       // Long-press on iOS would open the callout menu for the element instead of starting the drag.
       "[-webkit-touch-callout:none]",
-      "disabled:cursor-not-allowed disabled:opacity-50",
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-      focusRing,
     ],
     moveButtons: "inline-flex shrink-0 items-center gap-1",
+    /*
+     * The move buttons are IconButtons. These classes replace the Button's radius and shadows with optional
+     * SortableList tokens that fall back to the Button tokens, read on the button itself: a theme set only in an
+     * area (a class inside the page) still reaches the move buttons, as it reaches every button.
+     */
+    moveButton: [
+      "rounded-[var(--mz-sortable-list-move-button-radius,var(--mz-button-radius))]",
+      "shadow-[shadow:var(--mz-sortable-list-move-button-shadow,var(--mz-button-shadow))]",
+      "not-data-disabled:active:shadow-[shadow:var(--mz-sortable-list-move-button-active-shadow,var(--mz-button-active-shadow))]",
+      "not-data-disabled:active:translate-[var(--mz-sortable-list-move-button-active-translate,var(--mz-button-active-translate))]",
+      // Declared component token: 0.5 by default, like every disabled button.
+      "data-disabled:opacity-(--mz-sortable-list-move-button-disabled-opacity)",
+    ],
     // Mirrors the left and right chevrons in right-to-left text, where "previous" is on the right.
     moveIcon: "inline-flex rtl:-scale-x-100",
   },
   variants: {
     layout: {
-      list: { root: "flex flex-col gap-2" },
-      grid: { root: "grid grid-cols-2 gap-3" },
+      // Optional component tokens, unset by default: Tailwind's gap-2 and gap-3.
+      list: { root: "flex flex-col gap-[var(--mz-sortable-list-list-gap,--spacing(2))]" },
+      grid: { root: "grid grid-cols-2 gap-[var(--mz-sortable-list-grid-gap,--spacing(3))]" },
     },
     size: {
       sm: { handle: "size-8 [&_svg]:size-4" },
       md: { handle: "size-10 [&_svg]:size-5" },
       touch: { handle: "size-11 [&_svg]:size-5" },
+      // A narrow strip as tall as the item's row, for a decorative grip at the edge of an item.
+      slim: { handle: "w-6 self-stretch [&_svg]:size-5" },
+    },
+    decorative: {
+      false: {
+        handle: [
+          "transition-colors not-disabled:hover:bg-muted not-disabled:hover:text-fg",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          focusRing,
+        ],
+      },
+      true: { handle: "data-disabled:cursor-not-allowed data-disabled:opacity-50" },
+    },
+    // Dragging by the whole item: the item shows the grab cursor and does not select text or open the callout.
+    dragFromItem: {
+      true: { item: "cursor-grab select-none [-webkit-touch-callout:none] data-dragging:cursor-grabbing" },
     },
     // Without the touch delay the drag starts as soon as a finger moves, so the handle cannot scroll the page.
     immediateTouch: {
       true: { handle: "touch-none" },
     },
+    immediateTouchItem: {
+      true: { item: "touch-none" },
+    },
+    // Only the variants with a border get the border width, so `ghost` and the filled ones stay borderless.
+    bordered: {
+      true: {
+        moveButton:
+          "border-[length:var(--mz-sortable-list-move-button-border-width,var(--mz-border-width-control))]",
+      },
+    },
+    stretch: {
+      // The wrapper steps out of the layout, so each button is an item of the row around it.
+      true: { moveButtons: "contents", moveButton: "flex-1" },
+    },
   },
   defaultVariants: {
     layout: "list",
     size: "md",
+    decorative: false,
   },
 });
+
+/** Elements inside an item that keep their own pointer behavior when the whole item drags. */
+const INTERACTIVE =
+  'button, a[href], input, select, textarea, label, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [data-sortable-control]';
 
 const styles = sortableListVariants();
 
 type Layout = NonNullable<VariantProps<typeof sortableListVariants>["layout"]>;
 
+/** Where a press starts a drag: only on the `SortableList.Handle`, or anywhere on the item. */
+export type SortableListDragFrom = "handle" | "item";
+
 interface SortableListContextValue {
   values: readonly SortableListValue[];
   layout: Layout;
+  dragFrom: SortableListDragFrom;
   disabled: boolean;
   touchDelay: number;
   draggingValue: SortableListValue | null;
@@ -170,6 +236,14 @@ export interface SortableListRootProps<Value extends SortableListValue = Sortabl
    */
   layout?: Layout;
   /**
+   * Where a press starts a drag. With `handle`, only on the `SortableList.Handle`. With `item`, anywhere on the
+   * item, as with the handle: a mouse after moving a few pixels, a finger after holding still for `touchDelay`
+   * (moving sooner scrolls the page). Presses on buttons, links and fields inside the item keep their own
+   * behavior. The keyboard still reorders through the handle or the move buttons, so keep one of them.
+   * @default "handle"
+   */
+  dragFrom?: SortableListDragFrom;
+  /**
    * How long, in milliseconds, a finger must hold the handle before the drag starts. Until then the page scrolls
    * as usual, so a handle under the finger does not get in the way of scrolling. With `0` the drag starts at
    * once, and the handle cannot scroll the page. A mouse always starts the drag as soon as it moves.
@@ -220,6 +294,7 @@ function SortableListRoot<Value extends SortableListValue>({
   onValueChange,
   onValueCommitted,
   layout = "list",
+  dragFrom = "handle",
   touchDelay = 250,
   disabled = false,
   getAnnouncement = (label, position, total) => `${label}: position ${position} of ${total}`,
@@ -424,6 +499,7 @@ function SortableListRoot<Value extends SortableListValue>({
   const context: SortableListContextValue = {
     values: value,
     layout,
+    dragFrom,
     disabled,
     touchDelay,
     draggingValue,
@@ -471,12 +547,24 @@ export interface SortableListItemProps extends PartProps<"li"> {
 
 /**
  * One item of the list: an `<li>` with any content. While it is dragged it gets `data-dragging` (dimmed by
- * default). `ref` and native props go to the `<li>`.
+ * default, to `--mz-sortable-list-dragging-opacity`). With the root's `dragFrom="item"`, a press anywhere on it
+ * starts a drag. `ref` and native props go to the `<li>`.
  */
-function SortableListItem({ value, label, className, render, ref, ...props }: SortableListItemProps) {
-  const { values, draggingValue, registerItem, registerLabel } = useSortableListContext("Item");
+function SortableListItem({
+  value,
+  label,
+  className,
+  render,
+  ref,
+  onPointerDown,
+  onDragStart,
+  ...props
+}: SortableListItemProps) {
+  const { values, dragFrom, disabled, touchDelay, draggingValue, registerItem, registerLabel, startDrag } =
+    useSortableListContext("Item");
   const index = values.indexOf(value);
   const dragging = draggingValue === value;
+  const fromItem = dragFrom === "item";
 
   // The root names the item that moved in its announcement.
   useLayoutEffect(() => {
@@ -498,7 +586,24 @@ function SortableListItem({ value, label, className, render, ref, ...props }: So
     props: {
       ...props,
       "data-dragging": dragging ? "" : undefined,
-      className: styles.item({ className }),
+      className: styles.item({
+        dragFromItem: fromItem && !disabled,
+        immediateTouchItem: fromItem && touchDelay <= 0,
+        className,
+      }),
+      onPointerDown: (event: PointerEvent<HTMLLIElement>) => {
+        onPointerDown?.(event);
+        if (!fromItem || event.defaultPrevented) return;
+        // Buttons, links and fields keep their own behavior; the handle starts the drag itself.
+        const interactive = (event.target as Element).closest(INTERACTIVE);
+        if (interactive && event.currentTarget.contains(interactive)) return;
+        startDrag(event, value);
+      },
+      // An image or a link would start the browser's own drag, which cancels the pointer.
+      onDragStart: (event: DragEvent<HTMLLIElement>) => {
+        onDragStart?.(event);
+        if (fromItem) event.preventDefault();
+      },
     },
   });
 
@@ -507,31 +612,64 @@ function SortableListItem({ value, label, className, render, ref, ...props }: So
   );
 }
 
-export interface SortableListHandleProps extends Omit<PartProps<"button">, "children"> {
-  /**
-   * The accessible name of the handle. Override it to localize the text.
-   * @default (label) => `Reorder ${label}`
-   */
-  getLabel?: (label: string) => string;
+interface SortableListHandleOwnProps {
   /**
    * The icon. Any icon component works.
    * @default a grip from lucide-react
    */
   icon?: ReactNode;
   /**
-   * Side of the square handle. `touch` is the 44px touch target.
+   * Size of the handle. `sm`, `md` and `touch` are squares (`touch` is the 44px touch target); `slim` is a
+   * 24px-wide strip as tall as the item's row, for a grip at the edge of the item.
    * @default "md"
    */
-  size?: "sm" | "md" | "touch";
+  size?: "sm" | "md" | "touch" | "slim";
 }
+
+/** Props of the handle as a `<button>`, the default. */
+export interface SortableListHandleButtonProps
+  extends Omit<PartProps<"button">, "children">,
+    SortableListHandleOwnProps {
+  /**
+   * Whether the handle is only a visual grip for the mouse and the finger. Off by default: the handle is a
+   * button that also moves the item with the keyboard.
+   * @default false
+   */
+  decorative?: false;
+  /**
+   * The accessible name of the handle. Override it to localize the text.
+   * @default (label) => `Reorder ${label}`
+   */
+  getLabel?: (label: string) => string;
+}
+
+/** Props of the decorative handle, a `<span>` hidden from screen readers. */
+export interface SortableListHandleDecorativeProps
+  extends Omit<PartProps<"span">, "children">,
+    SortableListHandleOwnProps {
+  /**
+   * Renders the handle as a decorative `<span>`: it drags with the mouse and the finger like the button, but it
+   * is out of the Tab order and hidden from screen readers (`aria-hidden`), and it does not change color on
+   * hover. Use it only in items that have `SortableList.MoveButtons`: they are the keyboard and screen reader
+   * way to reorder.
+   */
+  decorative: true;
+}
+
+export type SortableListHandleProps = SortableListHandleButtonProps | SortableListHandleDecorativeProps;
 
 /**
  * The grip that drags the item, a `<button>`. Hold it and move: with a mouse the drag starts right away, with a
  * finger after holding still for the root's `touchDelay`. Focused, the arrow keys move the item one place and
  * Home and End move it to the start or the end. When the item also has `SortableList.MoveButtons`, you may take
- * the handle out of the Tab order with `tabIndex={-1}`. `ref` and native props go to the `<button>`.
+ * the handle out of the Tab order with `tabIndex={-1}`, or make it `decorative`: a `<span>` hidden from screen
+ * readers that only drags. `ref` and native props go to the `<button>` (or the `<span>`).
  */
-function SortableListHandle({
+function SortableListHandle(props: SortableListHandleProps) {
+  return props.decorative === true ? <DecorativeHandle {...props} /> : <ButtonHandle {...props} />;
+}
+
+function ButtonHandle({
   getLabel = (label) => `Reorder ${label}`,
   icon,
   size,
@@ -541,8 +679,9 @@ function SortableListHandle({
   disabled: disabledProp,
   onPointerDown,
   onKeyDown,
+  decorative = false,
   ...props
-}: SortableListHandleProps) {
+}: SortableListHandleButtonProps) {
   const { values, layout, disabled: rootDisabled, touchDelay, instructionsId, move, startDrag } =
     useSortableListContext("Handle");
   const { value, label, index } = useSortableListItemContext("Handle");
@@ -579,13 +718,48 @@ function SortableListHandle({
       disabled,
       "data-sortable-control": "handle",
       "data-layout": layout,
-      className: styles.handle({ size, immediateTouch: touchDelay <= 0, className }),
+      className: styles.handle({ size, decorative, immediateTouch: touchDelay <= 0, className }),
       onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
         onPointerDown?.(event);
         if (!event.defaultPrevented) startDrag(event, value);
       },
       onKeyDown: handleKeyDown,
       children: <span aria-hidden="true">{icon ?? <GripVertical />}</span>,
+    },
+  });
+}
+
+function DecorativeHandle({
+  icon,
+  size,
+  className,
+  render,
+  ref,
+  onPointerDown,
+  decorative,
+  ...props
+}: SortableListHandleDecorativeProps) {
+  const { layout, disabled, touchDelay, startDrag } = useSortableListContext("Handle");
+  const { value } = useSortableListItemContext("Handle");
+
+  return useRender({
+    render,
+    ref,
+    defaultTagName: "span",
+    props: {
+      ...props,
+      // Hidden and out of the Tab order: the move buttons give the keyboard and screen reader access.
+      "aria-hidden": "true",
+      "data-sortable-control": "handle",
+      "data-decorative": "",
+      "data-disabled": disabled ? "" : undefined,
+      "data-layout": layout,
+      className: styles.handle({ size, decorative, immediateTouch: touchDelay <= 0, className }),
+      onPointerDown: (event: PointerEvent<HTMLSpanElement>) => {
+        onPointerDown?.(event);
+        if (!event.defaultPrevented) startDrag(event, value);
+      },
+      children: icon ?? <GripVertical />,
     },
   });
 }
@@ -614,6 +788,12 @@ export interface SortableListMoveButtonsProps
    * @default a chevron down (list) or right (grid) from lucide-react
    */
   nextIcon?: ReactNode;
+  /**
+   * Whether the two buttons grow to fill the flex row they are in: each one becomes an item of that row, with
+   * `flex-1`, and shares its width with whatever else is there (for example a delete button under a photo).
+   * @default false
+   */
+  stretch?: boolean;
   /** Extra classes for the wrapper of the two buttons, merged with the default classes. */
   className?: string;
 }
@@ -622,13 +802,16 @@ export interface SortableListMoveButtonsProps
  * Two icon buttons that move the item one place back or forward: the keyboard and screen reader way to reorder,
  * and an alternative to dragging for anyone. The first item's "previous" and the last item's "next" are
  * disabled; after a move the focus stays on the button pressed (or on the other one at the ends). Secondary
- * icon buttons by default; `variant`, `size` and the other IconButton props apply to both.
+ * icon buttons by default; `variant`, `size` and the other IconButton props apply to both. Their radius, border
+ * width, shadow and disabled opacity come from the `--mz-sortable-list-move-button-*` tokens, which follow the
+ * Button tokens by default.
  */
 function SortableListMoveButtons({
   getPreviousLabel,
   getNextLabel,
   previousIcon,
   nextIcon,
+  stretch = false,
   variant = "secondary",
   disabled: disabledProp,
   className,
@@ -640,15 +823,22 @@ function SortableListMoveButtons({
   const grid = layout === "grid";
   const previousLabel = getPreviousLabel ?? ((name: string) => `Move ${name} ${grid ? "left" : "up"}`);
   const nextLabel = getNextLabel ?? ((name: string) => `Move ${name} ${grid ? "right" : "down"}`);
+  // While loading, the Button keeps its own full opacity.
+  const buttonClassName = styles.moveButton({
+    stretch,
+    bordered: variant === "secondary" || variant === "primary-outline" || variant === "danger-outline",
+    className: props.loading ? "data-disabled:opacity-100" : undefined,
+  });
 
   return (
-    <div className={styles.moveButtons({ className })}>
+    <div className={styles.moveButtons({ stretch, className })}>
       <IconButton
         {...props}
         variant={variant}
         label={previousLabel(label)}
         icon={previousIcon ?? (grid ? <span className={styles.moveIcon()}><ChevronLeft /></span> : <ChevronUp />)}
         disabled={disabled || index <= 0}
+        className={buttonClassName}
         data-sortable-control="previous"
         onClick={() => move(value, index - 1, "button", "previous")}
       />
@@ -658,6 +848,7 @@ function SortableListMoveButtons({
         label={nextLabel(label)}
         icon={nextIcon ?? (grid ? <span className={styles.moveIcon()}><ChevronRight /></span> : <ChevronDown />)}
         disabled={disabled || index >= values.length - 1}
+        className={buttonClassName}
         data-sortable-control="next"
         onClick={() => move(value, index + 1, "button", "next")}
       />

@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Check } from "lucide-react";
-import { createRef } from "react";
+import { createRef, type CSSProperties } from "react";
 import { expect } from "storybook/test";
 import { Table } from "../table/Table";
 import { Badge, badgeTones, type BadgeProps } from "./Badge";
 
 const variants = ["solid", "subtle", "dashed"] as const satisfies BadgeProps["variant"][];
-const sizes = ["xs", "sm", "md"] as const satisfies BadgeProps["size"][];
+const sizes = ["xs", "sm", "md", "lg"] as const satisfies BadgeProps["size"][];
 
 const meta = {
   title: "Feedback/Badge",
@@ -19,6 +19,7 @@ const meta = {
     variant: { control: "inline-radio", options: variants },
     size: { control: "inline-radio", options: sizes },
     inline: { control: "boolean" },
+    uppercase: { control: "boolean" },
   },
 } satisfies Meta<typeof Badge>;
 
@@ -82,8 +83,115 @@ export const Sizes: Story = {
     const xs = canvas.getByText("Size xs").getBoundingClientRect().height;
     const sm = canvas.getByText("Size sm").getBoundingClientRect().height;
     const md = canvas.getByText("Size md").getBoundingClientRect().height;
+    const lg = canvas.getByText("Size lg").getBoundingClientRect().height;
     await expect(xs).toBeLessThan(sm);
     await expect(sm).toBeLessThan(md);
+    await expect(md).toBeLessThan(lg);
+  },
+};
+
+/** The largest size, for a badge over a big photo: 16px text on a 28px pill. */
+export const Large: Story = {
+  args: { size: "lg", tone: "accent", variant: "solid", children: "New" },
+  play: async ({ canvas }) => {
+    const style = getComputedStyle(canvas.getByText("New"));
+    await expect(style.fontSize).toBe("16px");
+    await expect(style.fontWeight).toBe("500");
+    await expect(style.height).toBe("28px");
+    await expect(style.paddingLeft).toBe("12px");
+  },
+};
+
+/**
+ * `uppercase` shows the text in capital letters. Only the look changes: the text in the
+ * DOM, read by screen readers, stays as written.
+ */
+export const Uppercase: Story = {
+  args: { uppercase: true, tone: "primary", variant: "solid", children: "New" },
+  play: async ({ canvas }) => {
+    const badge = canvas.getByText("New");
+    await expect(getComputedStyle(badge).textTransform).toBe("uppercase");
+    await expect(badge).toHaveTextContent("New");
+  },
+};
+
+/**
+ * Test: by default the solid and subtle badges have no border, the dashed one has the
+ * 1px of \`--mz-border-width-default\`, and the text is medium (semibold in \`xs\`), not
+ * capitalized.
+ */
+export const DefaultTokens: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      {variants.map((variant) => (
+        <Badge key={variant} {...args} variant={variant}>
+          {variant}
+        </Badge>
+      ))}
+      <Badge {...args} size="xs">
+        compact
+      </Badge>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const variant of ["solid", "subtle"]) {
+      await expect(getComputedStyle(canvas.getByText(variant)).borderTopWidth).toBe("0px");
+    }
+    await expect(getComputedStyle(canvas.getByText("dashed")).borderTopWidth).toBe("1px");
+    await expect(getComputedStyle(canvas.getByText("solid")).fontWeight).toBe("500");
+    await expect(getComputedStyle(canvas.getByText("solid")).textTransform).toBe("none");
+    await expect(getComputedStyle(canvas.getByText("compact")).fontWeight).toBe("600");
+  },
+};
+
+/** A theme's Badge tokens, set here on a wrapper as a theme sets them on \`:root\`. */
+const themedBadges = {
+  "--mz-badge-border-width": "2px",
+  "--mz-badge-border-color": "var(--mz-color-fg-default)",
+  "--mz-badge-dashed-border-width": "2px",
+  "--mz-badge-font-weight": "var(--mz-font-weight-black)",
+  "--mz-badge-xs-font-weight": "var(--mz-font-weight-black)",
+} as CSSProperties;
+
+/**
+ * A theme outlines every badge and makes the text heavier through the Badge tokens
+ * (\`--mz-badge-border-width\`, \`--mz-badge-border-color\`, \`--mz-badge-dashed-border-width\`,
+ * \`--mz-badge-font-weight\`, \`--mz-badge-xs-font-weight\`), with no \`className\`. The \`xs\`
+ * badge gives up the border width in its padding, so it keeps its height.
+ */
+export const ThemedTokens: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-3" style={themedBadges}>
+      {sizes.map((size) => (
+        <div key={size} className="flex items-center gap-3">
+          <Badge {...args} size={size} tone="accent" variant="solid" uppercase>
+            New {size}
+          </Badge>
+          <Badge {...args} size={size} tone="primary" variant="subtle" uppercase>
+            Edition {size}
+          </Badge>
+          <Badge {...args} size={size} variant="dashed" uppercase>
+            Hidden {size}
+          </Badge>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const size of sizes) {
+      const solid = getComputedStyle(canvas.getByText(`New ${size}`));
+      await expect(solid.borderTopWidth).toBe("2px");
+      await expect(solid.borderTopStyle).toBe("solid");
+      await expect(solid.fontWeight).toBe("900");
+      await expect(solid.textTransform).toBe("uppercase");
+      const dashed = getComputedStyle(canvas.getByText(`Hidden ${size}`));
+      await expect(dashed.borderTopWidth).toBe("2px");
+      await expect(dashed.borderTopStyle).toBe("dashed");
+      await expect(dashed.borderTopColor).toBe(dashed.color);
+    }
+    const xs = getComputedStyle(canvas.getByText("New xs"));
+    await expect(xs.paddingTop).toBe("1px");
+    await expect(xs.height).toBe(`${parseFloat(xs.lineHeight) + 6}px`);
   },
 };
 
@@ -355,5 +463,49 @@ export const NativePropsAndClassName: Story = {
     await expect(badge).toHaveClass("rounded-none");
     await expect(badge).not.toHaveClass("rounded-full");
     await expect(getComputedStyle(badge).borderTopLeftRadius).toBe("0px");
+  },
+};
+
+/**
+ * A theme set in a class of an area that changes semantic tokens (the default border width, the medium
+ * and semibold weights, the default text color) and the declared `--mz-badge-border-width`. The other
+ * Badge tokens are optional and fall back to the semantic tokens on the badge itself, so the badges
+ * follow the area.
+ */
+export const AreaTheme: Story = {
+  render: (args) => (
+    <>
+      <style>{`.badge-area-theme {
+  --mz-border-width-default: 3px;
+  --mz-font-weight-medium: 800;
+  --mz-font-weight-semibold: 900;
+  --mz-color-fg-default: var(--mz-color-danger-text);
+  --mz-badge-border-width: 2px;
+}`}</style>
+      <div className="badge-area-theme flex items-center gap-3">
+        <Badge {...args} variant="solid">
+          solid
+        </Badge>
+        <Badge {...args} variant="dashed">
+          dashed
+        </Badge>
+        <Badge {...args} size="xs">
+          compact
+        </Badge>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const solid = canvas.getByText("solid");
+    const probe = document.createElement("span");
+    probe.style.color = "var(--mz-color-danger-text)";
+    solid.append(probe);
+    const danger = getComputedStyle(probe).color;
+    probe.remove();
+    await expect(getComputedStyle(solid).borderTopWidth).toBe("2px");
+    await expect(getComputedStyle(solid).borderTopColor).toBe(danger);
+    await expect(getComputedStyle(solid).fontWeight).toBe("800");
+    await expect(getComputedStyle(canvas.getByText("dashed")).borderTopWidth).toBe("3px");
+    await expect(getComputedStyle(canvas.getByText("compact")).fontWeight).toBe("900");
   },
 };

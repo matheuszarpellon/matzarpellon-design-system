@@ -2,7 +2,7 @@
 
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
-import { createContext, useContext } from "react";
+import { createContext, useContext, type CSSProperties } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { focusRing } from "../control/focusRing";
 
@@ -83,10 +83,13 @@ const toggleGroupVariants = tv({
         ],
       },
       // Separate pills that wrap onto more lines; the pressed ones take the `tone` colors.
+      // Radius, weight, minimum height and the border of an item that is not pressed come
+      // from the ToggleGroup tokens, so a theme can reshape the chips alone.
       chip: {
         root: "flex flex-wrap gap-2",
         item: [
-          "rounded-full border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg",
+          "rounded-[var(--mz-toggle-group-chip-radius,var(--mz-radius-full))] border-(length:--mz-border-width-control) border-[color:var(--mz-toggle-group-chip-border-color,var(--mz-color-border-strong))] bg-surface text-fg",
+          "min-h-(--mz-toggle-group-chip-min-height) font-[number:var(--mz-toggle-group-chip-font-weight,var(--mz-font-weight-medium))]",
           "not-data-disabled:hover:bg-muted",
         ],
       },
@@ -143,10 +146,12 @@ const ToggleGroupContext = createContext<{
   size: ToggleGroupSize;
   variant: ToggleGroupVariant;
   tone: ToggleGroupTone | undefined;
+  itemMinWidth: CSSProperties["minWidth"] | undefined;
 }>({
   size: "md",
   variant: "outline",
   tone: "primary",
+  itemMinWidth: undefined,
 });
 
 export interface ToggleGroupRootProps
@@ -206,6 +211,12 @@ export interface ToggleGroupRootProps
    */
   tone?: ToggleGroupTone;
   /**
+   * Minimum width of every item, as a CSS length (for example `"3.25rem"`), so short
+   * options such as numbers get the same width. Items with longer text still grow.
+   * Without it, each item is as wide as its content and padding.
+   */
+  itemMinWidth?: CSSProperties["minWidth"];
+  /**
    * Accessible name of the group. Required when no visible label names it through
    * `aria-labelledby`, so screen readers announce what the options choose.
    */
@@ -226,13 +237,14 @@ function ToggleGroupRoot({
   size = "md",
   variant = "outline",
   tone: toneProp,
+  itemMinWidth,
   className,
   ...props
 }: ToggleGroupRootProps) {
   const tone = toneProp ?? (variant === "segmented" ? undefined : "primary");
   const styles = toggleGroupVariants({ size, variant });
   return (
-    <ToggleGroupContext.Provider value={{ size, variant, tone }}>
+    <ToggleGroupContext.Provider value={{ size, variant, tone, itemMinWidth }}>
       <BaseToggleGroup className={styles.root({ className })} {...props} orientation="horizontal" />
     </ToggleGroupContext.Provider>
   );
@@ -262,10 +274,17 @@ export interface ToggleGroupItemProps
  * One option of the group, a button announced with its pressed state (`aria-pressed`).
  * Children can be text and/or an icon from any library, sized to match the group `size`.
  */
-function ToggleGroupItem({ label, className, ...props }: ToggleGroupItemProps) {
-  const { size, variant, tone } = useContext(ToggleGroupContext);
+function ToggleGroupItem({ label, className, style, ...props }: ToggleGroupItemProps) {
+  const { size, variant, tone, itemMinWidth } = useContext(ToggleGroupContext);
   const styles = toggleGroupVariants({ size, variant, tone, iconOnly: label != null });
-  return <BaseToggle aria-label={label} className={styles.item({ className })} {...props} />;
+  // The group's minimum width goes first, so the item's own `style` wins.
+  const itemStyle: BaseToggle.Props["style"] =
+    itemMinWidth == null
+      ? style
+      : typeof style === "function"
+        ? (state) => ({ minWidth: itemMinWidth, ...style(state) })
+        : { minWidth: itemMinWidth, ...style };
+  return <BaseToggle aria-label={label} className={styles.item({ className })} style={itemStyle} {...props} />;
 }
 
 /**

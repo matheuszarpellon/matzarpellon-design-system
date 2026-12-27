@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef } from "react";
+import { createRef, type CSSProperties } from "react";
 import { expect, within } from "storybook/test";
 import { reducedMotionDeclarations } from "../../test/reducedMotion";
 import { Progress, progressTones, type ProgressSegment } from "./Progress";
@@ -80,6 +80,131 @@ export const WithoutVisibleLabel: Story = {
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("progressbar", { name: "Profile completion" });
     await expect(trackOf(bar).getBoundingClientRect().height).toBe(4);
+  },
+};
+
+/**
+ * `indeterminateStyle="empty"`: sem total conhecido, a trilha fica vazia e parada, em vez
+ * da barra cheia pulsando.
+ */
+export const IndeterminateEmpty: Story = {
+  args: { value: null, indeterminateStyle: "empty", label: "Clippings used" },
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("progressbar", { name: "Clippings used" });
+    await expect(bar).not.toHaveAttribute("aria-valuenow");
+    const indicator = indicatorOf(bar);
+    await expect(getComputedStyle(indicator).visibility).toBe("hidden");
+    await expect(getComputedStyle(indicator).animationName).toBe("none");
+  },
+};
+
+/** As quatro espessuras: `sm` 4px, `md` 8px, `lg` 12px e `xl` 20px. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div className="flex w-80 flex-col gap-6">
+      {(["sm", "md", "lg", "xl"] as const).map((size) => (
+        <Progress key={size} {...args} size={size} label={`Size ${size}`} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const heights = { sm: 4, md: 8, lg: 12, xl: 20 };
+    for (const [size, height] of Object.entries(heights)) {
+      const bar = canvas.getByRole("progressbar", { name: `Size ${size}` });
+      await expect(trackOf(bar).getBoundingClientRect().height).toBe(height);
+    }
+  },
+};
+
+/**
+ * `tone` pinta o indicador com os mesmos tons dos segmentos empilhados, por exemplo para
+ * deixar uma barra de uso amarela perto do limite e vermelha quando ele acaba. A cor nunca
+ * vem sozinha: acompanhe-a de um texto que diga o mesmo.
+ */
+export const Tones: Story = {
+  render: () => (
+    <div className="flex w-80 flex-col gap-6">
+      {progressTones.map((tone) => (
+        <Progress key={tone} value={40} tone={tone} label={`Tone ${tone}`} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const tone of progressTones) {
+      const indicator = indicatorOf(canvas.getByRole("progressbar", { name: `Tone ${tone}` }));
+      await expect(indicator).toHaveAttribute("data-tone", tone);
+      await expect(indicator).toHaveClass(`bg-fill-${tone}`);
+    }
+  },
+};
+
+/** Os tons no modo escuro, para o axe conferir as cores escuras. */
+export const TonesDarkMode: Story = {
+  ...Tones,
+  globals: { theme: "dark" },
+  render: () => (
+    <div className="flex w-96 flex-col gap-6 rounded-lg bg-canvas p-6">
+      {progressTones.map((tone) => (
+        <Progress key={tone} value={40} tone={tone} label={`Tone ${tone}`} />
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * Por padrão, a trilha e o indicador não têm borda, e o indicador é uma pílula. O tema põe
+ * as bordas e deixa o indicador reto com os tokens de componente (aqui num elemento em
+ * volta): `--mz-progress-track-border-width`, `--mz-progress-indicator-border-width`,
+ * `--mz-progress-border-color`, `--mz-progress-indicator-radius` e
+ * `--mz-progress-track-color`.
+ */
+export const ThemedBorders: Story = {
+  args: { value: 60, size: "xl", tone: "success", label: "Clippings used" },
+  render: (args) => (
+    <div
+      className="w-80"
+      style={
+        {
+          "--mz-progress-track-border-width": "3px",
+          "--mz-progress-indicator-border-width": "3px",
+          "--mz-progress-border-color": "var(--mz-color-fg-default)",
+          "--mz-progress-indicator-radius": "0px",
+        } as CSSProperties
+      }
+    >
+      <Progress {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("progressbar", { name: "Clippings used" });
+    const track = getComputedStyle(trackOf(bar));
+    const indicator = getComputedStyle(indicatorOf(bar));
+    await expect(track.borderTopWidth).toBe("3px");
+    await expect(track.height).toBe("20px");
+    await expect(indicator.borderRightWidth).toBe("3px");
+    await expect(indicator.borderLeftWidth).toBe("0px");
+    await expect(indicator.borderTopLeftRadius).toBe("0px");
+    await expect(indicator.borderRightColor).toBe(track.borderTopColor);
+  },
+};
+
+/** Sem tema, os tokens padrão não desenham borda nenhuma, como antes de eles existirem. */
+export const DefaultHasNoBorder: Story = {
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("progressbar", { name: "Uploading files" });
+    await expect(getComputedStyle(trackOf(bar)).borderTopWidth).toBe("0px");
+    await expect(getComputedStyle(indicatorOf(bar)).borderRightWidth).toBe("0px");
+    await expect(trackOf(bar).getBoundingClientRect().height).toBe(8);
+  },
+};
+
+/** No mínimo, o indicador fica escondido, para a linha do fim não aparecer numa barra vazia. */
+export const AtMinimum: Story = {
+  args: { value: 0, label: "Nothing yet" },
+  render: ThemedBorders.render,
+  play: async ({ canvas }) => {
+    const indicator = indicatorOf(canvas.getByRole("progressbar", { name: "Nothing yet" }));
+    await expect(getComputedStyle(indicator).visibility).toBe("hidden");
   },
 };
 
@@ -300,5 +425,46 @@ export const StackedNativeProps: Story = {
     await expect(stackedRef.current).toBe(group);
     await expect(group).toHaveAttribute("data-testid", "stacked");
     await expect(group).toHaveClass("w-40");
+  },
+};
+
+/**
+ * A theme set in a class of an area that changes semantic tokens (the muted background, the strong
+ * border, the full radius) and the declared border widths. The track color, the border color and the
+ * indicator radius are optional and fall back to the semantic tokens on the bar itself, so it follows
+ * the area.
+ */
+export const AreaTheme: Story = {
+  args: { value: 60, size: "xl", tone: "success", label: "Clippings used" },
+  render: (args) => (
+    <>
+      <style>{`.progress-area-theme {
+  --mz-color-bg-muted: var(--mz-color-bg-surface);
+  --mz-color-border-strong: var(--mz-color-fg-default);
+  --mz-radius-full: 0px;
+  --mz-progress-track-border-width: 3px;
+  --mz-progress-indicator-border-width: 3px;
+}`}</style>
+      <div className="progress-area-theme w-80">
+        <Progress {...args} />
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("progressbar", { name: "Clippings used" });
+    const trackElement = trackOf(bar);
+    const track = getComputedStyle(trackElement);
+    const indicator = getComputedStyle(indicatorOf(bar));
+    const probe = document.createElement("span");
+    probe.style.color = "var(--mz-color-bg-surface)";
+    trackElement.append(probe);
+    const surface = getComputedStyle(probe).color;
+    probe.style.color = "var(--mz-color-fg-default)";
+    const fg = getComputedStyle(probe).color;
+    probe.remove();
+    await expect(track.backgroundColor).toBe(surface);
+    await expect(track.borderTopColor).toBe(fg);
+    await expect(indicator.borderRightColor).toBe(fg);
+    await expect(indicator.borderTopRightRadius).toBe("0px");
   },
 };

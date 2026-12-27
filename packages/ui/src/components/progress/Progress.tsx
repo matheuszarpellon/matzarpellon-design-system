@@ -33,15 +33,17 @@ const progressVariants = tv({
     header: "flex items-baseline justify-between gap-4 text-sm",
     label: "font-medium text-fg",
     value: "text-fg-muted tabular-nums",
-    track: "relative w-full overflow-hidden rounded-full bg-muted",
+    // Component tokens: track color, and a border around the track and at the end of the
+    // indicator. The borders are 0px by default; they sit inside the track height.
+    track: [
+      "relative w-full overflow-hidden rounded-full bg-[color:var(--mz-progress-track-color,var(--mz-color-bg-muted))]",
+      "border-(length:--mz-progress-track-border-width) border-[color:var(--mz-progress-border-color,var(--mz-color-border-strong))]",
+    ],
     indicator: [
       // Base UI sets the indicator's width from the value.
-      "h-full rounded-full bg-fill-primary",
+      "h-full rounded-[var(--mz-progress-indicator-radius,var(--mz-radius-full))]",
+      "border-r-(length:--mz-progress-indicator-border-width) border-[color:var(--mz-progress-border-color,var(--mz-color-border-strong))]",
       "transition-[width] duration-(--mz-motion-duration-normal) ease-standard motion-reduce:transition-none",
-      // Indeterminate: a full bar that pulses. Under reduced motion it stays still, at a
-      // lower opacity, so it still reads as "in progress" and not as "complete".
-      "data-indeterminate:w-full data-indeterminate:animate-pulse",
-      "motion-reduce:data-indeterminate:animate-none motion-reduce:data-indeterminate:opacity-50",
     ],
     // Stacked: the segments sit side by side inside the track.
     segments: "flex h-full w-full",
@@ -49,7 +51,7 @@ const progressVariants = tv({
       "h-full shrink-0",
       // A gap in the track color between two segments, so neighbors of similar colors
       // stay apart. The border is inside the segment width, which stays proportional.
-      "not-first:border-l-2 not-first:border-muted",
+      "not-first:border-l-2 not-first:border-[color:var(--mz-progress-track-color,var(--mz-color-bg-muted))]",
       "transition-[width] duration-(--mz-motion-duration-normal) ease-standard motion-reduce:transition-none",
     ],
     legend: "flex flex-wrap gap-x-4 gap-y-1 text-sm",
@@ -62,10 +64,25 @@ const progressVariants = tv({
     size: {
       sm: { track: "h-1" },
       md: { track: "h-2" },
+      lg: { track: "h-3" },
+      xl: { track: "h-5" },
+    },
+    indeterminateStyle: {
+      // A full bar that pulses. Under reduced motion it stays still, at a lower opacity,
+      // so it still reads as "in progress" and not as "complete".
+      pulse: {
+        indicator: [
+          "data-indeterminate:w-full data-indeterminate:animate-pulse",
+          "motion-reduce:data-indeterminate:animate-none motion-reduce:data-indeterminate:opacity-50",
+        ],
+      },
+      // No indicator at all: the empty track, with no motion.
+      empty: { indicator: "data-indeterminate:invisible" },
     },
   },
   defaultVariants: {
     size: "md",
+    indeterminateStyle: "pulse",
   },
 });
 
@@ -84,7 +101,7 @@ const toneFill = {
 
 interface ProgressBaseProps
   extends Omit<ComponentPropsWithRef<"div">, "className" | "children">,
-    VariantProps<typeof progressVariants> {
+    Omit<VariantProps<typeof progressVariants>, "indeterminateStyle"> {
   /**
    * The minimum value.
    * @default 0
@@ -111,7 +128,7 @@ interface ProgressBaseProps
   /** The locale used to format values. Defaults to the user's runtime locale. */
   locale?: Intl.LocalesArgument;
   /**
-   * Thickness of the bar.
+   * Thickness of the bar: `sm` 4px, `md` 8px, `lg` 12px, `xl` 20px, borders included.
    * @default "md"
    */
   size?: VariantProps<typeof progressVariants>["size"];
@@ -128,6 +145,19 @@ export interface SingleProgressProps extends ProgressBaseProps {
   value: number | null;
   /** Text read by screen readers for the current value. Receives the formatted value and the raw value. */
   getAriaValueText?: (formattedValue: string, value: number | null) => string;
+  /**
+   * Color of the indicator. Color is never the only cue: pair a status tone with text
+   * that says the same (for example "Limit reached").
+   * @default "primary"
+   */
+  tone?: ProgressTone;
+  /**
+   * Look of the bar while `value` is `null`:
+   * - `pulse`: a full bar that pulses (still and dimmed under reduced motion).
+   * - `empty`: the empty track, with no motion at all.
+   * @default "pulse"
+   */
+  indeterminateStyle?: "pulse" | "empty";
   segments?: never;
   showLegend?: never;
   getSegmentValueText?: never;
@@ -154,6 +184,8 @@ export interface StackedProgressProps extends ProgressBaseProps {
   getSegmentValueText?: (formattedValue: string, formattedMax: string, segment: ProgressSegment) => string;
   value?: never;
   getAriaValueText?: never;
+  tone?: never;
+  indeterminateStyle?: never;
 }
 
 /** Either a single value (`value`) or several parts of a total (`segments`). */
@@ -174,8 +206,18 @@ export function Progress(props: ProgressProps) {
   return <SingleProgress {...props} />;
 }
 
-function SingleProgress({ label, showValue = false, size, className, ...props }: SingleProgressProps) {
-  const styles = progressVariants({ size });
+function SingleProgress({
+  label,
+  showValue = false,
+  size,
+  tone = "primary",
+  indeterminateStyle,
+  className,
+  ...props
+}: SingleProgressProps) {
+  const styles = progressVariants({ size, indeterminateStyle });
+  // At the minimum the indicator is 0 wide, but an end line would still show: hide it.
+  const atMin = props.value != null && props.value <= (props.min ?? 0);
   const hasHeader = label != null || showValue;
 
   return (
@@ -187,7 +229,10 @@ function SingleProgress({ label, showValue = false, size, className, ...props }:
         </div>
       )}
       <BaseProgress.Track className={styles.track()}>
-        <BaseProgress.Indicator className={styles.indicator()} />
+        <BaseProgress.Indicator
+          data-tone={tone}
+          className={styles.indicator({ class: [toneFill[tone], atMin && "invisible"] })}
+        />
       </BaseProgress.Track>
     </BaseProgress.Root>
   );

@@ -124,10 +124,13 @@ Defina também `subtle` e `text` se usar o `Badge` suave ou o `ToggleGroup` com 
 
 ## Tokens de componente
 
-Alguns componentes têm um token próprio, para o tema mudar só aquele componente sem mexer no token semântico que ele usa. Por padrão, cada um aponta para um token semântico ou, quando acrescenta um efeito que o componente não tinha (sombra, deslocamento), tem um valor neutro (sombra transparente, `0px`). Nada muda enquanto o tema não o sobrescreve.
+Alguns componentes têm um token próprio, para o tema mudar só aquele componente sem mexer no token semântico que ele usa. Há dois tipos. Os **declarados**, na tabela abaixo, vêm no `tokens.css`: são os que têm um valor neutro (sombra transparente, `0px`, uma opacidade, uma largura em `rem`) e os cinco anteriores ao [ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md) que apontam para um token semântico (`--mz-button-font-weight`, `--mz-button-radius`, `--mz-card-border-color`, `--mz-card-radius` e `--mz-dialog-radius`). Os **opcionais**, na tabela de [tokens opcionais](#tokens-opcionais), não vêm no `tokens.css`: todo token novo que aponta para um token semântico (uma cor, uma espessura, um raio, uma fonte ou um múltiplo de `--mz-spacing-base`) é opcional, e o componente o lê com o valor de hoje como reserva. Nada muda enquanto o tema não o sobrescreve.
+
+Nas tabelas, `-line-height` depois de um nome é o mesmo prefixo com outro final: `--mz-alert-title-font-family`, `-font-size` quer dizer `--mz-alert-title-font-family` e `--mz-alert-title-font-size`.
 
 | Token | Padrão | Para que serve |
 |---|---|---|
+| `--mz-badge-border-width` | `0px` | Espessura da borda do `Badge` sólido e do suave. Sem borda por padrão; o tema contorna todos os selos de uma vez. No `xs`, o padding cede a espessura da borda, e a altura não muda. |
 | `--mz-button-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Button`, do `IconButton` e do `Link` com cara de botão. Troca o peso de todos os botões de uma vez. |
 | `--mz-button-active-shadow` | sombra transparente | Sombra do botão enquanto é apertado (`:active`). Quem define `--mz-button-shadow` define esta também, senão a sombra some ao apertar. |
 | `--mz-button-active-translate` | `0px` | Quanto o botão desce para a direita e para baixo enquanto é apertado, nos dois eixos. O movimento é instantâneo, sem transição. |
@@ -143,9 +146,54 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | `--mz-card-border-color` | `var(--mz-color-border-default)` | Borda do `Card` com contorno. Deixa os cards com uma borda mais forte que as divisórias de dentro (linhas de tabela, de lista). |
 | `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
 | `--mz-card-shadow` | sombra transparente | Sombra do `Card` com contorno. O `Card` elevado continua com `--mz-shadow-md`. |
-| `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. |
+| `--mz-carousel-indicator-border-width` | `0px` | Borda das bolinhas, contada dentro do tamanho delas. |
+| `--mz-control-font-weight` | `inherit` | Peso do valor dos campos. Por padrão, o do texto em volta, como antes. |
+| `--mz-dialog-max-width-lg` | `42rem` | Largura máxima do `Dialog` com `size="lg"`. |
+| `--mz-dialog-max-width-md` | `32rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="md"`. |
+| `--mz-dialog-max-width-sm` | `24rem` | Largura máxima do `Dialog` e do `AlertDialog` com `size="sm"`. |
+| `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. Na gaveta (`mobile="sheet"`), só os cantos de cima. |
+| `--mz-file-input-dropzone-icon-size` | `2rem` | Tamanho do ícone acima do texto da área de soltar. |
+| `--mz-file-input-dropzone-min-height` | `7rem` | Altura mínima da área de soltar; ela cresce com o conteúdo. |
+| `--mz-file-input-dropzone-shadow` | sombra transparente | Sombra da área de soltar. |
+| `--mz-progress-indicator-border-width` | `0px` | Espessura da linha no fim (à direita) do indicador do `Progress` de valor único. |
+| `--mz-progress-track-border-width` | `0px` | Espessura da borda em volta da trilha do `Progress`, por dentro da altura da trilha. |
+| `--mz-sortable-list-dragging-opacity` | `0.6` | Opacidade do item da `SortableList` enquanto é arrastado. |
+| `--mz-sortable-list-move-button-disabled-opacity` | `0.5` | Opacidade dos botões de mover da `SortableList` desligados (o "anterior" do primeiro item, o "próximo" do último). |
+| `--mz-table-border-width` | `0px` | Espessura da borda em volta da `Table` (o contêiner que rola). Sem borda por padrão. |
+| `--mz-table-shadow` | sombra transparente | Sombra do contêiner da `Table`. |
+| `--mz-toggle-group-chip-min-height` | `0px` | Altura mínima dos itens do `ToggleGroup` `chip`, por cima da altura do tamanho. Com `2.75rem`, todo chip fica com pelo menos 44px. |
 
-O peso e os raios não dependem do modo de cor, mas todo token de componente é declarado de novo em cada bloco de modo (ADR 0025). Defina-os no `:root` e também nos seletores de modo do exemplo abaixo, para valerem dentro de áreas aninhadas com `data-theme`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
+Com `stickyFirstColumn`, a célula fixa pinta o fundo da linha selecionada ou esmaecida: use cores opacas em `--mz-table-row-selected-bg` e `--mz-table-row-dimmed-bg`, senão as células que rolam por baixo aparecem através dela.
+
+Como a reserva dos opcionais é lida no próprio componente (`var(--mz-action-bar-border-width, var(--mz-border-width-divider))`, `var(--mz-action-bar-gap, --spacing(2))`), um tema que muda o token semântico numa classe de [tema só numa área](#tema-só-numa-área) chega ao componente: com o `.brand-bold`, que engrossa o `--mz-border-width-divider` para 2px, a borda de cima da `ActionBar` também fica com 2px. Pelo mesmo motivo, os recuos e espaços acompanham um tema que muda a grade (`--mz-spacing-base`), como as utilities do Tailwind, e os que seguem outro token de componente (`--mz-card-radius-lg` e `--mz-card-shadow-lg`, o raio e a sombra das setas e a sombra do `PlayPause` do `Carousel`) acompanham o tema que muda o `--mz-card-radius` ou o botão.
+
+Um valor por tamanho de tela vai numa media query em volta das mesmas declarações. Por exemplo, cards de 16px no celular e de 18px a partir de 768px, com o card em destaque (`size="lg"`) a 20px:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"],
+[data-theme="system"] {
+  --mz-card-radius: 1rem;
+}
+
+@media (min-width: 48rem) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"],
+  [data-theme="system"] {
+    --mz-card-radius: 1.125rem;
+  }
+
+  :root {
+    --mz-card-radius-lg: 1.25rem;
+  }
+}
+```
+
+No celular, o `--mz-card-radius-lg` não precisa de valor: ele é opcional e, sem valor, o card `lg` usa o `--mz-card-radius`. Como não é declarado nos blocos de modo, basta defini-lo no `:root`.
+
+O peso e os raios não dependem do modo de cor, mas todo token de componente declarado é repetido em cada bloco de modo (ADR 0025). Defina-os no `:root` e também nos seletores de modo do exemplo abaixo, para valerem dentro de áreas aninhadas com `data-theme`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
 
 ```css
 :root,
@@ -182,12 +230,112 @@ Uma sombra que usa uma cor semântica também vai nos seletores de cada modo. Po
 
 Apontar para outro token semântico, como acima, já acompanha o modo de cor. Com um valor próprio (um hex), defina um valor para o claro e outro para o escuro, como nas cores do tema global.
 
+A `Table` segue a mesma ideia. Uma tabela com moldura grossa, sombra dura e cabeçalho pintado, com uma linha forte embaixo do cabeçalho e divisórias suaves entre as linhas (a story **Display/Table → Themed With Tokens** mostra o resultado):
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-table-radius: var(--mz-radius-2xl);
+  --mz-table-border-width: var(--mz-border-width-default);
+  --mz-table-border-color: var(--mz-color-fg-default);
+  --mz-table-shadow: 6px 6px 0 var(--mz-color-fg-default);
+  --mz-table-header-bg: var(--mz-color-bg-muted);
+  --mz-table-header-fg: var(--mz-color-fg-default);
+  --mz-table-header-font-weight: var(--mz-font-weight-black);
+  --mz-table-header-border-width: var(--mz-border-width-default);
+  --mz-table-header-border-color: var(--mz-color-fg-default);
+  --mz-table-divider-color: var(--mz-color-bg-muted);
+}
+```
+
+O espaçamento e o alinhamento vertical das células vêm por prop do `Table.Root`: `density` (`default`, `comfortable` ou `compact`) e `verticalAlign` (`top`, `middle` ou `bottom`).
+
+Um token de componente também pode mudar com a largura da tela, numa media query. Por exemplo, janelas com recuo e título maiores a partir do `md`, uma sombra dura e a gaveta com mais espaço embaixo:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-dialog-padding-x: 18px;
+  --mz-dialog-padding-y: 20px;
+  --mz-dialog-gap: 12px;
+  --mz-dialog-shadow: 8px 8px 0 var(--mz-color-fg-default);
+  --mz-dialog-title-font-size: 28px;
+  --mz-dialog-title-line-height: 1.1;
+  --mz-dialog-sheet-padding-top: 22px;
+}
+
+@media (width >= 48rem) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --mz-dialog-padding-x: 20px;
+    --mz-dialog-padding-y: 22px;
+    --mz-dialog-title-font-size: 30px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --mz-dialog-shadow: 8px 8px 0 var(--mz-color-fg-default);
+  }
+}
+```
+
+O que não é token fica em props: o `breakpoint` da gaveta (`sm`, `md` ou `lg`) e o `padding="none"` no `Dialog.Content`, o `layout="stacked"` no rodapé e, no `AlertDialog`, o `initialFocus` e o `closeOnClick` da `Action`.
+
+### Campos
+
+Os tokens `--mz-control-*` mudam a forma de todos os campos de uma vez, sem `className`. A altura e o tamanho do texto valem para o `size` escolhido. Para os campos crescerem em telas maiores, redefina a altura numa media query:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-control-radius: var(--mz-radius-xl);
+  --mz-control-height-md: 2.875rem;
+  --mz-control-padding-x-md: 0.875rem;
+  --mz-control-font-size-md: 0.9375rem;
+  --mz-control-font-weight: var(--mz-font-weight-bold);
+  --mz-control-adornment-color: var(--mz-color-fg-default);
+}
+
+@media (min-width: 48rem) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --mz-control-height-md: 3.125rem;
+    --mz-control-font-size-md: 1.0625rem;
+  }
+}
+```
+
+Repita os mesmos valores no bloco `[data-theme="system"]` do modo escuro, como nos exemplos acima.
+
 ### Tokens opcionais
 
-Alguns tokens de componente são opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): não vêm declarados no `tokens.css`, e o componente os lê com o valor de hoje como reserva, `var(--mz-button-height-md, <altura de hoje>)`. Enquanto o tema não os define, nada muda. Como não são declarados de novo nos blocos de modo, o tema que usa um valor fixo pode defini-los só no `:root` (ou numa classe de uma área, ou dentro de um `@media`). Os de cor que apontam para um token semântico seguem a regra das cores: defina nos seletores de cada modo. Eles aparecem no `tokens.json` com o valor da reserva.
+Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)): não vêm declarados no `tokens.css`, e o componente os lê com o valor de hoje como reserva, `var(--mz-button-height-md, <altura de hoje>)`. Todo token de componente novo que aponta para um token semântico, direto ou num `calc()`, entra aqui. Enquanto o tema não os define, nada muda, e um tema numa classe de uma área que muda o semântico chega ao componente, porque a reserva é resolvida no próprio elemento. Como não são declarados de novo nos blocos de modo, o tema que usa um valor fixo pode defini-los só no `:root` (ou numa classe de uma área, ou dentro de um `@media`). Os de cor que apontam para um token semântico seguem a regra das cores: defina nos seletores de cada modo. Eles aparecem no `tokens.json` com o valor da reserva.
 
 | Token | Reserva | Para que serve |
 |---|---|---|
+| `--mz-action-bar-background` | `var(--mz-color-bg-surface)` | Fundo da `ActionBar`. |
+| `--mz-action-bar-border-width` | `var(--mz-border-width-divider)` | Espessura da borda de cima da `ActionBar`, sem engrossar as divisórias de tabela e de lista. |
+| `--mz-action-bar-gap` | `calc(var(--mz-spacing-base) * 2)` (8px) | Espaço entre as ações da `ActionBar`. |
+| `--mz-action-bar-padding-x` | `calc(var(--mz-spacing-base) * 4)` (16px) | Recuo dos lados da `ActionBar`. |
+| `--mz-action-bar-padding-y` | `calc(var(--mz-spacing-base) * 3)` (12px) | Recuo de cima e de baixo da `ActionBar`. Embaixo, a área segura do aparelho é somada a ele. |
+| `--mz-alert-font-size`, `--mz-alert-line-height` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)` | Tamanho e entrelinha do texto do `Alert`. A entrelinha é uma proporção do tamanho (por exemplo `1.45`). |
+| `--mz-alert-gap` | `calc(var(--mz-spacing-base) * 3)` | Espaço entre o ícone e o conteúdo do `Alert` (com `iconPlacement="title"`, entre o ícone e o título). |
+| `--mz-alert-padding` | `calc(var(--mz-spacing-base) * 4)` | Recuo interno do `Alert`, nos quatro lados. |
+| `--mz-alert-radius` | `var(--mz-radius-md)` | Raio do `Alert`. |
+| `--mz-alert-title-font-family`, `-font-size`, `-font-weight` | `var(--mz-font-family-display)`, `var(--mz-font-size-sm)`, `var(--mz-font-weight-medium)` | Fonte, tamanho e peso do `Alert.Title`. Aponte a fonte para `var(--mz-font-family-sans)` para o título sair na fonte do corpo. |
+| `--mz-alert-<tom>-bg` | `var(--mz-color-<tom>-subtle)` | Fundo do `Alert` de cada tom (`info`, `success`, `warning`, `danger`), sem mudar o `subtle` que o `Badge` e outros também usam. |
+| `--mz-alert-<tom>-border-color` | `var(--mz-color-border-default)` | Borda do `Alert` de cada tom. Aponte para `var(--mz-color-border-danger)` no `danger` para a borda na cor do tom. |
+| `--mz-alert-<tom>-title-color` | `var(--mz-color-fg-default)` | Cor do `Alert.Title` de cada tom, por exemplo `var(--mz-color-danger-text)` no `danger`. |
+| `--mz-badge-border-color` | `var(--mz-color-fg-default)` | Cor da borda do `Badge` sólido e do suave, a mesma em todos os tons. Só aparece com `--mz-badge-border-width` acima de `0px`. O `dashed` continua com a borda na cor do texto do tom. |
+| `--mz-badge-dashed-border-width` | `var(--mz-border-width-default)` | Espessura do tracejado do `Badge` `dashed`, sem mudar o contorno dos cards e janelas. |
+| `--mz-badge-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Badge` nos tamanhos `sm`, `md` e `lg`. |
+| `--mz-badge-xs-font-weight` | `var(--mz-font-weight-semibold)` | Peso do texto do `Badge` `xs`, um passo acima dos outros tamanhos para o texto de 11px continuar legível. |
 | `--mz-button-height-<tamanho>` | `sm` 2rem, `md` 2.5rem, `touch` 2.75rem, `lg` 3rem, `xl` 3.25rem | Altura de cada tamanho do `Button` e do `Link` com cara de botão, e o lado do `IconButton`. |
 | `--mz-button-padding-x-<tamanho>` | `sm` 0.75rem, `md` e `touch` 1rem, `lg` 1.5rem, `xl` 1.75rem | Padding lateral de cada tamanho. |
 | `--mz-button-font-size-<tamanho>` | `var(--mz-font-size-sm)` até `touch`, `var(--mz-font-size-base)` em `lg` e `xl` | Tamanho do texto de cada tamanho. A altura de linha continua a do tamanho semântico. |
@@ -202,6 +350,81 @@ Alguns tokens de componente são opcionais ([ADR 0032](https://github.com/matheu
 | `--mz-button-link-font-weight` | `var(--mz-button-font-weight)` | Peso do texto da variante `link`. |
 | `--mz-button-inverse-border-color` | `var(--mz-color-fg-inverse)` | Borda dos botões com `surface="inverse"`. |
 | `--mz-button-inverse-link-color` | `var(--mz-color-fg-inverse)` | Texto da variante `link` com `surface="inverse"`. |
+| `--mz-card-radius-lg` | `var(--mz-card-radius)` | Raio do `Card` com `size="lg"`, por exemplo um card em destaque mais arredondado. |
+| `--mz-card-shadow-lg` | `var(--mz-card-shadow)` | Sombra do `Card` com contorno e `size="lg"`. |
+| `--mz-card-link-hover-color` | `var(--mz-color-fg-default)` | Cor do texto e do título do `Card` usado como link com o ponteiro em cima. O padrão é a cor do texto do card: nada muda no hover. |
+| `--mz-carousel-arrow-radius` | `var(--mz-button-radius-<tamanho>)`, e então `var(--mz-button-radius)` | Raio das setas do `Carousel` (`Previous` e `Next`), no lugar do raio do botão do tamanho delas. `var(--mz-radius-full)` deixa as setas redondas. |
+| `--mz-carousel-arrow-shadow` | `var(--mz-button-shadow-<tamanho>)`, e então `var(--mz-button-shadow)` | Sombra das setas em repouso. |
+| `--mz-carousel-play-pause-shadow` | `var(--mz-button-shadow-<tamanho>)`, e então `var(--mz-button-shadow)` | Sombra do `Carousel.PlayPause` em repouso. |
+| `--mz-carousel-play-pause-active-shadow` | `var(--mz-button-active-shadow)` | Sombra do `Carousel.PlayPause` enquanto é apertado. |
+| `--mz-carousel-arrow-icon-size` | `calc(var(--mz-spacing-base) * 4)` (16px) | Ícone das setas do `Carousel` (`Previous` e `Next`) sem a prop `size`. |
+| `--mz-carousel-arrow-inset` | `calc(var(--mz-spacing-base) * 2)` (8px) | Distância das setas até as bordas do carrossel. |
+| `--mz-carousel-arrow-size` | `calc(var(--mz-spacing-base) * 10)` (40px) | Lado das setas sem a prop `size`. |
+| `--mz-carousel-indicator-border-color` | `var(--mz-color-border-strong)` | Cor da borda das bolinhas dos indicadores. |
+| `--mz-carousel-indicator-color` | `var(--mz-color-border-strong)` | Preenchimento das bolinhas que não são a atual. |
+| `--mz-carousel-indicator-current-color` | `var(--mz-color-primary-default)` | Preenchimento da bolinha do slide atual. |
+| `--mz-carousel-indicator-current-width` | `calc(var(--mz-spacing-base) * 5)` (20px) | Largura da bolinha do slide atual. |
+| `--mz-carousel-indicator-height` | `calc(var(--mz-spacing-base) * 2)` (8px) | Altura das bolinhas. |
+| `--mz-carousel-indicator-radius` | `var(--mz-radius-full)` | Raio das bolinhas. |
+| `--mz-carousel-indicator-target-size` | `calc(var(--mz-spacing-base) * 6)` (24px) | Lado do botão de cada indicador, a área que recebe o clique. 44px é o alvo de toque. |
+| `--mz-carousel-indicator-width` | `calc(var(--mz-spacing-base) * 2)` (8px) | Largura das bolinhas que não são a atual. |
+| `--mz-control-radius` | `var(--mz-radius-md)` | Raio dos campos de texto: `Input`, `Textarea`, `NativeSelect`, o gatilho do `Select` e o `Combobox`. Muda os campos sem mexer no `--mz-radius-md`. |
+| `--mz-control-height-sm`, `-md`, `-lg` | `h-8`, `h-10`, `h-12` (`calc(var(--mz-spacing-base) * n)`) | Altura do `Input`, do `NativeSelect`, do gatilho do `Select` e do `Combobox` em cada `size`. |
+| `--mz-control-padding-x-sm`, `-md`, `-lg` | `px-2.5`, `px-3`, `px-4` | Espaço lateral dos campos de texto em cada `size`. |
+| `--mz-control-font-size-sm`, `-md`, `-lg` | `var(--mz-font-size-sm)`, `var(--mz-font-size-sm)`, `var(--mz-font-size-base)` | Tamanho do texto dos campos em cada `size`. A altura da linha continua a do degrau de texto. |
+| `--mz-control-adornment-color` | `var(--mz-color-fg-muted)` | Cor dos adornos do `Input` e do `Combobox` e da seta do `Select` e do `NativeSelect`. |
+| `--mz-control-adornment-cell-bg` | `var(--mz-color-bg-muted)` | Fundo do adorno em célula do `Input` (`adornmentVariant="cell"`). |
+| `--mz-control-adornment-cell-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do adorno em célula. |
+| `--mz-dialog-sheet-radius` | `var(--mz-dialog-radius)` | Raio dos cantos de cima da gaveta (`mobile="sheet"`), só abaixo do `breakpoint`. Acima dele, a gaveta é a janela centralizada, com `--mz-dialog-radius`. |
+| `--mz-dialog-gap` | `calc(var(--mz-spacing-base) * 4)` (16px) | Espaço entre as partes do `Dialog` e do `AlertDialog` (cabeçalho, conteúdo, rodapé). |
+| `--mz-dialog-padding-x` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo à esquerda e à direita do `Dialog` e do `AlertDialog`. O `Dialog.Content` com `padding="none"` não usa. |
+| `--mz-dialog-padding-y` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo em cima e embaixo do `Dialog` e do `AlertDialog`. A tela cheia soma as áreas seguras. |
+| `--mz-dialog-shadow` | `var(--mz-shadow-lg)` | Sombra do `Dialog` e do `AlertDialog`. Aceita qualquer `box-shadow`. |
+| `--mz-dialog-sheet-padding-bottom` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de baixo da gaveta, abaixo do `breakpoint`. A área segura de baixo é somada a ele. |
+| `--mz-dialog-sheet-padding-top` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de cima da gaveta, abaixo do `breakpoint`. |
+| `--mz-dialog-title-font-size` | `var(--mz-font-size-lg)` | Tamanho do `Dialog.Title` e do `AlertDialog.Title`. Defina junto com a altura de linha. |
+| `--mz-dialog-title-line-height` | `var(--mz-font-line-height-lg)` | Altura de linha do `Dialog.Title` e do `AlertDialog.Title`. |
+| `--mz-empty-state-border-color` | `var(--mz-color-border-strong)` | Borda tracejada do `EmptyState` com `variant="dashed"`. |
+| `--mz-empty-state-description-color` | `var(--mz-color-fg-muted)` | Cor do `EmptyState.Description`. |
+| `--mz-empty-state-description-font-size`, `-line-height` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)` | Tamanho e entrelinha do `EmptyState.Description`. |
+| `--mz-empty-state-padding-compact` | `calc(var(--mz-spacing-base) * 3)` | Recuo interno do `EmptyState` com `density="compact"`. A densidade padrão continua com `px-6 py-10`. |
+| `--mz-empty-state-radius` | `var(--mz-radius-lg)` | Raio do `EmptyState` (aparece com a borda tracejada). |
+| `--mz-error-summary-font-size`, `-line-height` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)` | Tamanho e entrelinha da descrição e dos links do `ErrorSummary`. |
+| `--mz-error-summary-gap` | `calc(var(--mz-spacing-base) * 3)` | Espaço entre o título, a descrição e a lista do `ErrorSummary`. |
+| `--mz-error-summary-link-font-weight` | `var(--mz-font-weight-medium)` | Peso dos links de erro (`ErrorSummary.Item`). |
+| `--mz-error-summary-padding-x`, `-padding-y` | `calc(var(--mz-spacing-base) * 4)` | Recuo interno do `ErrorSummary`, nas laterais e em cima e embaixo. |
+| `--mz-error-summary-radius` | `var(--mz-radius-md)` | Raio do `ErrorSummary`. |
+| `--mz-error-summary-title-color` | `var(--mz-color-fg-default)` | Cor do `ErrorSummary.Title` e do ícone dele, por exemplo `var(--mz-color-danger-text)`. |
+| `--mz-error-summary-title-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-base)`, `var(--mz-font-line-height-base)`, `var(--mz-font-weight-semibold)` | Tamanho, entrelinha e peso do `ErrorSummary.Title`. |
+| `--mz-field-description-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)`, `var(--mz-font-weight-regular)` | Tamanho, entrelinha e peso do `Field.Description`. |
+| `--mz-field-error-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)`, `var(--mz-font-weight-regular)` | Tamanho, entrelinha e peso do `Field.Error`. |
+| `--mz-field-gap` | `calc(var(--mz-spacing-base) * 1.5)` | Espaço entre as partes do `Field` (rótulo, controle, descrição, erro). |
+| `--mz-field-label-description-gap` | `calc(var(--mz-spacing-base) * 1.5)` | Espaço entre o `Field.Label` e um `Field.Description` logo depois dele. Com `0px`, a descrição fica colada no rótulo. |
+| `--mz-field-label-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)`, `var(--mz-font-weight-medium)` | Tamanho, entrelinha e peso do `Field.Label`. |
+| `--mz-file-input-dropzone-bg` | `var(--mz-color-bg-surface)` | Fundo da área de soltar do `FileInput` (`variant="dropzone"`). |
+| `--mz-file-input-dropzone-border-color` | `var(--mz-color-border-strong)` | Cor da borda tracejada da área de soltar. |
+| `--mz-file-input-dropzone-border-width` | `var(--mz-border-width-control)` | Espessura da borda tracejada da área de soltar. |
+| `--mz-file-input-dropzone-font-size` | `var(--mz-font-size-base)` | Tamanho do texto principal da área de soltar (a dica embaixo continua em `sm`). |
+| `--mz-file-input-dropzone-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto principal da área de soltar. |
+| `--mz-file-input-dropzone-radius` | `var(--mz-radius-lg)` | Raio da área de soltar, sem mudar o dos cards e popovers. |
+| `--mz-progress-border-color` | `var(--mz-color-border-strong)` | Cor da borda da trilha do `Progress` e da linha no fim do indicador. Não aparece enquanto as duas espessuras são `0px`. |
+| `--mz-progress-indicator-radius` | `var(--mz-radius-full)` | Raio do indicador do `Progress` de valor único. Com `0px`, o fim fica reto, como pede uma linha no fim. |
+| `--mz-progress-track-color` | `var(--mz-color-bg-muted)` | Fundo da trilha do `Progress` e das folgas entre os segmentos empilhados. Os tons de preenchimento têm 3:1 sobre o padrão; quem muda o fundo confere de novo. |
+| `--mz-radio-pill-checked-bg` | `var(--mz-color-primary-default)` | Fundo e borda da opção escolhida no `Radio.Group` com `variant="pill"`. |
+| `--mz-radio-pill-checked-fg` | `var(--mz-color-primary-fg)` | Texto da opção escolhida na pílula. Confira o contraste com o fundo nos dois modos. |
+| `--mz-table-border-color` | `var(--mz-color-border-default)` | Cor da borda em volta da `Table`. Só aparece com `--mz-table-border-width` maior que `0px`. |
+| `--mz-table-divider-color` | `var(--mz-color-border-default)` | Cor das linhas entre as linhas do corpo e acima do rodapé da `Table`, sem mudar `--mz-color-border-default`. |
+| `--mz-table-header-bg` | `var(--mz-color-bg-surface)` | Fundo do cabeçalho da `Table` (o `<thead>`). Um fundo posto na linha do cabeçalho continua por cima. |
+| `--mz-table-header-border-color` | `var(--mz-color-border-default)` | Cor da linha embaixo do cabeçalho da `Table`. Deixa essa linha mais forte que as divisórias. |
+| `--mz-table-header-border-width` | `var(--mz-border-width-divider)` | Espessura da linha embaixo do cabeçalho da `Table`. |
+| `--mz-table-header-fg` | `var(--mz-color-fg-muted)` | Cor do texto do cabeçalho da `Table`. |
+| `--mz-table-header-font-weight` | `var(--mz-font-weight-medium)` | Peso dos títulos de coluna da `Table`. Os títulos de linha, no corpo e no rodapé, continuam em `medium`. |
+| `--mz-table-radius` | `var(--mz-radius-md)` | Raio do contêiner da `Table`, sem mudar o dos botões e campos, que também usam `--mz-radius-md`. |
+| `--mz-table-row-dimmed-bg` | `var(--mz-color-bg-muted)` | Fundo da linha esmaecida (`Table.Row` com `dimmed`), para itens vencidos ou inativos. |
+| `--mz-table-row-selected-bg` | `var(--mz-color-primary-subtle)` | Fundo da linha selecionada (`Table.Row` com `selected`). |
+| `--mz-toggle-group-chip-border-color` | `var(--mz-color-border-strong)` | Borda do item do `ToggleGroup` `chip` que não está apertado. O apertado continua com a borda do tom. |
+| `--mz-toggle-group-chip-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto dos itens do `ToggleGroup` `chip`. |
+| `--mz-toggle-group-chip-radius` | `var(--mz-radius-full)` | Raio dos itens do `ToggleGroup` `chip`, sem mudar o `--mz-radius-full`. |
 
 Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
 
@@ -219,6 +442,53 @@ Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm
   }
 }
 ```
+
+### Tokens opcionais da SortableList
+
+A `SortableList` também lê tokens opcionais ([ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md)), que **não têm valor no `tokens.css`** e aparecem no `tokens.json` com o valor da reserva. Sem eles, ela usa o mesmo valor de antes, lido no próprio componente: assim os botões de mover continuam seguindo os tokens do `Button` (e o espaço, o `--mz-spacing-base`) até num tema aplicado só numa área da página. Defina-os onde quiser, no `:root`, nos seletores de modo ou numa classe.
+
+| Token | Sem valor, usa | Para que serve |
+|---|---|---|
+| `--mz-sortable-list-list-gap` | `gap-2` (0.5rem) | Espaço entre os itens com `layout="list"`. |
+| `--mz-sortable-list-grid-gap` | `gap-3` (0.75rem) | Espaço entre os itens com `layout="grid"`. |
+| `--mz-sortable-list-handle-color` | `var(--mz-color-fg-muted)` | Cor do ícone da alça, a de botão e a decorativa. A alça de botão continua ficando `fg-default` no hover. |
+| `--mz-sortable-list-move-button-radius` | `var(--mz-button-radius)` | Raio dos botões de mover. |
+| `--mz-sortable-list-move-button-border-width` | `var(--mz-border-width-control)` | Espessura da borda dos botões de mover nas variantes com contorno (`secondary`, o padrão, e as `*-outline`). |
+| `--mz-sortable-list-move-button-shadow` | `var(--mz-button-shadow)` | Sombra dos botões de mover em repouso. Para deixá-los sem sombra ao lado de botões com sombra, use uma sombra transparente (`0 0 transparent`). |
+| `--mz-sortable-list-move-button-active-shadow` | `var(--mz-button-active-shadow)` | Sombra dos botões de mover enquanto são apertados. |
+| `--mz-sortable-list-move-button-active-translate` | `var(--mz-button-active-translate)` | Quanto os botões de mover descem enquanto são apertados. |
+
+Por exemplo, botões de mover sem sombra, com raio e borda próprios, num tema de botões com sombra dura:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-sortable-list-move-button-radius: 0.625rem;
+  --mz-sortable-list-move-button-border-width: 3px;
+  --mz-sortable-list-move-button-shadow: 0 0 transparent;
+  --mz-sortable-list-move-button-active-shadow: 0 0 transparent;
+  --mz-sortable-list-move-button-active-translate: 0px;
+  --mz-sortable-list-move-button-disabled-opacity: 0.4;
+  --mz-sortable-list-dragging-opacity: 0.7;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --mz-sortable-list-move-button-disabled-opacity: 0.4;
+    --mz-sortable-list-dragging-opacity: 0.7;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --mz-sortable-list-move-button-border-width: 2px;
+    --mz-sortable-list-grid-gap: 0.875rem;
+  }
+}
+```
+
+Os dois tokens declarados (`dragging-opacity` e `move-button-disabled-opacity`) seguem a regra dos tokens de componente, como no exemplo: defina-os também nos seletores de modo.
 
 ## Tema só numa área
 
@@ -241,3 +511,4 @@ Algumas regras:
 - Coloque a classe do tema **dentro** do elemento com `data-theme` (ou num elemento sem `data-theme`), nunca no mesmo elemento nem fora dele. O `data-theme` redefine as cores e desfaria o tema.
 - Ajuste no modo escuro os tokens cujo valor claro não funciona sobre um fundo escuro, como `primary-text` acima.
 - Confira o contraste dos pares que você mudou (texto sobre fundo, `primary-fg` sobre `primary`) nos dois modos. A meta do MatZarpellon é WCAG 2.2 AA.
+- Os tokens de componente [opcionais](#tokens-opcionais) seguem o tema da área, porque a reserva deles é lida no próprio componente. Os declarados (a tabela de [tokens de componente](#tokens-de-componente)) são resolvidos no `:root`: para mudá-los só na área, defina-os na própria classe, como o `.brand-bold` faz com `--mz-button-radius`.

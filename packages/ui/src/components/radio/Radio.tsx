@@ -9,6 +9,10 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { controlVariants } from "../control/controlVariants";
 import { useFieldContext } from "../field/FieldContext";
 
+/** The card and the pill show the focus ring around the whole option instead of the circle. */
+const cardFocusRing =
+  "has-focus-visible:outline-(length:--mz-focus-ring-width) has-focus-visible:outline-solid has-focus-visible:outline-offset-(--mz-focus-ring-offset) has-focus-visible:outline-border-focus";
+
 const radioVariants = tv({
   slots: {
     group: "flex flex-col gap-2",
@@ -43,10 +47,30 @@ const radioVariants = tv({
           "not-data-disabled:hover:border-border-hover",
           "has-data-checked:border-primary has-data-checked:bg-primary-subtle has-data-checked:ring-1 has-data-checked:ring-primary",
           "has-data-checked:not-data-disabled:hover:border-primary",
-          "has-focus-visible:outline-2 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-border-focus",
+          cardFocusRing,
           "data-disabled:cursor-not-allowed",
         ],
         root: "focus-visible:outline-none",
+      },
+      // A rounded pill holding only its label (a color swatch and a name, for example), in a
+      // wrapping row. The circle is hidden but stays the focusable radio, so the keyboard and
+      // screen readers work as in the other variants. The chosen pill is filled (background,
+      // border and text from the `--mz-radio-pill-checked-*` tokens), so the choice shows as
+      // a change of fill and not of hue alone.
+      pill: {
+        group: "flex-row flex-wrap",
+        // The label takes a row of its own above the pills.
+        groupLabel: "basis-full",
+        item: "min-w-0",
+        label: [
+          "inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-full border-(length:--mz-border-width-control) border-border-strong bg-surface px-3 py-1 font-medium transition-colors",
+          "not-data-disabled:hover:border-border-hover",
+          "has-data-checked:border-[color:var(--mz-radio-pill-checked-bg,var(--mz-color-primary-default))] has-data-checked:bg-[color:var(--mz-radio-pill-checked-bg,var(--mz-color-primary-default))] has-data-checked:text-[color:var(--mz-radio-pill-checked-fg,var(--mz-color-primary-fg))]",
+          "has-data-checked:not-data-disabled:hover:border-[color:var(--mz-radio-pill-checked-bg,var(--mz-color-primary-default))]",
+          cardFocusRing,
+          "data-disabled:cursor-not-allowed",
+        ],
+        root: "sr-only",
       },
     },
   },
@@ -84,7 +108,9 @@ export interface RadioGroupProps<Value = string>
    * option a bordered card, clickable anywhere, for options with richer content (a color
    * swatch, a description). The chosen card keeps the filled circle and gets a primary
    * border and tint, so the choice does not depend on color alone. Lay the cards out with
-   * `className`, for example `grid grid-cols-3`.
+   * `className`, for example `grid grid-cols-3`. `pill` makes each option a rounded pill
+   * with no circle, in a wrapping row, for short choices (a color, a size); the chosen pill
+   * is filled with the colors of the `--mz-radio-pill-checked-*` tokens.
    * @default "default"
    */
   variant?: RadioVariant;
@@ -117,7 +143,7 @@ function RadioGroup<Value = string>({
           <BaseRadioGroup<Value>
             required={required ?? field.required}
             disabled={disabled}
-            className={styles.group({ className })}
+            className={radioVariants({ variant }).group({ className })}
             {...props}
           />
         }
@@ -147,8 +173,9 @@ function RadioGroupLabel({
   ...props
 }: RadioGroupLabelProps) {
   const { required } = useFieldContext();
+  const { variant } = useContext(RadioGroupContext);
   return (
-    <BaseFieldset.Legend className={styles.groupLabel({ className })} {...props}>
+    <BaseFieldset.Legend className={radioVariants({ variant }).groupLabel({ className })} {...props}>
       {children}
       {required && (
         <span aria-hidden="true" className={styles.requiredIndicator()}>
@@ -174,7 +201,7 @@ export interface RadioItemProps<Value = string>
 
 /**
  * One option of a `Radio.Group`, with its label. Clicking the label selects it (in a
- * `variant="card"` group, the whole card).
+ * `variant="card"` group, the whole card; in a `variant="pill"` group, the whole pill).
  *
  * `ref`, `className` and native props go to the circle (a `<span role="radio">`).
  */

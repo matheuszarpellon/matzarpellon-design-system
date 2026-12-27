@@ -9,7 +9,7 @@ import { BorderWidthTokens, FocusRingTokens } from "./TokenTables";
 
 Toda borda dos componentes lê um destes três tokens, todos com 1px por padrão. Um tema muda a espessura de um grupo inteiro de uma vez, sem `className` em cada uso:
 
-- **`default`**: o contorno de uma superfície fechada. `Card` com contorno, `Dialog`, `AlertDialog`, `Drawer`, `Popover`, as listas do `Select`, do `Combobox` e do `DropdownMenu`, `Alert` e `Toast`.
+- **`default`**: o contorno de uma superfície fechada. `Card` com contorno, `Dialog`, `AlertDialog`, `Drawer`, `Popover`, as listas do `Select`, do `Combobox` e do `DropdownMenu`, `Alert` e `Toast`. O tracejado do `Badge` `dashed` também, pelo token de componente opcional `--mz-badge-dashed-border-width`, que o tem como reserva.
 - **`divider`**: as linhas que separam itens ou regiões. Linhas da `Table`, itens do `Accordion`, a linha da lista de `Tabs`, o `Separator` e as bordas da `Sidebar`, da `BottomNav` e da `ActionBar`.
 - **`control`**: a borda dos controles interativos. `Input`, `Textarea`, `Select`, `Combobox`, `NativeSelect`, `FileInput`, `Checkbox`, `Radio`, `Switch`, as variantes do `Button` com borda e o `ToggleGroup`.
 

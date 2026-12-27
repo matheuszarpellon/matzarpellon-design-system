@@ -10,10 +10,22 @@
       "$value": "{radius.lg}",
       "$description": "Corner radius of the Card. Override it to round cards more than the popovers and menus that share --mz-radius-lg."
     },
+    "radius-lg": {
+      "$type": "dimension",
+      "$value": "{card.radius}",
+      "$description": "Corner radius of the large Card (size=\"lg\"). Optional (ADR 0032): not declared in tokens.css, the card falls back to --mz-card-radius, so both sizes look the same until a theme sets this one, for example to round a featured card more.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
     "shadow": {
       "$type": "shadow",
       "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" },
       "$description": "Shadow of the outlined Card. Transparent by default (no shadow). The elevated Card keeps --mz-shadow-md."
+    },
+    "shadow-lg": {
+      "$type": "shadow",
+      "$value": "{card.shadow}",
+      "$description": "Shadow of the large outlined Card (size=\"lg\"). Optional (ADR 0032): not declared in tokens.css, the card falls back to --mz-card-shadow. The elevated Card keeps --mz-shadow-md in both sizes.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "active-shadow": {
       "$type": "shadow",
@@ -24,6 +36,12 @@
       "$type": "dimension",
       "$value": "0px",
       "$description": "How far a Card rendered as a link (an element with href) moves right and down while it is pressed (:active), on both axes. 0px by default (no movement)."
+    },
+    "link-hover-color": {
+      "$type": "color",
+      "$value": "{color.fg.default}",
+      "$description": "Text color of a Card rendered as a link (an element with href), and of its title, while the pointer is over it. Defaults to the card's text color (no change on hover). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     }
   }
 }

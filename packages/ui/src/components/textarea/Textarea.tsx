@@ -9,18 +9,19 @@ import { useFieldContext } from "../field/FieldContext";
 /**
  * The shared control states come from `controlVariants`, without its `size` (which
  * sets a fixed height). The sizes here only set the text size and the padding, so the
- * height follows `rows` and the user can still resize the textarea vertically.
+ * height follows `rows` and the user can still resize the textarea vertically. Radius,
+ * inline padding, text size and weight come from the `--mz-control-*` tokens, as in `Input`.
  */
 const textareaVariants = tv({
   base: [
-    "block w-full resize-y rounded-md",
+    "block w-full resize-y rounded-[var(--mz-control-radius,var(--mz-radius-md))]",
     "placeholder:text-fg-muted disabled:cursor-not-allowed disabled:resize-none",
   ],
   variants: {
     size: {
-      sm: "px-2.5 py-1.5 text-sm",
-      md: "px-3 py-2 text-sm",
-      lg: "px-4 py-3 text-base",
+      sm: "px-[var(--mz-control-padding-x-sm,--spacing(2.5))] py-1.5 text-[length:var(--mz-control-font-size-sm,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+      md: "px-[var(--mz-control-padding-x-md,--spacing(3))] py-2 text-[length:var(--mz-control-font-size-md,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+      lg: "px-[var(--mz-control-padding-x-lg,--spacing(4))] py-3 text-[length:var(--mz-control-font-size-lg,var(--mz-font-size-base))] leading-(--mz-font-line-height-base)",
     },
   },
   defaultVariants: {

@@ -55,6 +55,18 @@ describe("component tokens", () => {
     expect(tokens.dark[name]).toBe(tokens.dark[target as string]);
   });
 
+  // A value built from a token (`calc(var(--mz-spacing-base) * 4)`) reads only semantic tokens:
+  // a declared token that read another component token would be resolved on :root and miss a
+  // theme set in a class; that one is optional instead (ADR 0032).
+  it.each(names)("%s does not read a primitive nor a component token", (name) => {
+    const rootBlock = tokensCss.slice(tokensCss.indexOf(":root {"), tokensCss.indexOf("}"));
+    const value = new RegExp(`--${name}:\\s*([^;]+);`).exec(rootBlock)?.[1] ?? "";
+    for (const [, used] of value.matchAll(/var\(--(mz-[\w-]+)\)/g)) {
+      expect(primitiveNames.has(used as string), `${name} reads ${used}`).toBe(false);
+      expect(componentNames.has(used as string), `${name} reads ${used}`).toBe(false);
+    }
+  });
+
   // Declared again in every mode block, so a nested `data-theme` resolves them again.
   it.each(['[data-theme="light"]', '[data-theme="dark"]', '  [data-theme="system"]'])(
     "are declared in %s",
@@ -108,4 +120,16 @@ describe("optional component tokens", () => {
       expect(optionalComponentNames.has(target)).toBe(false);
     },
   );
+});
+
+describe("component tokens with an expression", () => {
+  // A token built from a semantic one (`calc({spacing.base} * 4)`) is optional (ADR 0032): the
+  // component reads it with the same expression as the fallback (`--spacing(4)`), resolved on the
+  // element. tokens.json keeps the resolved value for the tests and other platforms.
+  it("resolves calc() references in tokens.json and leaves them out of tokens.css", () => {
+    expect(optionalComponentNames.has("mz-action-bar-padding-x")).toBe(true);
+    expect(tokens.light["mz-action-bar-padding-x"]).toBe("calc(0.25rem * 4)");
+    expect(tokens.dark["mz-carousel-arrow-size"]).toBe("calc(0.25rem * 10)");
+    expect(tokensCss).not.toContain("--mz-action-bar-padding-x");
+  });
 });

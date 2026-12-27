@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Inbox, Plus, SearchX } from "lucide-react";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Button } from "../button/Button";
 import { EmptyState, type EmptyStateRootProps } from "./EmptyState";
@@ -13,6 +13,8 @@ const meta = {
   args: { className: "w-96", "data-testid": "empty" } as EmptyStateRootProps,
   argTypes: {
     variant: { control: "inline-radio", options: ["plain", "dashed"] },
+    align: { control: "inline-radio", options: ["center", "start"] },
+    density: { control: "inline-radio", options: ["default", "compact"] },
   },
   render: (args: EmptyStateRootProps) => (
     <EmptyState.Root {...args}>
@@ -55,7 +57,11 @@ export const Dashed: Story = {
   args: { variant: "dashed" },
   play: async ({ canvas }) => {
     const root = canvas.getByTestId("empty");
-    await expect(root).toHaveClass("border-(length:--mz-border-width-default)", "border-dashed", "border-border-strong");
+    await expect(root).toHaveClass(
+      "border-(length:--mz-border-width-default)",
+      "border-dashed",
+      "border-[color:var(--mz-empty-state-border-color,var(--mz-color-border-strong))]",
+    );
     await expect(getComputedStyle(root).borderTopStyle).toBe("dashed");
   },
 };
@@ -221,3 +227,124 @@ function RefProbe(props: EmptyStateRootProps) {
     </div>
   );
 }
+
+/** By default it is centered, with 24px × 40px of padding, an 8px radius and a muted 14px description. */
+export const DefaultLayout: Story = {
+  args: { variant: "dashed" },
+  play: async ({ canvas }) => {
+    const root = canvas.getByTestId("empty");
+    const style = getComputedStyle(root);
+    await expect(root).toHaveAttribute("data-align", "center");
+    await expect(style.alignItems).toBe("center");
+    await expect(style.textAlign).toBe("center");
+    await expect(style.paddingLeft).toBe("24px");
+    await expect(style.paddingTop).toBe("40px");
+    await expect(style.rowGap).toBe("16px");
+    await expect(style.borderTopLeftRadius).toBe("8px");
+    const description = getComputedStyle(canvas.getByText("Try another search or clear the filters."));
+    await expect(description.fontSize).toBe("14px");
+    await expect(getComputedStyle(canvas.getByRole("button").parentElement as HTMLElement).justifyContent).toBe("center");
+  },
+};
+
+/**
+ * `density="compact"` and `align="start"` fit a small area, such as a section of a form,
+ * lined up with the content around it.
+ */
+export const CompactStart: Story = {
+  args: { variant: "dashed", density: "compact", align: "start" },
+  render: (args: EmptyStateRootProps) => (
+    <EmptyState.Root {...args}>
+      <EmptyState.Description>No one has removed a background yet.</EmptyState.Description>
+      <EmptyState.Actions>
+        <Button size="sm" variant="secondary">
+          Try it
+        </Button>
+      </EmptyState.Actions>
+    </EmptyState.Root>
+  ),
+  play: async ({ canvas }) => {
+    const root = canvas.getByTestId("empty");
+    const style = getComputedStyle(root);
+    // Tailwind's items-start writes the logical keyword where the browser supports it.
+    await expect(["flex-start", "flow-start", "start"]).toContain(style.alignItems);
+    await expect(style.textAlign).toBe("start");
+    await expect(style.paddingTop).toBe("12px");
+    await expect(style.rowGap).toBe("8px");
+    const actions = canvas.getByRole("button").parentElement as HTMLElement;
+    await expect(["flex-start", "flow-start", "start"]).toContain(getComputedStyle(actions).justifyContent);
+    await expect(Math.round(actions.getBoundingClientRect().left)).toBe(
+      Math.round(canvas.getByRole("button").getBoundingClientRect().left),
+    );
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Try it" })).toHaveFocus();
+  },
+};
+
+/**
+ * A theme changes the radius, the dashed border, the compact padding and the
+ * description with the `--mz-empty-state-*` tokens. Here: a larger radius, a border
+ * and a description in the text color, and 15px text.
+ */
+export const Themed: Story = {
+  args: { variant: "dashed", density: "compact", align: "start" },
+  render: (args: EmptyStateRootProps) => (
+    <div
+      style={
+        {
+          "--mz-empty-state-radius": "0.875rem",
+          "--mz-empty-state-border-color": "var(--mz-color-fg-default)",
+          "--mz-empty-state-padding-compact": "calc(var(--mz-spacing-base) * 3.5)",
+          "--mz-empty-state-description-color": "var(--mz-color-fg-default)",
+          "--mz-empty-state-description-font-size": "0.9375rem",
+        } as CSSProperties
+      }
+    >
+      <EmptyState.Root {...args}>
+        <EmptyState.Description>No one has removed a background yet.</EmptyState.Description>
+      </EmptyState.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const root = canvas.getByTestId("empty");
+    const style = getComputedStyle(root);
+    await expect(style.borderTopLeftRadius).toBe("14px");
+    await expect(style.paddingTop).toBe("14px");
+    await expect(style.borderTopColor).toBe(style.color);
+    const description = getComputedStyle(canvas.getByText("No one has removed a background yet."));
+    await expect(description.fontSize).toBe("15px");
+    await expect(description.color).toBe(style.color);
+  },
+};
+
+/**
+ * A theme set in a class of an area that changes only semantic tokens: the large radius, the strong
+ * border, the muted text and the grid unit. The `--mz-empty-state-*` tokens are optional and fall back
+ * to them on the empty state itself, so it follows the area.
+ */
+export const AreaTheme: Story = {
+  args: { variant: "dashed", density: "compact" },
+  render: (args: EmptyStateRootProps) => (
+    <>
+      <style>{`.empty-state-area-theme {
+  --mz-radius-lg: 0px;
+  --mz-color-border-strong: var(--mz-color-fg-default);
+  --mz-color-fg-muted: var(--mz-color-fg-default);
+  --mz-spacing-base: 0.3125rem;
+}`}</style>
+      <div className="empty-state-area-theme">
+        <EmptyState.Root {...args}>
+          <EmptyState.Description>No one has removed a background yet.</EmptyState.Description>
+        </EmptyState.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const root = canvas.getByTestId("empty");
+    const style = getComputedStyle(root);
+    await expect(style.borderTopLeftRadius).toBe("0px");
+    await expect(style.borderTopColor).toBe(style.color);
+    await expect(style.paddingTop).toBe("15px");
+    await expect(getComputedStyle(canvas.getByText("No one has removed a background yet.")).color).toBe(style.color);
+  },
+};

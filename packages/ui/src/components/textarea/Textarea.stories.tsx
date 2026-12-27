@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Button } from "../button/Button";
 import { Field } from "../field/Field";
@@ -209,5 +209,51 @@ export const FormSubmission: Story = {
     await userEvent.type(canvas.getByRole("textbox", { name: "Message" }), "Line one{Enter}Line two");
     await userEvent.click(canvas.getByRole("button", { name: "Send" }));
     await expect(onSubmit).toHaveBeenCalledWith({ message: "Line one\nLine two" });
+  },
+};
+
+/**
+ * O `Textarea` lê os mesmos tokens `--mz-control-*` do `Input` (raio, espaçamento lateral,
+ * tamanho e peso do texto), então um tema muda os dois de uma vez.
+ */
+export const ThemedControl: Story = {
+  render: (args) => (
+    <Field.Root
+      className="w-72"
+      style={
+        {
+          "--mz-control-radius": "var(--mz-radius-xl)",
+          "--mz-control-padding-x-md": "0.875rem",
+          "--mz-control-font-weight": "var(--mz-font-weight-bold)",
+        } as CSSProperties
+      }
+    >
+      <Field.Label>Message</Field.Label>
+      <Textarea {...args} />
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const textarea = getComputedStyle(canvas.getByRole("textbox", { name: "Message" }));
+    await expect(textarea.borderTopLeftRadius).toBe("12px");
+    await expect(textarea.paddingLeft).toBe("14px");
+    await expect(textarea.fontWeight).toBe("700");
+  },
+};
+
+/** Sem tema, os valores de antes: `rounded-md`, `px-3`, `text-sm` e o peso do texto em volta. */
+export const DefaultControlTokens: Story = {
+  render: (args) => (
+    <Field.Root className="w-72 font-semibold">
+      <Field.Label>Message</Field.Label>
+      <Textarea {...args} />
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const textarea = getComputedStyle(canvas.getByRole("textbox", { name: "Message" }));
+    await expect(textarea.borderTopLeftRadius).toBe("6px");
+    await expect(textarea.paddingLeft).toBe("12px");
+    await expect(textarea.fontSize).toBe("14px");
+    await expect(textarea.lineHeight).toBe("20px");
+    await expect(textarea.fontWeight).toBe("600");
   },
 };

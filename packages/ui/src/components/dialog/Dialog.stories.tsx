@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
 import { DropdownMenu } from "../dropdown-menu/DropdownMenu";
@@ -613,5 +613,312 @@ export const MobileLayoutAboveBreakpoint: Story = {
     await expect(box.top).toBeGreaterThan(0);
     await expect(box.bottom).toBeLessThan(window.innerHeight);
     await expect(getComputedStyle(dialog).borderBottomLeftRadius).not.toBe("0px");
+  },
+};
+
+/** The shadow the panel had before it became a component token: Tailwind's `shadow-lg`. */
+function shadowLg() {
+  const probe = document.createElement("div");
+  probe.className = "shadow-lg";
+  document.body.append(probe);
+  const shadow = getComputedStyle(probe).boxShadow;
+  probe.remove();
+  return shadow;
+}
+
+/**
+ * By default the `--mz-dialog-*` component tokens give the panel the spacing, shadow,
+ * width and title it always had: 24px of padding, 16px between parts, `--mz-shadow-lg`,
+ * at most 512px wide and an 18px title on a 28px line.
+ */
+export const DefaultTokens: Story = {
+  args: { defaultOpen: true },
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: title });
+    const style = getComputedStyle(dialog);
+    await expect(style.padding).toBe("24px");
+    await expect(style.rowGap).toBe("16px");
+    await expect(style.maxWidth).toBe("512px");
+    await expect(style.boxShadow).toBe(shadowLg());
+    const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
+    await expect(heading.fontSize).toBe("18px");
+    await expect(heading.lineHeight).toBe("28px");
+  },
+};
+
+/** A brand theme for modal windows, set here on the panel; a real theme sets it in CSS. */
+const brandDialogTokens = {
+  "--mz-dialog-padding-x": "18px",
+  "--mz-dialog-padding-y": "20px",
+  "--mz-dialog-gap": "12px",
+  "--mz-dialog-shadow": "8px 8px 0 var(--mz-color-fg-default)",
+  "--mz-dialog-max-width-md": "420px",
+  "--mz-dialog-title-font-size": "28px",
+  "--mz-dialog-title-line-height": "1.1",
+} as CSSProperties;
+
+/**
+ * A theme changes the padding, the gap, the shadow, the widths and the title of every
+ * modal window by overriding the `--mz-dialog-*` tokens, without `className`.
+ */
+export const ThemedTokens: Story = {
+  args: { defaultOpen: true },
+  render: (args) => (
+    <Dialog.Root {...args}>
+      <Dialog.Content style={brandDialogTokens}>
+        <Dialog.Header>
+          <Dialog.Title>{title}</Dialog.Title>
+          <Dialog.Description>{description}</Dialog.Description>
+        </Dialog.Header>
+        <p className="text-sm">Your changes are saved when you confirm.</p>
+        <Dialog.Close />
+      </Dialog.Content>
+    </Dialog.Root>
+  ),
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: title });
+    const style = getComputedStyle(dialog);
+    await expect(style.paddingLeft).toBe("18px");
+    await expect(style.paddingTop).toBe("20px");
+    await expect(style.rowGap).toBe("12px");
+    await expect(style.maxWidth).toBe("420px");
+    await expect(style.boxShadow).toMatch(/8px 8px 0px/);
+    const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
+    await expect(heading.fontSize).toBe("28px");
+    await expect(heading.lineHeight).toBe("30.8px");
+  },
+};
+
+/*
+ * A theme set in a class of an area: the class changes semantic tokens (the grid unit, the large shadow
+ * and the large text step) and the dialog renders into the area through `container`. The padding, gap,
+ * shadow and title tokens are optional, read with these semantic tokens as the fallback on the panel
+ * itself, so the panel follows the area.
+ */
+const dialogAreaThemeCss = `
+.dialog-area-theme {
+  --mz-spacing-base: 0.3125rem;
+  --mz-shadow-lg: 6px 6px 0 var(--mz-color-fg-default);
+  --mz-font-size-lg: 1.5rem;
+  --mz-font-line-height-lg: 1.25;
+}
+`;
+
+function AreaThemeDialog(args: DialogRootProps) {
+  const [area, setArea] = useState<HTMLDivElement | null>(null);
+  return (
+    <>
+      <style>{dialogAreaThemeCss}</style>
+      <div ref={setArea} className="dialog-area-theme" />
+      {area && (
+        <Dialog.Root {...args}>
+          <Dialog.Content container={area}>
+            <Dialog.Header>
+              <Dialog.Title>{title}</Dialog.Title>
+              <Dialog.Description>{description}</Dialog.Description>
+            </Dialog.Header>
+            <p className="text-sm">Your changes are saved when you confirm.</p>
+            <Dialog.Close />
+          </Dialog.Content>
+        </Dialog.Root>
+      )}
+    </>
+  );
+}
+
+/** A theme in a nested class that changes semantic tokens reaches the dialog's padding, gap, shadow and title. */
+export const AreaTheme: Story = {
+  args: { defaultOpen: true },
+  render: (args) => <AreaThemeDialog {...args} />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: title });
+    await expect(dialog.closest(".dialog-area-theme")).not.toBeNull();
+    const style = getComputedStyle(dialog);
+    // A 5px grid: 30px of padding and 20px between the parts.
+    await expect(style.paddingLeft).toBe("30px");
+    await expect(style.paddingTop).toBe("30px");
+    await expect(style.rowGap).toBe("20px");
+    await expect(style.boxShadow).toMatch(/6px 6px 0px/);
+    const heading = getComputedStyle(screen.getByRole("heading", { name: title }));
+    await expect(heading.fontSize).toBe("24px");
+    await expect(heading.lineHeight).toBe("30px");
+  },
+};
+
+/**
+ * `padding="none"` drops the padding and the gap of the panel, so the content reaches its
+ * edges: here a colored band at the top of a full screen dialog on a phone. The content
+ * sets its own spacing.
+ */
+export const PaddingNone: Story = {
+  globals: phoneViewport,
+  args: { defaultOpen: true },
+  render: (args) => (
+    <Dialog.Root {...args}>
+      <Dialog.Content mobile="fullscreen" breakpoint="md" padding="none">
+        <div data-testid="band" className="h-16 bg-primary" />
+        <div className="flex flex-col gap-4 p-6">
+          <Dialog.Header>
+            <Dialog.Title>Add a photo</Dialog.Title>
+            <Dialog.Description>Pick a photo of the product.</Dialog.Description>
+          </Dialog.Header>
+          <Dialog.Footer layout="stacked">
+            <Dialog.Close render={<Button variant="secondary">Cancel</Button>} />
+          </Dialog.Footer>
+        </div>
+        <Dialog.Close />
+      </Dialog.Content>
+    </Dialog.Root>
+  ),
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Add a photo" });
+    const box = await settledBox(dialog);
+    await expect(getComputedStyle(dialog).padding).toBe("0px");
+    await expect(getComputedStyle(dialog).rowGap).toBe("normal");
+    const band = screen.getByTestId("band").getBoundingClientRect();
+    await expect(band.top).toBeCloseTo(box.top, 0);
+    await expect(band.left).toBeCloseTo(box.left, 0);
+    await expect(band.width).toBeCloseTo(box.width, 0);
+    // The close button stays in the corner and keeps working.
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(queryDialog()).toBeNull());
+  },
+};
+
+/**
+ * The sheet has its own top and bottom padding tokens (24px by default, plus the bottom
+ * safe area), so a theme can pad it differently from the centered window.
+ */
+export const SheetPaddingTokens: Story = {
+  globals: phoneViewport,
+  args: { defaultOpen: true },
+  render: (args) => (
+    <Dialog.Root {...args}>
+      <Dialog.Content
+        mobile="sheet"
+        breakpoint="md"
+        style={{ "--mz-dialog-sheet-padding-top": "22px" } as CSSProperties}
+      >
+        <Dialog.Header>
+          <Dialog.Title>Change highlight</Dialog.Title>
+        </Dialog.Header>
+        <Dialog.Close />
+      </Dialog.Content>
+    </Dialog.Root>
+  ),
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    await settledBox(dialog);
+    await expect(getComputedStyle(dialog).paddingTop).toBe("22px");
+    await expect(getComputedStyle(dialog).paddingBottom).toBe("24px");
+    await expect(getComputedStyle(dialog).paddingLeft).toBe("24px");
+  },
+};
+
+/*
+ * The sheet's own radius, set in a class as a theme would (here on the panel itself, which is rendered
+ * in a portal): rounder top corners on the sheet than on the centered window.
+ */
+const sheetRadiusCss = `
+.dialog-sheet-theme {
+  --mz-dialog-radius: 0.5rem;
+  --mz-dialog-sheet-radius: 1.5rem;
+}
+`;
+
+function SheetRadiusDialog(args: DialogRootProps) {
+  return (
+    <>
+      <style>{sheetRadiusCss}</style>
+      <Dialog.Root {...args}>
+        <Dialog.Content mobile="sheet" breakpoint="md" className="dialog-sheet-theme">
+          <Dialog.Header>
+            <Dialog.Title>Change highlight</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Close />
+        </Dialog.Content>
+      </Dialog.Root>
+    </>
+  );
+}
+
+/**
+ * Below the breakpoint, the sheet rounds its top corners with the optional `--mz-dialog-sheet-radius`
+ * (ADR 0032). Without it, the sheet keeps `--mz-dialog-radius`, the radius of the window.
+ */
+export const SheetRadius: Story = {
+  globals: phoneViewport,
+  args: { defaultOpen: true },
+  render: (args) => <SheetRadiusDialog {...args} />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    await settledBox(dialog);
+    await expect(window.matchMedia("(width < 48rem)").matches).toBe(true);
+    await expect(getComputedStyle(dialog).borderTopLeftRadius).toBe("24px");
+    await expect(getComputedStyle(dialog).borderTopRightRadius).toBe("24px");
+    await expect(getComputedStyle(dialog).borderBottomLeftRadius).toBe("0px");
+  },
+};
+
+/** Without the sheet token, the sheet keeps the window's radius on its top corners, as before. */
+export const SheetRadiusDefault: Story = {
+  globals: phoneViewport,
+  args: { defaultOpen: true },
+  render: (args) => <ResponsiveDialog {...args} mobile="sheet" breakpoint="md" />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    await settledBox(dialog);
+    // --mz-dialog-radius is --mz-radius-lg, 8px.
+    await expect(getComputedStyle(dialog).borderTopLeftRadius).toBe("8px");
+    await expect(getComputedStyle(dialog).borderBottomLeftRadius).toBe("0px");
+  },
+};
+
+/** Above the breakpoint the sheet is the centered window, with `--mz-dialog-radius` on every corner. */
+export const SheetRadiusAboveBreakpoint: Story = {
+  args: { defaultOpen: true },
+  render: (args) => <SheetRadiusDialog {...args} />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    await settledBox(dialog);
+    await expect(window.matchMedia("(width < 48rem)").matches).toBe(false);
+    await expect(getComputedStyle(dialog).borderTopLeftRadius).toBe("8px");
+    await expect(getComputedStyle(dialog).borderBottomLeftRadius).toBe("8px");
+  },
+};
+
+/**
+ * `layout="stacked"` on `Dialog.Footer` puts the buttons one under the other, as wide as
+ * the panel, in the order they are written. Tab follows the same order.
+ */
+export const FooterStacked: Story = {
+  args: { defaultOpen: true },
+  render: (args) => (
+    <Dialog.Root {...args}>
+      <Dialog.Content size="sm">
+        <Dialog.Header>
+          <Dialog.Title>Publish the product?</Dialog.Title>
+        </Dialog.Header>
+        <Dialog.Footer layout="stacked">
+          <Button>Publish</Button>
+          <Dialog.Close render={<Button variant="secondary">Cancel</Button>} />
+        </Dialog.Footer>
+        <Dialog.Close />
+      </Dialog.Content>
+    </Dialog.Root>
+  ),
+  play: async () => {
+    await screen.findByRole("dialog", { name: "Publish the product?" });
+    const publish = screen.getByRole("button", { name: "Publish" });
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    const footer = publish.parentElement as HTMLElement;
+    const footerBox = footer.getBoundingClientRect();
+    for (const button of [publish, cancel]) {
+      await expect(button.getBoundingClientRect().width).toBeCloseTo(footerBox.width, 0);
+    }
+    await expect(cancel.getBoundingClientRect().top).toBeGreaterThan(publish.getBoundingClientRect().bottom - 1);
+    await waitFor(() => expect(publish).toHaveFocus());
+    await userEvent.tab();
+    await expect(cancel).toHaveFocus();
   },
 };
