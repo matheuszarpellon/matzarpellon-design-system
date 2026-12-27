@@ -3,33 +3,39 @@
     "radius": {
       "$type": "dimension",
       "$value": "{radius.lg}",
-      "$description": "Corner radius of the EmptyState (visible with the dashed variant)."
+      "$description": "Corner radius of the EmptyState (visible with the dashed variant). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "border-color": {
       "$type": "color",
       "$value": "{color.border.strong}",
-      "$description": "Dashed border of the EmptyState with variant=\"dashed\"."
+      "$description": "Dashed border of the EmptyState with variant=\"dashed\". Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "padding-compact": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 3)",
-      "$description": "Inner space of the compact EmptyState (density=\"compact\"), on every side. Defaults to 3 grid units. The default density keeps px-6 py-10."
+      "$description": "Inner space of the compact EmptyState (density=\"compact\"), on every side. Defaults to 3 grid units. The default density keeps px-6 py-10. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "description": {
       "color": {
         "$type": "color",
         "$value": "{color.fg.muted}",
-        "$description": "Text color of EmptyState.Description."
+        "$description": "Text color of EmptyState.Description. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       },
       "font-size": {
         "$type": "dimension",
         "$value": "{font.size.sm}",
-        "$description": "Text size of EmptyState.Description."
+        "$description": "Text size of EmptyState.Description. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       },
       "line-height": {
         "$type": "number",
         "$value": "{font.line-height.sm}",
-        "$description": "Line height of EmptyState.Description, as a ratio to its text size."
+        "$description": "Line height of EmptyState.Description, as a ratio to its text size. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       }
     }
   }

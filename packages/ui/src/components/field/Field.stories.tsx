@@ -192,3 +192,39 @@ export const ThemedTypography: Story = {
     await expect(getComputedStyle(canvas.getByText("Enter your full name.")).fontWeight).toBe("800");
   },
 };
+
+/**
+ * A theme set in a class of an area that changes semantic tokens: the `sm` text step, the medium weight
+ * and the grid unit. The `--mz-field-*` tokens are optional and fall back to them on each part, so the
+ * label, the description and the gaps follow the area.
+ */
+export const AreaTheme: Story = {
+  args: { invalid: true },
+  render: (args: FieldRootProps) => (
+    <>
+      <style>{`.field-area-theme {
+  --mz-font-size-sm: 0.9375rem;
+  --mz-font-weight-medium: 700;
+  --mz-spacing-base: 0.3125rem;
+}`}</style>
+      <div className="field-area-theme">
+        <Field.Root {...args}>
+          <Field.Label>Full name</Field.Label>
+          <Field.Description>As it appears on your ID.</Field.Description>
+          <Input name="name" />
+          <Field.Error>Enter your full name.</Field.Error>
+        </Field.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const label = getComputedStyle(canvas.getByText("Full name"));
+    await expect(label.fontSize).toBe("15px");
+    await expect(label.fontWeight).toBe("700");
+    const description = canvas.getByText("As it appears on your ID.");
+    await expect(getComputedStyle(description).fontSize).toBe("15px");
+    await expect(getComputedStyle(canvas.getByText("Enter your full name.")).fontSize).toBe("15px");
+    // 1.5 units of a 5px grid.
+    await expect(getComputedStyle(description.parentElement as HTMLElement).rowGap).toBe("7.5px");
+  },
+};

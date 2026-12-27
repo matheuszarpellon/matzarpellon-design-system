@@ -60,7 +60,7 @@ export const Dashed: Story = {
     await expect(root).toHaveClass(
       "border-(length:--mz-border-width-default)",
       "border-dashed",
-      "border-(--mz-empty-state-border-color)",
+      "border-[color:var(--mz-empty-state-border-color,var(--mz-color-border-strong))]",
     );
     await expect(getComputedStyle(root).borderTopStyle).toBe("dashed");
   },
@@ -314,5 +314,37 @@ export const Themed: Story = {
     const description = getComputedStyle(canvas.getByText("No one has removed a background yet."));
     await expect(description.fontSize).toBe("15px");
     await expect(description.color).toBe(style.color);
+  },
+};
+
+/**
+ * A theme set in a class of an area that changes only semantic tokens: the large radius, the strong
+ * border, the muted text and the grid unit. The `--mz-empty-state-*` tokens are optional and fall back
+ * to them on the empty state itself, so it follows the area.
+ */
+export const AreaTheme: Story = {
+  args: { variant: "dashed", density: "compact" },
+  render: (args: EmptyStateRootProps) => (
+    <>
+      <style>{`.empty-state-area-theme {
+  --mz-radius-lg: 0px;
+  --mz-color-border-strong: var(--mz-color-fg-default);
+  --mz-color-fg-muted: var(--mz-color-fg-default);
+  --mz-spacing-base: 0.3125rem;
+}`}</style>
+      <div className="empty-state-area-theme">
+        <EmptyState.Root {...args}>
+          <EmptyState.Description>No one has removed a background yet.</EmptyState.Description>
+        </EmptyState.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const root = canvas.getByTestId("empty");
+    const style = getComputedStyle(root);
+    await expect(style.borderTopLeftRadius).toBe("0px");
+    await expect(style.borderTopColor).toBe(style.color);
+    await expect(style.paddingTop).toBe("15px");
+    await expect(getComputedStyle(canvas.getByText("No one has removed a background yet.")).color).toBe(style.color);
   },
 };

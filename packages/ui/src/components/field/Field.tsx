@@ -7,21 +7,21 @@ import { FieldContext, useFieldContext } from "./FieldContext";
 
 const fieldVariants = tv({
   slots: {
-    root: "flex flex-col gap-(--mz-field-gap)",
+    root: "flex flex-col gap-[var(--mz-field-gap,--spacing(1.5))]",
     label: [
-      "inline-flex items-center gap-1 text-(length:--mz-field-label-font-size) leading-(--mz-field-label-line-height) font-(--mz-field-label-font-weight) text-fg data-disabled:opacity-50",
+      "inline-flex items-center gap-1 text-[length:var(--mz-field-label-font-size,var(--mz-font-size-sm))] leading-[var(--mz-field-label-line-height,var(--mz-font-line-height-sm))] font-[number:var(--mz-field-label-font-weight,var(--mz-font-weight-medium))] text-fg data-disabled:opacity-50",
       // A label that wraps its control (Checkbox, Switch) puts more room between control and text.
       "has-[[role=checkbox]]:gap-2 has-[[role=switch]]:gap-2",
     ],
     requiredIndicator: "text-danger-text",
     description: [
-      "text-(length:--mz-field-description-font-size) leading-(--mz-field-description-line-height) font-(--mz-field-description-font-weight) text-fg-muted",
+      "text-[length:var(--mz-field-description-font-size,var(--mz-font-size-sm))] leading-[var(--mz-field-description-line-height,var(--mz-font-line-height-sm))] font-[number:var(--mz-field-description-font-weight,var(--mz-font-weight-regular))] text-fg-muted",
       // Right after the label, the gap is --mz-field-label-description-gap (the same as
       // --mz-field-gap by default) instead of the gap between the other parts.
-      "[label+&]:mt-[calc(var(--mz-field-label-description-gap)_-_var(--mz-field-gap))]",
+      "[label+&]:mt-[calc(var(--mz-field-label-description-gap,--spacing(1.5))_-_var(--mz-field-gap,--spacing(1.5)))]",
     ],
     error:
-      "text-(length:--mz-field-error-font-size) leading-(--mz-field-error-line-height) font-(--mz-field-error-font-weight) text-danger-text",
+      "text-[length:var(--mz-field-error-font-size,var(--mz-font-size-sm))] leading-[var(--mz-field-error-line-height,var(--mz-font-line-height-sm))] font-[number:var(--mz-field-error-font-weight,var(--mz-font-weight-regular))] text-danger-text",
     // Only with an icon: the icon sits before the text, centered on its first line.
     errorWithIcon: "flex items-start gap-1",
     // Any icon library works: every <svg> inside gets the same size.

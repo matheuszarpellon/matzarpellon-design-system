@@ -5,47 +5,47 @@ import { alertToneClasses, alertToneIcons, alertToneRoles, type AlertTone } from
 const alertVariants = tv({
   slots: {
     root: [
-      "rounded-(--mz-alert-radius) border-(length:--mz-border-width-default) p-(--mz-alert-padding) text-fg",
-      "text-(length:--mz-alert-font-size) leading-(--mz-alert-line-height)",
+      "rounded-[var(--mz-alert-radius,var(--mz-radius-md))] border-(length:--mz-border-width-default) p-[var(--mz-alert-padding,--spacing(4))] text-fg",
+      "text-[length:var(--mz-alert-font-size,var(--mz-font-size-sm))] leading-[var(--mz-alert-line-height,var(--mz-font-line-height-sm))]",
     ],
     // Any icon library works: every <svg> inside gets the same size.
     icon: "inline-flex shrink-0 items-center [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
     content: "",
     title: [
-      "font-(family-name:--mz-alert-title-font-family) text-(length:--mz-alert-title-font-size) font-(--mz-alert-title-font-weight)",
-      "in-data-[tone=info]:text-(--mz-alert-info-title-color) in-data-[tone=success]:text-(--mz-alert-success-title-color)",
-      "in-data-[tone=warning]:text-(--mz-alert-warning-title-color) in-data-[tone=danger]:text-(--mz-alert-danger-title-color)",
+      "font-[family-name:var(--mz-alert-title-font-family,var(--mz-font-family-display))] text-[length:var(--mz-alert-title-font-size,var(--mz-font-size-sm))] font-[number:var(--mz-alert-title-font-weight,var(--mz-font-weight-medium))]",
+      "in-data-[tone=info]:text-[color:var(--mz-alert-info-title-color,var(--mz-color-fg-default))] in-data-[tone=success]:text-[color:var(--mz-alert-success-title-color,var(--mz-color-fg-default))]",
+      "in-data-[tone=warning]:text-[color:var(--mz-alert-warning-title-color,var(--mz-color-fg-default))] in-data-[tone=danger]:text-[color:var(--mz-alert-danger-title-color,var(--mz-color-fg-default))]",
     ],
     description: "",
     action: "flex shrink-0 items-center gap-2 self-center",
   },
   variants: {
     tone: {
-      info: { root: "border-(--mz-alert-info-border-color) bg-(--mz-alert-info-bg)", icon: alertToneClasses.info.icon },
+      info: { root: "border-[color:var(--mz-alert-info-border-color,var(--mz-color-border-default))] bg-[color:var(--mz-alert-info-bg,var(--mz-color-info-subtle))]", icon: alertToneClasses.info.icon },
       success: {
-        root: "border-(--mz-alert-success-border-color) bg-(--mz-alert-success-bg)",
+        root: "border-[color:var(--mz-alert-success-border-color,var(--mz-color-border-default))] bg-[color:var(--mz-alert-success-bg,var(--mz-color-success-subtle))]",
         icon: alertToneClasses.success.icon,
       },
       warning: {
-        root: "border-(--mz-alert-warning-border-color) bg-(--mz-alert-warning-bg)",
+        root: "border-[color:var(--mz-alert-warning-border-color,var(--mz-color-border-default))] bg-[color:var(--mz-alert-warning-bg,var(--mz-color-warning-subtle))]",
         icon: alertToneClasses.warning.icon,
       },
       danger: {
-        root: "border-(--mz-alert-danger-border-color) bg-(--mz-alert-danger-bg)",
+        root: "border-[color:var(--mz-alert-danger-border-color,var(--mz-color-border-default))] bg-[color:var(--mz-alert-danger-bg,var(--mz-color-danger-subtle))]",
         icon: alertToneClasses.danger.icon,
       },
     },
     iconPlacement: {
       // The icon in its own column, next to the whole content.
       start: {
-        root: "flex items-start gap-(--mz-alert-gap)",
+        root: "flex items-start gap-[var(--mz-alert-gap,--spacing(3))]",
         content: "flex min-w-0 flex-1 flex-col gap-1",
       },
       // The icon on the first line, next to the first part (the title); the other parts
       // take the full width below. The content box steps aside (display: contents), so its
       // parts are laid out by the root's grid.
       title: {
-        root: "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-(--mz-alert-gap) gap-y-1",
+        root: "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[var(--mz-alert-gap,--spacing(3))] gap-y-1",
         content: "contents *:not-first:col-span-2",
       },
     },

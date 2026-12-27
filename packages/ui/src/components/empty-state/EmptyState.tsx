@@ -6,13 +6,13 @@ import { createPart, type PartProps } from "../../utils/createPart";
 
 const emptyStateVariants = tv({
   slots: {
-    root: "flex flex-col rounded-(--mz-empty-state-radius) text-fg",
+    root: "flex flex-col rounded-[var(--mz-empty-state-radius,var(--mz-radius-lg))] text-fg",
     media: "flex shrink-0 items-center justify-center",
     // The text block keeps a readable line length even when the root is wide.
     title: "max-w-prose text-lg font-semibold text-fg",
     description: [
-      "max-w-prose text-(length:--mz-empty-state-description-font-size) leading-(--mz-empty-state-description-line-height)",
-      "text-(--mz-empty-state-description-color)",
+      "max-w-prose text-[length:var(--mz-empty-state-description-font-size,var(--mz-font-size-sm))] leading-[var(--mz-empty-state-description-line-height,var(--mz-font-line-height-sm))]",
+      "text-[color:var(--mz-empty-state-description-color,var(--mz-color-fg-muted))]",
     ],
     // Follows the root's alignment (data-align), since it is a part of its own.
     actions: "flex flex-wrap items-center justify-center gap-2 in-data-[align=start]:justify-start",
@@ -22,7 +22,7 @@ const emptyStateVariants = tv({
       // No frame: the empty state blends into the area it fills.
       plain: { root: "" },
       // A dashed border marks the area as a placeholder, like an empty list or drop zone.
-      dashed: { root: "border-(length:--mz-border-width-default) border-dashed border-(--mz-empty-state-border-color)" },
+      dashed: { root: "border-(length:--mz-border-width-default) border-dashed border-[color:var(--mz-empty-state-border-color,var(--mz-color-border-strong))]" },
     },
     align: {
       // Centered: the empty state fills a large area, such as a page or a whole list.
@@ -34,7 +34,7 @@ const emptyStateVariants = tv({
       // Room around the content, for an empty page or list.
       default: { root: "gap-4 px-6 py-10" },
       // Tight, for a small area inside a form or a card.
-      compact: { root: "gap-2 p-(--mz-empty-state-padding-compact)" },
+      compact: { root: "gap-2 p-[var(--mz-empty-state-padding-compact,--spacing(3))]" },
     },
   },
   defaultVariants: {

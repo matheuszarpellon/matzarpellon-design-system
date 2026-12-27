@@ -3,64 +3,72 @@
     "radius": {
       "$type": "dimension",
       "$value": "{radius.md}",
-      "$description": "Corner radius of the Alert."
+      "$description": "Corner radius of the Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "padding": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 4)",
-      "$description": "Inner space of the Alert, on every side. Defaults to 4 grid units (p-4)."
+      "$description": "Inner space of the Alert, on every side. Defaults to 4 grid units (p-4). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "gap": {
       "$type": "dimension",
       "$value": "calc({spacing.base} * 3)",
-      "$description": "Space between the Alert's icon and its content. Defaults to 3 grid units (gap-3)."
+      "$description": "Space between the Alert's icon and its content. Defaults to 3 grid units (gap-3). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "font-size": {
       "$type": "dimension",
       "$value": "{font.size.sm}",
-      "$description": "Text size of the Alert's content (description and actions)."
+      "$description": "Text size of the Alert's content (description and actions). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "line-height": {
       "$type": "number",
       "$value": "{font.line-height.sm}",
-      "$description": "Line height of the Alert's content, as a ratio to its text size."
+      "$description": "Line height of the Alert's content, as a ratio to its text size. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "title": {
       "font-family": {
         "$type": "fontFamily",
         "$value": "{font.family.display}",
-        "$description": "Font of Alert.Title. Defaults to the display font; point it to var(--mz-font-family-sans) to set the title in the body font."
+        "$description": "Font of Alert.Title. Defaults to the display font; point it to var(--mz-font-family-sans) to set the title in the body font. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       },
       "font-size": {
         "$type": "dimension",
         "$value": "{font.size.sm}",
-        "$description": "Text size of Alert.Title."
+        "$description": "Text size of Alert.Title. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       },
       "font-weight": {
         "$type": "fontWeight",
         "$value": "{font.weight.medium}",
-        "$description": "Weight of Alert.Title."
+        "$description": "Weight of Alert.Title. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
       }
     },
     "info": {
-      "bg": { "$type": "color", "$value": "{color.info.subtle}", "$description": "Background of the info Alert." },
-      "border-color": { "$type": "color", "$value": "{color.border.default}", "$description": "Border of the info Alert." },
-      "title-color": { "$type": "color", "$value": "{color.fg.default}", "$description": "Title color of the info Alert." }
+      "bg": { "$type": "color", "$value": "{color.info.subtle}", "$description": "Background of the info Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } },
+      "border-color": { "$type": "color", "$value": "{color.border.default}", "$description": "Border of the info Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } },
+      "title-color": { "$type": "color", "$value": "{color.fg.default}", "$description": "Title color of the info Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } }
     },
     "success": {
-      "bg": { "$type": "color", "$value": "{color.success.subtle}", "$description": "Background of the success Alert." },
-      "border-color": { "$type": "color", "$value": "{color.border.default}", "$description": "Border of the success Alert." },
-      "title-color": { "$type": "color", "$value": "{color.fg.default}", "$description": "Title color of the success Alert." }
+      "bg": { "$type": "color", "$value": "{color.success.subtle}", "$description": "Background of the success Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } },
+      "border-color": { "$type": "color", "$value": "{color.border.default}", "$description": "Border of the success Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } },
+      "title-color": { "$type": "color", "$value": "{color.fg.default}", "$description": "Title color of the success Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } }
     },
     "warning": {
-      "bg": { "$type": "color", "$value": "{color.warning.subtle}", "$description": "Background of the warning Alert." },
-      "border-color": { "$type": "color", "$value": "{color.border.default}", "$description": "Border of the warning Alert." },
-      "title-color": { "$type": "color", "$value": "{color.fg.default}", "$description": "Title color of the warning Alert." }
+      "bg": { "$type": "color", "$value": "{color.warning.subtle}", "$description": "Background of the warning Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } },
+      "border-color": { "$type": "color", "$value": "{color.border.default}", "$description": "Border of the warning Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } },
+      "title-color": { "$type": "color", "$value": "{color.fg.default}", "$description": "Title color of the warning Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } }
     },
     "danger": {
-      "bg": { "$type": "color", "$value": "{color.danger.subtle}", "$description": "Background of the danger Alert." },
-      "border-color": { "$type": "color", "$value": "{color.border.default}", "$description": "Border of the danger Alert. Point it to var(--mz-color-border-danger) for a border in the tone's color." },
-      "title-color": { "$type": "color", "$value": "{color.fg.default}", "$description": "Title color of the danger Alert. Point it to var(--mz-color-danger-text) for a title in the tone's color." }
+      "bg": { "$type": "color", "$value": "{color.danger.subtle}", "$description": "Background of the danger Alert. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } },
+      "border-color": { "$type": "color", "$value": "{color.border.default}", "$description": "Border of the danger Alert. Point it to var(--mz-color-border-danger) for a border in the tone's color. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } },
+      "title-color": { "$type": "color", "$value": "{color.fg.default}", "$description": "Title color of the danger Alert. Point it to var(--mz-color-danger-text) for a title in the tone's color. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.", "$extensions": { "com.matzarpellon": { "optional": true } } }
     }
   }
 }

@@ -219,7 +219,7 @@ export const ClassNameMerge: Story = {
   play: async ({ canvas }) => {
     const alert = canvas.getByRole("status");
     await expect(alert).toHaveClass("p-6");
-    await expect(alert).not.toHaveClass("p-(--mz-alert-padding)");
+    await expect(alert).not.toHaveClass("p-[var(--mz-alert-padding,--spacing(4))]");
     await expect(alert).toHaveAttribute("id", "notice");
   },
 };
@@ -339,5 +339,42 @@ export const Themed: Story = {
     await expect(title.color).toBe(resolvedColor(danger, "--mz-color-danger-text"));
     await expect(title.fontSize).toBe("16px");
     await expect(title.fontWeight).toBe("800");
+  },
+};
+
+/**
+ * A theme set in a class of an area that changes only semantic tokens: the danger background, the
+ * default border, the medium radius, the grid unit, the title font and the medium weight. The
+ * `--mz-alert-*` tokens are optional and fall back to them on the alert itself, so it follows the area.
+ */
+export const AreaTheme: Story = {
+  render: () => (
+    <>
+      <style>{`.alert-area-theme {
+  --mz-color-danger-subtle: var(--mz-color-bg-surface);
+  --mz-color-border-default: var(--mz-color-fg-default);
+  --mz-radius-md: 0px;
+  --mz-spacing-base: 0.3125rem;
+  --mz-font-family-display: Georgia, serif;
+  --mz-font-weight-medium: 700;
+}`}</style>
+      <div className="alert-area-theme w-96">
+        <Alert.Root tone="danger">
+          <Alert.Title>Payment failed</Alert.Title>
+          <Alert.Description>Check your card details and try again.</Alert.Description>
+        </Alert.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const danger = canvas.getByRole("alert");
+    const style = getComputedStyle(danger);
+    await expect(style.backgroundColor).toBe(resolvedColor(danger, "--mz-color-bg-surface"));
+    await expect(style.borderTopColor).toBe(resolvedColor(danger, "--mz-color-fg-default"));
+    await expect(style.borderTopLeftRadius).toBe("0px");
+    await expect(style.paddingTop).toBe("20px");
+    const title = getComputedStyle(canvas.getByText("Payment failed"));
+    await expect(title.fontFamily).toContain("Georgia");
+    await expect(title.fontWeight).toBe("700");
   },
 };

@@ -20,13 +20,13 @@ import { focusRing } from "../control/focusRing";
 const errorSummaryVariants = tv({
   slots: {
     root: [
-      "flex flex-col gap-(--mz-error-summary-gap) rounded-(--mz-error-summary-radius) border-(length:--mz-border-width-default) border-border-danger bg-surface text-fg",
-      "px-(--mz-error-summary-padding-x) py-(--mz-error-summary-padding-y) text-(length:--mz-error-summary-font-size) leading-(--mz-error-summary-line-height)",
+      "flex flex-col gap-[var(--mz-error-summary-gap,--spacing(3))] rounded-[var(--mz-error-summary-radius,var(--mz-radius-md))] border-(length:--mz-border-width-default) border-border-danger bg-surface text-fg",
+      "px-[var(--mz-error-summary-padding-x,--spacing(4))] py-[var(--mz-error-summary-padding-y,--spacing(4))] text-[length:var(--mz-error-summary-font-size,var(--mz-font-size-sm))] leading-[var(--mz-error-summary-line-height,var(--mz-font-line-height-sm))]",
       focusRing,
     ],
     title: [
-      "text-(length:--mz-error-summary-title-font-size) leading-(--mz-error-summary-title-line-height)",
-      "font-(--mz-error-summary-title-font-weight) text-(--mz-error-summary-title-color)",
+      "text-[length:var(--mz-error-summary-title-font-size,var(--mz-font-size-base))] leading-[var(--mz-error-summary-title-line-height,var(--mz-font-line-height-base))]",
+      "font-[number:var(--mz-error-summary-title-font-weight,var(--mz-font-weight-semibold))] text-[color:var(--mz-error-summary-title-color,var(--mz-color-fg-default))]",
     ],
     // Only with an icon: the icon sits before the text, centered on its first line.
     titleWithIcon: "flex items-start gap-2",
@@ -36,7 +36,7 @@ const errorSummaryVariants = tv({
     list: "flex flex-col gap-1",
     item: "",
     link: [
-      "cursor-pointer rounded-sm font-(--mz-error-summary-link-font-weight) text-danger-text underline underline-offset-2 hover:decoration-2",
+      "cursor-pointer rounded-sm font-[number:var(--mz-error-summary-link-font-weight,var(--mz-font-weight-medium))] text-danger-text underline underline-offset-2 hover:decoration-2",
       focusRing,
     ],
   },

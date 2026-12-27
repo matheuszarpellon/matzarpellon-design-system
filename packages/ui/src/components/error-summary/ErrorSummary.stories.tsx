@@ -183,13 +183,13 @@ export const RenderAndClassName: Story = {
   play: async ({ canvas }) => {
     const summary = canvas.getByTestId("summary");
     await expect(summary).toHaveClass("p-6");
-    await expect(summary).not.toHaveClass("px-(--mz-error-summary-padding-x)", "py-(--mz-error-summary-padding-y)");
+    await expect(summary).not.toHaveClass("px-[var(--mz-error-summary-padding-x,--spacing(4))]", "py-[var(--mz-error-summary-padding-y,--spacing(4))]");
     await expect(getComputedStyle(summary).paddingLeft).toBe("24px");
     // A custom id on the title still names the summary.
     await expect(summary).toHaveAttribute("aria-labelledby", "custom-title");
     const title = canvas.getByRole("heading", { name: "Check the form", level: 3 });
     await expect(title).toHaveClass("text-lg");
-    await expect(title).not.toHaveClass("text-(length:--mz-error-summary-title-font-size)");
+    await expect(title).not.toHaveClass("text-[length:var(--mz-error-summary-title-font-size,var(--mz-font-size-base))]");
     // The project's text size brings its own line height.
     await expect(getComputedStyle(title).lineHeight).toBe("28px");
     const link = canvas.getByRole("link", { name: "Pick a category" });
@@ -427,5 +427,42 @@ export const Themed: Story = {
     const link = getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement);
     await expect(link.fontSize).toBe("15px");
     await expect(link.fontWeight).toBe("800");
+  },
+};
+
+/**
+ * A theme set in a class of an area that changes only semantic tokens: the medium radius, the grid unit,
+ * the semibold weight and the default text color. The `--mz-error-summary-*` tokens are optional and fall
+ * back to them on the summary itself, so it follows the area.
+ */
+export const AreaTheme: Story = {
+  render: (args: ErrorSummaryRootProps) => (
+    <>
+      <style>{`.error-summary-area-theme {
+  --mz-radius-md: 0px;
+  --mz-spacing-base: 0.3125rem;
+  --mz-font-weight-semibold: 800;
+  --mz-color-fg-default: var(--mz-color-danger-text);
+}`}</style>
+      <div className="error-summary-area-theme">
+        <ErrorSummary.Root {...args}>
+          <ErrorSummary.Title>2 required fields are missing</ErrorSummary.Title>
+          <ErrorSummary.List>
+            <ErrorSummary.Item targetId="area-name">Enter the product name</ErrorSummary.Item>
+            <ErrorSummary.Item targetId="area-price">Enter the price</ErrorSummary.Item>
+          </ErrorSummary.List>
+        </ErrorSummary.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const summary = canvas.getByRole("group", { name: "2 required fields are missing" });
+    const style = getComputedStyle(summary);
+    await expect(style.borderTopLeftRadius).toBe("0px");
+    await expect(style.paddingLeft).toBe("20px");
+    await expect(style.rowGap).toBe("15px");
+    const title = getComputedStyle(canvas.getByRole("heading", { name: "2 required fields are missing" }));
+    await expect(title.fontWeight).toBe("800");
+    await expect(title.color).toBe(getComputedStyle(canvas.getAllByRole("link")[0] as HTMLElement).color);
   },
 };
