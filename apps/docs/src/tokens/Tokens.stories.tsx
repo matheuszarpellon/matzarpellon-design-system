@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 import {
+  BorderWidthTokens,
   ColorTokens,
   DurationTokens,
   EasingTokens,
+  FocusRingTokens,
   FontFamilyTokens,
   FontSizeTokens,
   FontWeightTokens,
@@ -61,6 +63,8 @@ const Others = () => (
   <>
     <SpacingTokens />
     <RadiusTokens />
+    <BorderWidthTokens />
+    <FocusRingTokens />
     <ShadowTokens />
     <DurationTokens />
     <EasingTokens />

@@ -1,0 +1,36 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { BorderWidthTokens, FocusRingTokens } from "./TokenTables";
+
+<Meta title="Tokens/Bordas e foco" />
+
+# Bordas e foco
+
+## Espessura de borda
+
+Toda borda dos componentes lê um destes três tokens, todos com 1px por padrão. Um tema muda a espessura de um grupo inteiro de uma vez, sem `className` em cada uso:
+
+- **`default`**: o contorno de uma superfície fechada. `Card` com contorno, `Dialog`, `AlertDialog`, `Drawer`, `Popover`, as listas do `Select`, do `Combobox` e do `DropdownMenu`, `Alert` e `Toast`.
+- **`divider`**: as linhas que separam itens ou regiões. Linhas da `Table`, itens do `Accordion`, a linha da lista de `Tabs`, o `Separator` e as bordas da `Sidebar`, da `BottomNav` e da `ActionBar`.
+- **`control`**: a borda dos controles interativos. `Input`, `Textarea`, `Select`, `Combobox`, `NativeSelect`, `FileInput`, `Checkbox`, `Radio`, `Switch`, as variantes do `Button` com borda e o `ToggleGroup`.
+
+Os tokens não têm namespace no Tailwind: use a forma com variável, com a dica `length:` para o Tailwind não confundir com uma cor (`border-(length:--mz-border-width-default)`, `border-b-(length:--mz-border-width-divider)`).
+
+<BorderWidthTokens />
+
+## Anel de foco
+
+O anel de foco de todos os componentes focáveis tem a cor `--mz-color-border-focus` e a largura e a distância destes tokens. Com bordas mais grossas, engrosse e afaste o anel também, para ele continuar visível ao lado da borda.
+
+<FocusRingTokens />
+
+```css
+:root {
+  --mz-border-width-default: 3px;
+  --mz-border-width-control: 3px;
+  --mz-border-width-divider: 2px;
+  --mz-focus-ring-width: 3px;
+  --mz-focus-ring-offset: 3px;
+}
+```
+
+Esses tokens não dependem do modo de cor: basta defini-los no `:root`, ou numa classe para valer só numa área.

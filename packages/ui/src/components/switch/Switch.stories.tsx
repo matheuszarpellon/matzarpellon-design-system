@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type FormEvent } from "react";
+import { type CSSProperties, useState, type FormEvent } from "react";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
 import { reducedMotionDeclarations } from "../../test/reducedMotion";
@@ -152,6 +152,27 @@ export const Sizes: Story = {
     const largeOn = canvas.getByRole("switch", { name: "Large, on" });
     await expect(largeOn).toBeChecked();
     await expect(measure(largeOn)).toEqual({ width: 44, height: 26, thumb: 20, thumbOffset: 21, touchHeight: 44 });
+  },
+};
+
+/**
+ * A theme with thicker control borders (`--mz-border-width-control`) keeps the thumb
+ * inside the track: it shrinks to the inner height and still travels to the far edge.
+ */
+export const ThickBorder: Story = {
+  render: (args) => (
+    <div className="flex flex-col items-start gap-4" style={{ "--mz-border-width-control": "3px" } as CSSProperties}>
+      <Switch {...args} size="lg" aria-label="Large" />
+      <Switch {...args} size="lg" defaultChecked aria-label="Large, on" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // Inner height 26 - 2 × (3 + 2) = 16; off, the thumb starts after border and padding.
+    const large = canvas.getByRole("switch", { name: "Large" });
+    await expect(measure(large)).toEqual({ width: 44, height: 26, thumb: 16, thumbOffset: 5, touchHeight: 44 });
+    // On, it sits against the far edge: 44 - 5 - 16 = 23.
+    const largeOn = canvas.getByRole("switch", { name: "Large, on" });
+    await expect(measure(largeOn)).toEqual({ width: 44, height: 26, thumb: 16, thumbOffset: 23, touchHeight: 44 });
   },
 };
 

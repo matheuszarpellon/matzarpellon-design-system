@@ -39,17 +39,17 @@ const tableVariants = tv({
     },
     section: {
       head: {
-        headerCell: "border-b border-border align-bottom text-fg-muted",
-        cell: "border-b border-border align-bottom text-fg-muted",
+        headerCell: "border-b-(length:--mz-border-width-divider) border-border align-bottom text-fg-muted",
+        cell: "border-b-(length:--mz-border-width-divider) border-border align-bottom text-fg-muted",
       },
       body: {
         // A divider under every body row except the last one.
-        headerCell: "border-b border-border align-top text-fg [tr:last-child>&]:border-b-0",
-        cell: "border-b border-border align-top [tr:last-child>&]:border-b-0",
+        headerCell: "border-b-(length:--mz-border-width-divider) border-border align-top text-fg [tr:last-child>&]:border-b-0",
+        cell: "border-b-(length:--mz-border-width-divider) border-border align-top [tr:last-child>&]:border-b-0",
       },
       foot: {
-        headerCell: "border-t border-border align-top text-fg",
-        cell: "border-t border-border align-top font-medium",
+        headerCell: "border-t-(length:--mz-border-width-divider) border-border align-top text-fg",
+        cell: "border-t-(length:--mz-border-width-divider) border-border align-top font-medium",
       },
     },
     align: {

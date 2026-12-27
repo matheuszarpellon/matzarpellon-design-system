@@ -8,9 +8,10 @@ const cardVariants = tv({
   slots: {
     // The root owns the padding and the gap between parts (see the `padding` variant), so
     // any part can be omitted or reordered without leaving uneven spacing behind.
-    root: "flex flex-col rounded-lg text-fg",
+    // The radius is a component token, so a theme can round cards on their own.
+    root: "flex flex-col rounded-(--mz-card-radius) text-fg",
     header: "flex flex-col gap-1.5",
-    title: "text-lg font-semibold text-fg",
+    title: "font-display text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",
     body: "text-sm",
     footer: "flex flex-wrap items-center justify-end gap-2",
@@ -19,7 +20,7 @@ const cardVariants = tv({
     variant: {
       // The border color is a component token, so a theme can make cards stand out more
       // than the dividers inside them. It defaults to the semantic `border` color.
-      outlined: { root: "border border-(--mz-card-border-color) bg-surface" },
+      outlined: { root: "border-(length:--mz-border-width-default) border-(--mz-card-border-color) bg-surface" },
       elevated: { root: "bg-surface-raised shadow-md" },
     },
     // The gap grows with the padding, so the spacing between parts stays in proportion.

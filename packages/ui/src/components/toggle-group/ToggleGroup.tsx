@@ -31,9 +31,9 @@ const toggleGroupVariants = tv({
     variant: {
       // Items joined in one bordered control, split by a line.
       outline: {
-        root: "rounded-md border border-border-strong bg-surface",
+        root: "rounded-md border-(length:--mz-border-width-control) border-border-strong bg-surface",
         item: [
-          "rounded-none first:rounded-l-md last:rounded-r-md not-first:border-l not-first:border-border-strong",
+          "rounded-none first:rounded-l-md last:rounded-r-md not-first:border-l-(length:--mz-border-width-control) not-first:border-border-strong",
           ...tintedItem,
         ],
       },
@@ -58,7 +58,7 @@ const toggleGroupVariants = tv({
       chip: {
         root: "flex flex-wrap gap-2",
         item: [
-          "rounded-full border border-border-strong bg-surface text-fg",
+          "rounded-full border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg",
           "not-data-disabled:hover:bg-muted",
           "data-pressed:border-primary-text data-pressed:bg-primary-subtle data-pressed:text-primary-text",
           "not-data-disabled:data-pressed:hover:bg-primary-subtle",

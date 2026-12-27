@@ -1,6 +1,7 @@
 import { Meta, Source } from "@storybook/addon-docs/blocks";
-import { BrandExample } from "./GuideExamples";
+import { BrandExample, ShapeExample } from "./GuideExamples";
 import brandCss from "./brand-violet.css?raw";
+import shapeCss from "./brand-bold.css?raw";
 
 <Meta title="Guias/Tema" />
 
@@ -25,7 +26,7 @@ Um tema sobrescreve **só tokens semânticos** (e, quando preciso, os [tokens de
 
 ## Tema global
 
-Coloque o tema no CSS principal, depois do `styles.css`. Tokens que não dependem do modo (raio, fonte, espaçamento) vão no `:root`. As cores vão em cada modo, nos mesmos seletores que o MatZarpellon usa:
+Coloque o tema no CSS principal, depois do `styles.css`. Tokens que não dependem do modo (raio, fonte, espaçamento, espessura de borda, anel de foco) vão no `:root`. As cores vão em cada modo, nos mesmos seletores que o MatZarpellon usa:
 
 ```css
 @import "tailwindcss";
@@ -65,6 +66,36 @@ As cores precisam de seletores por modo porque o MatZarpellon redefine os tokens
 
 Se trocar a fonte, carregue o arquivo dela no projeto (por exemplo com `@font-face` ou pelo framework).
 
+### Fonte de título
+
+Os títulos dos componentes (`Dialog`, `AlertDialog`, `Drawer`, `Card`, `Popover`, `Alert`, `Toast`) usam `--mz-font-family-display`, que por padrão é a fonte de corpo. Para dar aos títulos uma fonte própria, sobrescreva esse token:
+
+```css
+:root {
+  --mz-font-family-sans: "Nunito", system-ui, sans-serif;
+  --mz-font-family-display: "Jersey 10", var(--mz-font-family-sans);
+  /* A fonte de título tem um peso só: sem isso o navegador inventa um negrito falso. */
+  font-synthesis-weight: none;
+}
+```
+
+Os títulos usam peso `semibold` ou `medium`. Se a fonte de título só tiver um peso (comum em fontes decorativas), o navegador engrossa as letras para imitar o peso pedido, e o resultado fica borrado. A propriedade `font-synthesis-weight: none` desliga esse negrito falso; no `:root`, ela vale para a página toda, o que é seguro quando a fonte de corpo tem todos os pesos usados. Se a fonte de corpo também não tiver, aplique a propriedade só aos títulos.
+
+## Forma: bordas, anel de foco, raios e pesos
+
+Além das cores, um tema muda a forma dos componentes com tokens que não dependem do modo de cor:
+
+- `--mz-border-width-default`, `--mz-border-width-divider` e `--mz-border-width-control`: a espessura das bordas de superfícies, divisórias e controles (veja [Bordas e foco](?path=/docs/tokens-bordas-e-foco--docs)).
+- `--mz-focus-ring-width` e `--mz-focus-ring-offset`: a largura e a distância do anel de foco. Com bordas grossas, engrosse o anel também, para ele continuar visível.
+- `--mz-font-family-display`: a fonte dos títulos.
+- Os tokens de componente de raio e de peso (abaixo).
+
+O tema de exemplo abaixo só mexe na forma. Ele aponta os tokens de componente para outros tokens semânticos (`--mz-radius-2xl`, `--mz-font-weight-black`), e não sobrescreve o `--mz-radius-md` nem os pesos: assim só os botões, os cards e as janelas mudam.
+
+<Source code={shapeCss} language="css" />
+
+<ShapeExample />
+
 ## Tokens de componente
 
 Alguns componentes têm um token próprio, para o tema mudar só aquele componente sem mexer no token semântico que ele usa. Por padrão, cada um aponta para um token semântico, então nada muda enquanto o tema não o sobrescreve.
@@ -72,9 +103,12 @@ Alguns componentes têm um token próprio, para o tema mudar só aquele componen
 | Token | Padrão | Para que serve |
 |---|---|---|
 | `--mz-button-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Button`, do `IconButton` e do `Link` com cara de botão. Troca o peso de todos os botões de uma vez. |
+| `--mz-button-radius` | `var(--mz-radius-md)` | Raio do `Button`, do `IconButton` e do `Link` com cara de botão, sem mudar o dos campos, que também usam `--mz-radius-md`. |
 | `--mz-card-border-color` | `var(--mz-color-border-default)` | Borda do `Card` com contorno. Deixa os cards com uma borda mais forte que as divisórias de dentro (linhas de tabela, de lista). |
+| `--mz-card-radius` | `var(--mz-radius-lg)` | Raio do `Card`, sem mudar o dos popovers e menus, que também usam `--mz-radius-lg`. |
+| `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. |
 
-O peso do botão não depende do modo de cor: basta defini-lo no `:root`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
+O peso e os raios não dependem do modo de cor, mas todo token de componente é declarado de novo em cada bloco de modo (ADR 0025). Defina-os no `:root` e também nos seletores de modo do exemplo abaixo, para valerem dentro de áreas aninhadas com `data-theme`. Os tokens de cor seguem a mesma regra das cores semânticas: defina nos seletores de cada modo.
 
 ```css
 :root,

@@ -39,7 +39,7 @@ export const Outlined: Story = {
   args: { "data-testid": "card" } as CardRootProps,
   play: async ({ canvas }) => {
     const card = canvas.getByTestId("card");
-    await expect(card).toHaveClass("border", "border-(--mz-card-border-color)", "bg-surface");
+    await expect(card).toHaveClass("border-(length:--mz-border-width-default)", "border-(--mz-card-border-color)", "bg-surface");
     await expect(card).not.toHaveClass("shadow-md");
     // The default padding (`md`) and the gap between parts.
     await expect(card).toHaveClass("p-6", "gap-4");
@@ -57,7 +57,7 @@ export const Elevated: Story = {
   play: async ({ canvas }) => {
     const card = canvas.getByTestId("card");
     await expect(card).toHaveClass("shadow-md", "bg-surface-raised");
-    await expect(card).not.toHaveClass("border");
+    await expect(card).not.toHaveClass("border-(length:--mz-border-width-default)");
   },
 };
 

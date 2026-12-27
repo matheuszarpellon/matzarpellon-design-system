@@ -406,6 +406,9 @@ export const KeyboardActivation: Story = {
     await expect(button).toHaveFocus();
     // The focus ring is visible: a solid outline, not only an outline width.
     await expect(getComputedStyle(button).outlineStyle).toBe("solid");
+    // Width and offset come from the `--mz-focus-ring-*` tokens: 2px each by default.
+    await expect(getComputedStyle(button).outlineWidth).toBe("2px");
+    await expect(getComputedStyle(button).outlineOffset).toBe("2px");
     await userEvent.keyboard("{Enter}");
     await expect(args.onClick).toHaveBeenCalledTimes(1);
     await userEvent.keyboard(" ");

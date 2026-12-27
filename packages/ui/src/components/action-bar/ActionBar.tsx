@@ -6,7 +6,7 @@ import type { PartProps } from "../../utils/createPart";
 
 const actionBarVariants = tv({
   base: [
-    "flex items-center gap-2 border-t border-border bg-surface text-fg",
+    "flex items-center gap-2 border-t-(length:--mz-border-width-divider) border-border bg-surface text-fg",
     "px-4 pt-3",
     // Keeps the actions above the device's home indicator: the regular bottom padding
     // plus the safe area inset (zero on devices without one). Needs

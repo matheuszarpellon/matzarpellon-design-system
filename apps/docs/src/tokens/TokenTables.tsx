@@ -277,6 +277,43 @@ export function RadiusTokens() {
   );
 }
 
+/** Border widths: each row shows a box outlined with that width. */
+export function BorderWidthTokens() {
+  return (
+    <TokenTable
+      caption="Espessuras de borda"
+      columns={[columns.variable, columns.utility, columns.value, { label: "Exemplo", hidden: true }]}
+      rows={tokensWithPrefix("border-width").map((token) => ({
+        key: token.name,
+        cells: [
+          <VariableName token={token} />,
+          <Utilities token={token} />,
+          <Value token={token} />,
+          <span
+            aria-hidden="true"
+            className="block h-8 w-16 rounded-md border-solid border-border-strong bg-surface"
+            style={{ borderWidth: token.cssVar }}
+          />,
+        ],
+      }))}
+    />
+  );
+}
+
+/** Width and offset of the keyboard focus ring. */
+export function FocusRingTokens() {
+  return (
+    <TokenTable
+      caption="Anel de foco"
+      columns={[columns.variable, columns.utility, columns.value]}
+      rows={tokensWithPrefix("focus-ring").map((token) => ({
+        key: token.name,
+        cells: [<VariableName token={token} />, <Utilities token={token} />, <Value token={token} />],
+      }))}
+    />
+  );
+}
+
 export function ShadowTokens() {
   return (
     <TokenTable

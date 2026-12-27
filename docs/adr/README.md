@@ -6,7 +6,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 |---|---|---|
 | [0001](0001-purpose-and-scope.md) | Propósito e escopo | Aceito |
 | [0002](0002-code-first.md) | O código é a fonte da verdade | Aceito |
-| [0003](0003-design-tokens.md) | Design tokens: JSON DTCG, três camadas, prefixo `--mz-` | Aceito, ampliado por 0025 |
+| [0003](0003-design-tokens.md) | Design tokens: JSON DTCG, três camadas, prefixo `--mz-` | Aceito, ampliado por 0025 e 0028 |
 | [0004](0004-tech-stack.md) | Stack e matriz de suporte | Aceito |
 | [0005](0005-headless-base-ui.md) | Base UI como camada headless | Aceito |
 | [0006](0006-component-api.md) | Convenções de API dos componentes | Aceito |
@@ -17,7 +17,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0011](0011-language-policy.md) | Inglês no código, português na documentação | Aceito |
 | [0012](0012-icons.md) | Ícones com lucide-react | Substituído por 0018 |
 | [0013](0013-motion.md) | Animações só com CSS | Aceito |
-| [0014](0014-typography-and-scale.md) | Tipografia neutra e escala de espaçamento | Aceito, ampliado por 0026 |
+| [0014](0014-typography-and-scale.md) | Tipografia neutra e escala de espaçamento | Aceito, ampliado por 0026 e 0028 |
 | [0015](0015-v1-scope.md) | Escopo de componentes da v1 | Aceito, ampliado por 0019, 0020, 0021, 0022, 0023, 0024 e 0027 |
 | [0016](0016-repository-ci-docs.md) | Repositório, CI e documentação publicada | Aceito |
 | [0017](0017-overlay-pattern.md) | Padrão de overlay: camada, animação e posicionamento | Aceito |
@@ -31,6 +31,7 @@ Cada ADR registra uma decisão estrutural do design system MatZarpellon: o conte
 | [0025](0025-component-tokens.md) | Tokens de componente: quando existem e como os temas os usam | Aceito |
 | [0026](0026-typography-2xs.md) | Tamanho `2xs` na escala tipográfica | Aceito |
 | [0027](0027-scope-extension-app-shell.md) | Ampliação do escopo: navegação de app, barra de ações, seletor de mês e Progress empilhado | Aceito |
+| [0028](0028-theme-shape-tokens.md) | Tokens de forma do tema: borda, anel de foco, fonte de título, pesos e raios | Aceito |
 
 ## Modelo
 

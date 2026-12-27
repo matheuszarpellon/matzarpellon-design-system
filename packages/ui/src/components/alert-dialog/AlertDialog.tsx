@@ -13,13 +13,13 @@ const alertDialogVariants = tv({
     backdrop: ["fixed inset-0 bg-scrim", overlayLayer.overlay, overlayMotion({ kind: "fade" })],
     popup: [
       "fixed inset-4 m-auto flex h-fit flex-col gap-4 overflow-y-auto",
-      "rounded-lg border border-border bg-surface-raised p-6 text-fg shadow-lg",
+      "rounded-(--mz-dialog-radius) border-(length:--mz-border-width-default) border-border bg-surface-raised p-6 text-fg shadow-lg",
       overlayLayer.modal,
       overlayMotion({ kind: "zoom" }),
     ],
     // No close button in the corner, so the header needs no room for one.
     header: "flex flex-col gap-1.5",
-    title: "text-lg font-semibold text-fg",
+    title: "font-display text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",
     footer: "flex flex-wrap items-center justify-end gap-2",
   },

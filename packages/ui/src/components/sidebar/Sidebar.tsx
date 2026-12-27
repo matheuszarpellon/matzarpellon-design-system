@@ -10,7 +10,7 @@ const sidebarVariants = tv({
   slots: {
     // Full height of its container and a fixed width. Showing it only on wide screens
     // (and a BottomNav on narrow ones) is up to the layout that uses it.
-    root: "flex h-full w-64 shrink-0 flex-col gap-2 border-e border-border bg-surface p-3 text-fg",
+    root: "flex h-full w-64 shrink-0 flex-col gap-2 border-e-(length:--mz-border-width-divider) border-border bg-surface p-3 text-fg",
     header: "flex items-center gap-2 px-3 py-2",
     // Takes the remaining height and scrolls on its own, so the header and footer stay put.
     content: "flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto",
@@ -33,7 +33,7 @@ const sidebarVariants = tv({
     // Any icon library works: an <svg> passed as `icon` gets the same size.
     icon: "inline-flex shrink-0 items-center [&_svg]:size-5 [&_svg]:shrink-0",
     label: "min-w-0 flex-1 truncate",
-    footer: "mt-auto flex flex-col gap-1 border-t border-border pt-2",
+    footer: "mt-auto flex flex-col gap-1 border-t-(length:--mz-border-width-divider) border-border pt-2",
   },
 });
 
