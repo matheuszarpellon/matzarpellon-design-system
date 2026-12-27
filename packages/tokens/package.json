@@ -1,6 +1,6 @@
 {
   "name": "@matzarpellon/tokens",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Design tokens for the MatZarpellon design system (DTCG source, CSS output).",
   "license": "MIT",
   "type": "module",
