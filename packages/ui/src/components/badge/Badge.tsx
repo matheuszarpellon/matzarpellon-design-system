@@ -35,7 +35,7 @@ const badgeVariants = tv({
       subtle: "",
       // The soft background of `subtle` with a dashed border in the text color, so the
       // badge stands apart from a filled one by its shape, not only by its color.
-      dashed: "border border-dashed",
+      dashed: "border-(length:--mz-border-width-default) border-dashed",
     },
     size: {
       // No fixed height: the line height of `text-2xs` plus the vertical padding sets it.

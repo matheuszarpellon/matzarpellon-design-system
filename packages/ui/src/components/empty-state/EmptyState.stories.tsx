@@ -55,7 +55,7 @@ export const Dashed: Story = {
   args: { variant: "dashed" },
   play: async ({ canvas }) => {
     const root = canvas.getByTestId("empty");
-    await expect(root).toHaveClass("border", "border-dashed", "border-border-strong");
+    await expect(root).toHaveClass("border-(length:--mz-border-width-default)", "border-dashed", "border-border-strong");
     await expect(getComputedStyle(root).borderTopStyle).toBe("dashed");
   },
 };

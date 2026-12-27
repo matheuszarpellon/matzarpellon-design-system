@@ -18,7 +18,7 @@ import { focusRing } from "../control/focusRing";
 
 const errorSummaryVariants = tv({
   slots: {
-    root: ["flex flex-col gap-3 rounded-md border border-border-danger bg-surface p-4 text-sm text-fg", focusRing],
+    root: ["flex flex-col gap-3 rounded-md border-(length:--mz-border-width-default) border-border-danger bg-surface p-4 text-sm text-fg", focusRing],
     title: "text-base font-semibold text-fg",
     description: "text-fg",
     list: "flex list-disc flex-col gap-1 ps-5 marker:text-danger-text",

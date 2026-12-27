@@ -18,7 +18,7 @@ const emptyStateVariants = tv({
       // No frame: the empty state blends into the area it fills.
       plain: { root: "" },
       // A dashed border marks the area as a placeholder, like an empty list or drop zone.
-      dashed: { root: "border border-dashed border-border-strong" },
+      dashed: { root: "border-(length:--mz-border-width-default) border-dashed border-border-strong" },
     },
   },
   defaultVariants: {

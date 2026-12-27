@@ -39,7 +39,7 @@ const radioVariants = tv({
       card: {
         item: "min-w-0",
         label: [
-          "flex w-full cursor-pointer items-center gap-3 rounded-md border border-border bg-surface p-3 transition-colors",
+          "flex w-full cursor-pointer items-center gap-3 rounded-md border-(length:--mz-border-width-control) border-border bg-surface p-3 transition-colors",
           "not-data-disabled:hover:border-border-hover",
           "has-data-checked:border-primary has-data-checked:bg-primary-subtle has-data-checked:ring-1 has-data-checked:ring-primary",
           "has-data-checked:not-data-disabled:hover:border-primary",
