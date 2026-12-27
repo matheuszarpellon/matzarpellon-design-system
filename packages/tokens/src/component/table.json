@@ -1,0 +1,68 @@
+{
+  "table": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}",
+      "$description": "Corner radius of the Table container (the element that scrolls). Override it to round tables without changing --mz-radius-md, which buttons and form controls also use."
+    },
+    "border-width": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Width of the border around the Table container. 0px by default (no border). Override it, for example with var(--mz-border-width-default), to frame the table."
+    },
+    "border-color": {
+      "$type": "color",
+      "$value": "{color.border.default}",
+      "$description": "Color of the border around the Table container. Only visible when --mz-table-border-width is not 0px."
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" },
+      "$description": "Shadow of the Table container. Transparent by default (no shadow). Override it with any box-shadow."
+    },
+    "header": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.bg.surface}",
+        "$description": "Background of Table.Header (the <thead>), the same surface as the container by default. A background on a header row (className on Table.Row) still paints over it."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.fg.muted}",
+        "$description": "Text color of the cells in Table.Header."
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.medium}",
+        "$description": "Weight of the column headers (Table.HeaderCell in Table.Header). Row headers in the body and footer keep --mz-font-weight-medium."
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{border.width.divider}",
+        "$description": "Width of the line under Table.Header. Defaults to the divider width, like the lines between body rows."
+      },
+      "border-color": {
+        "$type": "color",
+        "$value": "{color.border.default}",
+        "$description": "Color of the line under Table.Header. Override it to make the header line stronger than the row dividers."
+      }
+    },
+    "divider-color": {
+      "$type": "color",
+      "$value": "{color.border.default}",
+      "$description": "Color of the lines between body rows and above Table.Footer. Override it to change the table dividers without changing --mz-color-border-default."
+    },
+    "row": {
+      "selected-bg": {
+        "$type": "color",
+        "$value": "{color.primary.subtle}",
+        "$description": "Background of a selected row (Table.Row with selected). Use an opaque color with stickyFirstColumn, so the cells scrolling under the sticky cell stay hidden."
+      },
+      "dimmed-bg": {
+        "$type": "color",
+        "$value": "{color.bg.muted}",
+        "$description": "Background of a dimmed row (Table.Row with dimmed), for rows that are past or inactive (an expired item). A selected row shows the selected tint instead. Use an opaque color with stickyFirstColumn."
+      }
+    }
+  }
+}
