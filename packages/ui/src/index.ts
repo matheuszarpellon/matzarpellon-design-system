@@ -172,6 +172,7 @@ export {
   type RadioGroupLabelProps,
   type RadioGroupProps,
   type RadioItemProps,
+  type RadioVariant,
 } from "./components/radio/Radio";
 export {
   Select,

@@ -286,3 +286,131 @@ export const FormSubmission: Story = {
     await expect(onSubmit).toHaveBeenLastCalledWith({ plan: "pro" });
   },
 };
+
+const plans = [
+  { value: "free", name: "Free", description: "One project, community support." },
+  { value: "pro", name: "Pro", description: "Unlimited projects and email support." },
+  { value: "team", name: "Team", description: "Shared workspaces and roles." },
+];
+
+/**
+ * `variant="card"` makes each option a bordered card, clickable anywhere. The chosen card
+ * keeps the filled circle, so the choice does not rest on color alone, and gets a primary
+ * border and tint. Keyboard focus rings the whole card.
+ */
+export const Cards: Story = {
+  args: { variant: "card", defaultValue: "pro" },
+  render: (args: RadioGroupProps) => (
+    <Radio.Group {...args} className="max-w-sm">
+      <Radio.GroupLabel>Plan</Radio.GroupLabel>
+      {plans.map((plan) => (
+        <Radio.Item key={plan.value} value={plan.value}>
+          <span className="flex flex-col gap-0.5">
+            <span className="font-medium">{plan.name}</span>
+            <span className="text-fg-muted">{plan.description}</span>
+          </span>
+        </Radio.Item>
+      ))}
+    </Radio.Group>
+  ),
+  play: async ({ args, canvas }) => {
+    const pro = canvas.getByRole("radio", { name: /^Pro/ });
+    const team = canvas.getByRole("radio", { name: /^Team/ });
+    const proCard = pro.closest("label")!;
+    await expect(pro).toBeChecked();
+    await expect(proCard).toHaveClass("has-data-checked:border-primary");
+    await expect(getComputedStyle(proCard).borderTopColor).not.toBe(
+      getComputedStyle(team.closest("label")!).borderTopColor,
+    );
+
+    // A click anywhere on the card, here on its description, chooses the option.
+    await userEvent.click(canvas.getByText("Shared workspaces and roles."));
+    await expect(team).toBeChecked();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("team", expect.anything());
+
+    // Keyboard: the arrow keys move the choice, and the card shows the focus ring.
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(pro).toHaveFocus();
+    await expect(pro).toBeChecked();
+    await expect(getComputedStyle(proCard).outlineStyle).toBe("solid");
+    await expect(getComputedStyle(pro).outlineStyle).toBe("none");
+  },
+};
+
+const backgrounds = [
+  { value: "pink", name: "Pink", color: "var(--mz-color-red-400)" },
+  { value: "yellow", name: "Yellow", color: "var(--mz-color-amber-300)" },
+  { value: "green", name: "Green", color: "var(--mz-color-green-300)" },
+  { value: "blue", name: "Blue", color: "var(--mz-color-blue-300)" },
+];
+
+function BackgroundPicker(args: RadioGroupProps) {
+  const [value, setValue] = useState("auto");
+  const color = backgrounds.find((background) => background.value === value)?.color;
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <Radio.Group
+        {...args}
+        value={value}
+        onValueChange={(next, details) => {
+          setValue(next as string);
+          args.onValueChange?.(next, details);
+        }}
+        className="grid max-w-md grid-cols-2 sm:grid-cols-3"
+      >
+        <Radio.GroupLabel className="col-span-full">Photo background</Radio.GroupLabel>
+        <Radio.Item value="auto">Automatic</Radio.Item>
+        {backgrounds.map((background) => (
+          <Radio.Item key={background.value} value={background.value}>
+            <span
+              aria-hidden="true"
+              data-testid={`swatch-${background.value}`}
+              className="size-5 shrink-0 rounded-full border border-border"
+              style={{ backgroundColor: background.color }}
+            />
+            {background.name}
+          </Radio.Item>
+        ))}
+      </Radio.Group>
+      <div
+        data-testid="preview"
+        aria-hidden="true"
+        className="size-32 rounded-md border border-border bg-muted"
+        style={color ? { backgroundColor: color } : undefined}
+      />
+    </div>
+  );
+}
+
+/**
+ * A color choice with swatches, in a grid of cards beside a preview. The swatch is
+ * decoration (`aria-hidden`): the option is named by its text, and the chosen one is
+ * marked by the filled circle and the border, not only by the swatch color.
+ */
+export const ColorSwatches: Story = {
+  args: { variant: "card", name: "background" },
+  render: (args: RadioGroupProps) => <BackgroundPicker {...args} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("radiogroup", { name: "Photo background" })).toBeInTheDocument();
+    await expect(canvas.getAllByRole("radio")).toHaveLength(5);
+    await expect(canvas.getByRole("radio", { name: "Automatic" })).toBeChecked();
+
+    // A click on the swatch chooses its option.
+    await userEvent.click(canvas.getByTestId("swatch-pink"));
+    await expect(canvas.getByRole("radio", { name: "Pink" })).toBeChecked();
+    await expect(canvas.getByTestId("preview").style.backgroundColor).not.toBe("");
+  },
+};
+
+/** The cards in dark mode, with the semantic tokens' dark values. */
+export const CardsDark: Story = {
+  ...Cards,
+  globals: { theme: "dark" },
+  render: (args: RadioGroupProps) => (
+    <div className="bg-canvas p-4">{Cards.render!(args, {} as never)}</div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    await expect(canvas.getByRole("radio", { name: /^Pro/ })).toBeChecked();
+  },
+};
