@@ -31,6 +31,27 @@ export const primitiveNames = tokenNamesIn("primitive");
 /** Names of the component tokens (`mz-card-border-color`...), read from the DTCG source. */
 export const componentNames = tokenNamesIn("component");
 
+/** `$type` of every component token (`mz-button-shadow` → `shadow`), inherited from its group. */
+export const componentTypes: ReadonlyMap<string, string> = (() => {
+  const dir = fileURLToPath(new URL("../src/component/", import.meta.url));
+  const types = new Map<string, string>();
+  const walk = (node: unknown, path: string[], inherited?: string) => {
+    if (typeof node !== "object" || node === null) return;
+    const own = "$type" in node && typeof node.$type === "string" ? node.$type : inherited;
+    if ("$value" in node) {
+      types.set(["mz", ...path].join("-"), own ?? "");
+      return;
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (!key.startsWith("$")) walk(child, [...path, key], own);
+    }
+  };
+  for (const file of readdirSync(dir, { recursive: true }).map(String)) {
+    if (file.endsWith(".json")) walk(JSON.parse(readFileSync(join(dir, file), "utf8")), []);
+  }
+  return types;
+})();
+
 /** Custom property names declared inside the first `selector { ... }` block of `css`. */
 export function declaredIn(css: string, selector: string): Set<string> {
   const start = css.indexOf(`${selector} {`);

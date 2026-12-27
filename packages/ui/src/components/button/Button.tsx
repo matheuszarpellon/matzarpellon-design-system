@@ -16,6 +16,11 @@ export const buttonVariants = tv({
       "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md whitespace-nowrap select-none",
       // Component token: a host project changes the weight of every button in one place.
       "font-(--mz-button-font-weight)",
+      // Component tokens: shadow at rest and the pressed state (move and shadow). They have
+      // no effect by default. The press is instant (only colors transition), so it is not
+      // motion for prefers-reduced-motion.
+      "shadow-(--mz-button-shadow)",
+      "not-data-disabled:active:translate-(--mz-button-active-translate) not-data-disabled:active:shadow-(--mz-button-active-shadow)",
       "transition-colors",
       focusRing,
       "data-disabled:cursor-not-allowed data-disabled:opacity-50",
@@ -79,7 +84,9 @@ export interface ButtonProps
    * - `danger-outline`: outlined in the danger color, for a destructive action before
    *   its confirmation (the confirmation itself uses `danger`).
    *
-   * The label weight comes from the `--mz-button-font-weight` component token.
+   * The label weight comes from the `--mz-button-font-weight` component token. The
+   * shadow and the pressed state come from `--mz-button-shadow`,
+   * `--mz-button-active-shadow` and `--mz-button-active-translate` (no effect by default).
    * @default "primary"
    */
   variant?: VariantProps<typeof buttonVariants>["variant"];

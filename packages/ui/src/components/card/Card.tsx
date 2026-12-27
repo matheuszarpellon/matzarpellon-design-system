@@ -8,7 +8,12 @@ const cardVariants = tv({
   slots: {
     // The root owns the padding and the gap between parts (see the `padding` variant), so
     // any part can be omitted or reordered without leaving uneven spacing behind.
-    root: "flex flex-col rounded-lg text-fg",
+    root: [
+      "flex flex-col rounded-lg text-fg",
+      // A card rendered as a link (`render={<a href />}`) moves while pressed. The component
+      // token is 0px by default (no movement), and the move is instant, with no transition.
+      "[&[href]]:active:translate-(--mz-card-active-translate)",
+    ],
     header: "flex flex-col gap-1.5",
     title: "text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",
@@ -19,7 +24,11 @@ const cardVariants = tv({
     variant: {
       // The border color is a component token, so a theme can make cards stand out more
       // than the dividers inside them. It defaults to the semantic `border` color.
-      outlined: { root: "border border-(--mz-card-border-color) bg-surface" },
+      // The shadow is a component token too, transparent by default; a card rendered as a
+      // link swaps it for `--mz-card-active-shadow` while pressed.
+      outlined: {
+        root: "border border-(--mz-card-border-color) bg-surface shadow-(--mz-card-shadow) [&[href]]:active:shadow-(--mz-card-active-shadow)",
+      },
       elevated: { root: "bg-surface-raised shadow-md" },
     },
     // The gap grows with the padding, so the spacing between parts stays in proportion.
@@ -45,7 +54,10 @@ type CardPadding = NonNullable<VariantProps<typeof cardVariants>["padding"]>;
 export interface CardRootProps extends PartProps<"div"> {
   /**
    * Visual style. `outlined` draws a border on the surface color; `elevated` lifts the
-   * card with a shadow on the raised surface color.
+   * card with a shadow on the raised surface color. The outlined card has no shadow
+   * unless a theme sets `--mz-card-shadow`; rendered as a link, it can also move and
+   * change its shadow while pressed (`--mz-card-active-translate`,
+   * `--mz-card-active-shadow`).
    * @default "outlined"
    */
   variant?: CardVariant;

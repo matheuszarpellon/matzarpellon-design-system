@@ -4,6 +4,21 @@
       "$type": "color",
       "$value": "{color.border.default}",
       "$description": "Border of the outlined Card. Defaults to the decorative border, so a theme can make cards stand out more than the dividers inside them."
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" },
+      "$description": "Shadow of the outlined Card. Transparent by default (no shadow). The elevated Card keeps --mz-shadow-md."
+    },
+    "active-shadow": {
+      "$type": "shadow",
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" },
+      "$description": "Shadow of an outlined Card rendered as a link (an element with href) while it is pressed (:active). Transparent by default."
+    },
+    "active-translate": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "How far a Card rendered as a link (an element with href) moves right and down while it is pressed (:active), on both axes. 0px by default (no movement)."
     }
   }
 }

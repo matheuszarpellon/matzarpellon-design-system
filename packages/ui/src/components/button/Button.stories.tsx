@@ -74,6 +74,20 @@ O peso vem do token de componente \`--mz-button-font-weight\` (padrão: \`medium
 \`\`\`
 
 Evite \`className="font-semibold"\` em cada botão: funciona, mas espalha a decisão pelo projeto.
+
+**Sombra e estado pressionado**
+
+Por padrão o botão não tem sombra nem muda ao ser apertado. Três tokens de componente mudam isso em todos os botões (incluindo o \`IconButton\` e o \`Link\` com cara de botão): \`--mz-button-shadow\` (sombra em repouso), \`--mz-button-active-shadow\` (sombra enquanto é apertado) e \`--mz-button-active-translate\` (quanto ele desce para a direita e para baixo enquanto é apertado). Por exemplo, um botão que "afunda":
+
+\`\`\`css
+:root {
+  --mz-button-shadow: 4px 4px 0 var(--mz-color-fg-default);
+  --mz-button-active-shadow: 1px 1px 0 var(--mz-color-fg-default);
+  --mz-button-active-translate: 2px;
+}
+\`\`\`
+
+Como a sombra usa uma cor, declare-a nos seletores de cada modo (veja o guia de tema). O movimento é instantâneo, sem transição, então não é animação para quem pede \`prefers-reduced-motion\`. Um botão desabilitado ou carregando não se mexe.
 `,
       },
     },
@@ -225,6 +239,41 @@ export const OutlineKeyboard: Story = {
     await expect(getComputedStyle(deleteButton).outlineStyle).toBe("solid");
     await userEvent.keyboard(" ");
     await expect(args.onClick).toHaveBeenCalledTimes(2);
+  },
+};
+
+/**
+ * `--mz-button-shadow`, `--mz-button-active-shadow` and `--mz-button-active-translate`
+ * give every button a shadow and a pressed state. Here a wrapper sets a hard offset shadow
+ * that shrinks while the button is pressed; by default there is no shadow.
+ */
+export const ShadowTokens: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-4 p-2">
+      <Button {...args}>No shadow</Button>
+      <div
+        className="contents"
+        style={
+          {
+            "--mz-button-shadow": "4px 4px 0 var(--mz-color-fg-default)",
+            "--mz-button-active-shadow": "1px 1px 0 var(--mz-color-fg-default)",
+            "--mz-button-active-translate": "2px",
+          } as CSSProperties
+        }
+      >
+        <Button {...args}>Hard shadow</Button>
+        <Button {...args} disabled>
+          Disabled
+        </Button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const style = (name: string) => getComputedStyle(canvas.getByRole("button", { name }));
+    // Transparent by default: the shadow resolves to a zero-size transparent one.
+    await expect(style("No shadow").boxShadow).toMatch(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px/);
+    await expect(style("Hard shadow").boxShadow).toContain("4px 4px 0px 0px");
+    await expect(style("Hard shadow").translate).toBe("none");
   },
 };
 
