@@ -64,6 +64,19 @@
     "3xl": { "$value": "1.5rem" },
     "full": { "$value": "9999px" }
   },
+  "focus": {
+    "ring": {
+      "$type": "dimension",
+      "width": {
+        "$value": "2px",
+        "$description": "Width of the keyboard focus ring shared by every focusable component. Grow it with thicker borders, so the ring stays visible next to them."
+      },
+      "offset": {
+        "$value": "2px",
+        "$description": "Gap between a focused component and its focus ring."
+      }
+    }
+  },
   "shadow": {
     "$type": "shadow",
     "sm": {
