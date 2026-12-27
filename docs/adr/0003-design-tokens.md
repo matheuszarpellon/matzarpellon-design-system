@@ -1,6 +1,6 @@
 # 0003. Design tokens: JSON DTCG, três camadas, prefixo `--mz-`
 
-- Status: Aceito, ampliado por [0025](0025-component-tokens.md)
+- Status: Aceito, ampliado por [0025](0025-component-tokens.md) e [0029](0029-accent-colors.md)
 - Data: 2026-12-26
 
 ## Contexto

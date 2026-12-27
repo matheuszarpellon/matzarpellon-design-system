@@ -25,6 +25,8 @@ const NON_TEXT = 3; // WCAG 1.4.11 — UI components and focus indicators
 
 const surfaces = ["bg-canvas", "bg-surface", "bg-surface-raised"];
 const statuses = ["primary", "danger", "success", "warning", "info"];
+/** The extra brand colors (ADR 0029): every pair of a status applies to them too. */
+const accents = ["accent", "accent-2", "accent-3"];
 const fills = ["neutral", ...statuses];
 
 /** [foreground, background, minimum ratio] using token names without the `mz-color-` prefix. */
@@ -36,7 +38,7 @@ const pairs: Array<[string, string, number]> = [
     ["border-hover", bg, NON_TEXT],
     ["border-danger", bg, NON_TEXT],
     ["border-focus", bg, NON_TEXT],
-    ...statuses.map((s): [string, string, number] => [`${s}-text`, bg, TEXT]),
+    ...[...statuses, ...accents].map((s): [string, string, number] => [`${s}-text`, bg, TEXT]),
   ]),
   ["fg-default", "bg-muted", TEXT],
   // Graphic fills (Progress bars and segments) sit on the bg-muted track or on a surface.
@@ -44,7 +46,7 @@ const pairs: Array<[string, string, number]> = [
     fills.map((fill): [string, string, number] => [`fill-${fill}`, bg, NON_TEXT]),
   ),
   ["fg-inverse", "bg-inverse", TEXT],
-  ...statuses.flatMap((s): Array<[string, string, number]> => [
+  ...[...statuses, ...accents].flatMap((s): Array<[string, string, number]> => [
     [`${s}-fg`, `${s}-default`, TEXT],
     [`${s}-fg`, `${s}-hover`, TEXT],
     [`${s}-text`, `${s}-subtle`, TEXT],
@@ -56,7 +58,7 @@ const pairs: Array<[string, string, number]> = [
  * Badge: every tone × variant pair, as `[text, background]`. Listed on its own so the
  * Badge contrast requirement stays tested even if the generic pairs above change.
  */
-const badgeStatusTones = ["info", "success", "warning", "danger"];
+const badgeStatusTones = ["primary", "info", "success", "warning", "danger", ...accents];
 const badgePairs: Array<[string, string, string, number]> = [
   ["neutral solid", "fg-inverse", "bg-inverse", TEXT],
   ["neutral subtle", "fg-default", "bg-muted", TEXT],
@@ -84,6 +86,21 @@ const buttonPairs: Array<[string, string, string, number]> = buttonOutlineTones.
   ],
 );
 
+/**
+ * ToggleGroup pressed items, per `tone`: `*-text` on `*-subtle` (and as the chip border on
+ * a surface), and the `inverse` tone, `fg-inverse` on `bg-inverse` with a `bg-inverse`
+ * chip border on the surface.
+ */
+const toggleTones = ["primary", ...accents];
+const togglePairs: Array<[string, string, string, number]> = [
+  ...toggleTones.flatMap((tone): Array<[string, string, string, number]> => [
+    [`${tone} pressed text`, `${tone}-text`, `${tone}-subtle`, TEXT],
+    ...surfaces.map((bg): [string, string, string, number] => [`${tone} chip border`, `${tone}-text`, bg, NON_TEXT]),
+  ]),
+  ["inverse pressed text", "fg-inverse", "bg-inverse", TEXT],
+  ...surfaces.map((bg): [string, string, string, number] => ["inverse chip border", "bg-inverse", bg, NON_TEXT]),
+];
+
 describe.each(["light", "dark"] as const)("%s mode contrast (WCAG 2.2 AA)", (mode) => {
   const color = (name: string) => {
     const value = tokens[mode][`mz-color-${name}`];
@@ -100,6 +117,10 @@ describe.each(["light", "dark"] as const)("%s mode contrast (WCAG 2.2 AA)", (mod
   });
 
   it.each(buttonPairs)("button %s: %s on %s ≥ %d:1", (_button, fg, bg, min) => {
+    expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(min);
+  });
+
+  it.each(togglePairs)("toggle group %s: %s on %s ≥ %d:1", (_toggle, fg, bg, min) => {
     expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(min);
   });
 });

@@ -65,6 +65,32 @@ As cores precisam de seletores por modo porque o MatZarpellon redefine os tokens
 
 Se trocar a fonte, carregue o arquivo dela no projeto (por exemplo com `@font-face` ou pelo framework).
 
+## Cores de destaque
+
+Além da `primary` e das cores de estado, o tema pode declarar até três **cores de destaque** da marca: `accent`, `accent-2` e `accent-3` ([ADR 0029](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0029-accent-colors.md)). Cada uma tem as mesmas cinco folhas das cores de estado (`default`, `hover`, `fg`, `subtle` e `text`) e aparece nas variantes `accent*` do `Button` (e do `IconButton` e do `Link` com cara de botão), nos tons `accent*` do `Badge` e na prop `tone` do `ToggleGroup`. O tema padrão traz violeta, verde-azulado e rosa, só para as variantes funcionarem sem tema.
+
+Use-as quando a marca separa ações por cor (por exemplo, "Pedir" numa cor e "Limpar busca" em outra), não para estados: aviso, erro e sucesso continuam em `warning`, `danger` e `success`. O texto sobre a cor (`fg`) pode ser escuro:
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-color-accent-default: #d4ff3a;
+  --mz-color-accent-hover: #c2f01f;
+  --mz-color-accent-fg: #1a1a1a;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --mz-color-accent-default: #d4ff3a;
+    --mz-color-accent-hover: #c2f01f;
+    --mz-color-accent-fg: #1a1a1a;
+  }
+}
+```
+
+Defina também `subtle` e `text` se usar o `Badge` suave ou o `ToggleGroup` com o tom, e confira os pares nos dois modos: `fg` sobre `default` e `hover`, `text` sobre `subtle` e sobre as superfícies.
+
 ## Tokens de componente
 
 Alguns componentes têm um token próprio, para o tema mudar só aquele componente sem mexer no token semântico que ele usa. Por padrão, cada um aponta para um token semântico ou, quando acrescenta um efeito que o componente não tinha (sombra, deslocamento), tem um valor neutro (sombra transparente, `0px`). Nada muda enquanto o tema não o sobrescreve.

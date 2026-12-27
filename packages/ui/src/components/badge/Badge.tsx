@@ -3,12 +3,13 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { alertTones } from "../alert/alertTones";
 
 /**
- * The badge tones: a neutral one plus the four statuses of Alert (and Toast), taken from
- * the same list so a status has the same name and color everywhere.
+ * The badge tones: a neutral one, the primary color, the four statuses of Alert (and
+ * Toast), taken from the same list so a status has the same name and color everywhere,
+ * and the theme's three extra brand colors (ADR 0029).
  */
-export const badgeTones = ["neutral", ...alertTones] as const;
+export const badgeTones = ["neutral", "primary", ...alertTones, "accent", "accent-2", "accent-3"] as const;
 
-/** A feedback tone: `neutral` or one of the statuses. */
+/** A tone: `neutral`, `primary`, one of the statuses or one of the brand accents. */
 export type BadgeTone = (typeof badgeTones)[number];
 
 const badgeVariants = tv({
@@ -20,10 +21,14 @@ const badgeVariants = tv({
   variants: {
     tone: {
       neutral: "",
+      primary: "",
       info: "",
       success: "",
       warning: "",
       danger: "",
+      accent: "",
+      "accent-2": "",
+      "accent-3": "",
     } satisfies Record<BadgeTone, string>,
     variant: {
       solid: "",
@@ -46,6 +51,8 @@ const badgeVariants = tv({
   compoundVariants: [
     { tone: "neutral", variant: "solid", class: "bg-inverse text-fg-inverse" },
     { tone: "neutral", variant: "subtle", class: "bg-muted text-fg" },
+    { tone: "primary", variant: "solid", class: "bg-primary text-primary-fg" },
+    { tone: "primary", variant: "subtle", class: "bg-primary-subtle text-primary-text" },
     { tone: "info", variant: "solid", class: "bg-info text-info-fg" },
     { tone: "info", variant: "subtle", class: "bg-info-subtle text-info-text" },
     { tone: "success", variant: "solid", class: "bg-success text-success-fg" },
@@ -54,6 +61,12 @@ const badgeVariants = tv({
     { tone: "warning", variant: "subtle", class: "bg-warning-subtle text-warning-text" },
     { tone: "danger", variant: "solid", class: "bg-danger text-danger-fg" },
     { tone: "danger", variant: "subtle", class: "bg-danger-subtle text-danger-text" },
+    { tone: "accent", variant: "solid", class: "bg-accent text-accent-fg" },
+    { tone: "accent", variant: "subtle", class: "bg-accent-subtle text-accent-text" },
+    { tone: "accent-2", variant: "solid", class: "bg-accent-2 text-accent-2-fg" },
+    { tone: "accent-2", variant: "subtle", class: "bg-accent-2-subtle text-accent-2-text" },
+    { tone: "accent-3", variant: "solid", class: "bg-accent-3 text-accent-3-fg" },
+    { tone: "accent-3", variant: "subtle", class: "bg-accent-3-subtle text-accent-3-text" },
   ],
   defaultVariants: {
     tone: "neutral",
@@ -69,6 +82,8 @@ export interface BadgeProps
   /**
    * Meaning conveyed by the color. Color alone is not announced by screen readers, so
    * the text must carry the meaning too (for example "Failed", not just a red dot).
+   * `primary` and the brand accents (`accent`, `accent-2`, `accent-3`) mark a category
+   * or a highlight in the theme's colors rather than a status.
    * @default "neutral"
    */
   tone?: BadgeTone;

@@ -11,6 +11,9 @@ const buttonVariants = [
   "danger",
   "primary-outline",
   "danger-outline",
+  "accent",
+  "accent-2",
+  "accent-3",
 ] as const satisfies LinkProps["buttonVariant"][];
 const sizes = ["sm", "md", "touch", "lg", "xl"] as const satisfies LinkProps["size"][];
 
