@@ -41,47 +41,55 @@ export const buttonVariants = tv({
     spinner: "absolute inset-0 flex items-center justify-center",
   },
   variants: {
+    // Rendered as a link (`render={<a href />}`), each variant keeps its text color on hover,
+    // so a page rule such as `a:hover { color: … }` does not repaint it. Only with `href`: a
+    // `<button>` is not matched by those rules, and its hover stays as it was. The rule repeats
+    // the color at rest, so it changes nothing when disabled. A `className` that changes the
+    // text color passes the same `[&[href]]:hover:text-…` too, which replaces this one. Written
+    // out in full (not built from a helper), so Tailwind finds every class.
     variant: {
       // The filled variants get a border only when a theme sets --mz-button-filled-border-width.
-      primary: { root: `${filledBorder} bg-primary text-primary-fg not-data-disabled:hover:bg-primary-hover` },
+      primary: { root: `${filledBorder} bg-primary text-primary-fg [&[href]]:hover:text-primary-fg not-data-disabled:hover:bg-primary-hover` },
       secondary: {
-        root: "border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg not-data-disabled:hover:bg-[color:var(--mz-button-secondary-hover-bg,var(--mz-color-bg-muted))]",
+        root: "border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg [&[href]]:hover:text-fg not-data-disabled:hover:bg-[color:var(--mz-button-secondary-hover-bg,var(--mz-color-bg-muted))]",
       },
       ghost: {
-        root: "bg-transparent text-fg not-data-disabled:hover:bg-[color:var(--mz-button-ghost-hover-bg,var(--mz-color-bg-muted))]",
+        root: "bg-transparent text-fg [&[href]]:hover:text-fg not-data-disabled:hover:bg-[color:var(--mz-button-ghost-hover-bg,var(--mz-color-bg-muted))]",
       },
-      danger: { root: `${filledBorder} bg-danger text-danger-fg not-data-disabled:hover:bg-danger-hover` },
+      danger: { root: `${filledBorder} bg-danger text-danger-fg [&[href]]:hover:text-danger-fg not-data-disabled:hover:bg-danger-hover` },
       // Outlined in the status color. Border and text use the `*-text` token, which passes
       // 4.5:1 on every surface in both modes (so the border passes 3:1 too), and the hover
       // tints the fill with `*-subtle`, where the `*-text` color still passes 4.5:1.
       "primary-outline": {
-        root: "border-(length:--mz-border-width-control) border-primary-text bg-surface text-primary-text not-data-disabled:hover:bg-[color:var(--mz-button-primary-outline-hover-bg,var(--mz-color-primary-subtle))]",
+        root: "border-(length:--mz-border-width-control) border-primary-text bg-surface text-primary-text [&[href]]:hover:text-primary-text not-data-disabled:hover:bg-[color:var(--mz-button-primary-outline-hover-bg,var(--mz-color-primary-subtle))]",
       },
       "danger-outline": {
-        root: "border-(length:--mz-border-width-control) border-danger-text bg-surface text-danger-text not-data-disabled:hover:bg-[color:var(--mz-button-danger-outline-hover-bg,var(--mz-color-danger-subtle))]",
+        root: "border-(length:--mz-border-width-control) border-danger-text bg-surface text-danger-text [&[href]]:hover:text-danger-text not-data-disabled:hover:bg-[color:var(--mz-button-danger-outline-hover-bg,var(--mz-color-danger-subtle))]",
       },
       // The theme's extra brand colors (ADR 0029), filled like `primary`.
-      accent: { root: `${filledBorder} bg-accent text-accent-fg not-data-disabled:hover:bg-accent-hover` },
-      "accent-2": { root: `${filledBorder} bg-accent-2 text-accent-2-fg not-data-disabled:hover:bg-accent-2-hover` },
-      "accent-3": { root: `${filledBorder} bg-accent-3 text-accent-3-fg not-data-disabled:hover:bg-accent-3-hover` },
+      accent: { root: `${filledBorder} bg-accent text-accent-fg [&[href]]:hover:text-accent-fg not-data-disabled:hover:bg-accent-hover` },
+      "accent-2": { root: `${filledBorder} bg-accent-2 text-accent-2-fg [&[href]]:hover:text-accent-2-fg not-data-disabled:hover:bg-accent-2-hover` },
+      "accent-3": { root: `${filledBorder} bg-accent-3 text-accent-3-fg [&[href]]:hover:text-accent-3-fg not-data-disabled:hover:bg-accent-3-hover` },
       // An underlined text button ("Cancel", "Clear selection"): the height of its size (so the
       // touch target stays), but no fill, border nor shadow, and no padding by default.
       link: {
         root: [
-          "bg-transparent text-[color:var(--mz-button-link-color,var(--mz-color-primary-text))] underline underline-offset-2",
+          "bg-transparent text-[color:var(--mz-button-link-color,var(--mz-color-primary-text))] underline underline-offset-[var(--mz-button-link-underline-offset,2px)]",
+          "[&[href]]:hover:text-[color:var(--mz-button-link-color,var(--mz-color-primary-text))]",
           "font-[weight:var(--mz-button-link-font-weight,var(--mz-button-font-weight))]",
           "not-data-disabled:hover:decoration-(length:--mz-button-link-hover-decoration-thickness)",
         ],
       },
     },
-    // Each size reads its optional tokens (height, padding, label size, radius and shadow at
-    // rest), falling back to the spacing scale, the semantic size and the global button tokens.
+    // Each size reads its optional tokens (height, padding, label size, line height, radius and
+    // shadow at rest), falling back to the spacing scale, the semantic size and the global button
+    // tokens.
     // Written out in full, so Tailwind finds every class.
     size: {
       sm: {
         root: [
           "h-[var(--mz-button-height-sm,--spacing(8))] px-[var(--mz-button-padding-x-sm,--spacing(3))]",
-          "text-[length:var(--mz-button-font-size-sm,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+          "text-[length:var(--mz-button-font-size-sm,var(--mz-font-size-sm))] leading-[var(--mz-button-line-height-sm,var(--mz-font-line-height-sm))]",
           "rounded-[var(--mz-button-radius-sm,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-sm,var(--mz-button-shadow))]",
           "[&_svg]:size-4",
         ],
@@ -90,7 +98,7 @@ export const buttonVariants = tv({
       md: {
         root: [
           "h-[var(--mz-button-height-md,--spacing(10))] px-[var(--mz-button-padding-x-md,--spacing(4))]",
-          "text-[length:var(--mz-button-font-size-md,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+          "text-[length:var(--mz-button-font-size-md,var(--mz-font-size-sm))] leading-[var(--mz-button-line-height-md,var(--mz-font-line-height-sm))]",
           "rounded-[var(--mz-button-radius-md,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-md,var(--mz-button-shadow))]",
           "[&_svg]:size-4",
         ],
@@ -100,7 +108,7 @@ export const buttonVariants = tv({
       touch: {
         root: [
           "h-[var(--mz-button-height-touch,--spacing(11))] px-[var(--mz-button-padding-x-touch,--spacing(4))]",
-          "text-[length:var(--mz-button-font-size-touch,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)",
+          "text-[length:var(--mz-button-font-size-touch,var(--mz-font-size-sm))] leading-[var(--mz-button-line-height-touch,var(--mz-font-line-height-sm))]",
           "rounded-[var(--mz-button-radius-touch,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-touch,var(--mz-button-shadow))]",
           "[&_svg]:size-4",
         ],
@@ -109,7 +117,7 @@ export const buttonVariants = tv({
       lg: {
         root: [
           "h-[var(--mz-button-height-lg,--spacing(12))] px-[var(--mz-button-padding-x-lg,--spacing(6))]",
-          "text-[length:var(--mz-button-font-size-lg,var(--mz-font-size-base))] leading-(--mz-font-line-height-base)",
+          "text-[length:var(--mz-button-font-size-lg,var(--mz-font-size-base))] leading-[var(--mz-button-line-height-lg,var(--mz-font-line-height-base))]",
           "rounded-[var(--mz-button-radius-lg,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-lg,var(--mz-button-shadow))]",
           "[&_svg]:size-5",
         ],
@@ -118,7 +126,7 @@ export const buttonVariants = tv({
       xl: {
         root: [
           "h-[var(--mz-button-height-xl,--spacing(13))] px-[var(--mz-button-padding-x-xl,--spacing(7))]",
-          "text-[length:var(--mz-button-font-size-xl,var(--mz-font-size-base))] leading-(--mz-font-line-height-base)",
+          "text-[length:var(--mz-button-font-size-xl,var(--mz-font-size-base))] leading-[var(--mz-button-line-height-xl,var(--mz-font-line-height-base))]",
           "rounded-[var(--mz-button-radius-xl,var(--mz-button-radius))] shadow-[shadow:var(--mz-button-shadow-xl,var(--mz-button-shadow))]",
           "[&_svg]:size-5",
         ],
@@ -151,7 +159,12 @@ export const buttonVariants = tv({
     {
       variant: "link",
       surface: "inverse",
-      class: { root: "text-[color:var(--mz-button-inverse-link-color,var(--mz-color-fg-inverse))]" },
+      class: {
+        root: [
+          "text-[color:var(--mz-button-inverse-link-color,var(--mz-color-fg-inverse))]",
+          "[&[href]]:hover:text-[color:var(--mz-button-inverse-link-color,var(--mz-color-fg-inverse))]",
+        ],
+      },
     },
   ],
   defaultVariants: {
@@ -194,8 +207,8 @@ export interface ButtonProps
   /**
    * Height, padding, text and icon size: `sm` 32px, `md` 40px, `touch` 44px (the same as
    * `md`, at the minimum touch target height), `lg` 48px and `xl` 52px. A theme maps each
-   * size to its own height, padding, label size, radius and shadow with the
-   * `--mz-button-{height,padding-x,font-size,radius,shadow}-<size>` tokens.
+   * size to its own height, padding, label size, line height, radius and shadow with the
+   * `--mz-button-{height,padding-x,font-size,line-height,radius,shadow}-<size>` tokens.
    * @default "md"
    */
   size?: VariantProps<typeof buttonVariants>["size"];

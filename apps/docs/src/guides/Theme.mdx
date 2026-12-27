@@ -338,7 +338,8 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-badge-xs-font-weight` | `var(--mz-font-weight-semibold)` | Peso do texto do `Badge` `xs`, um passo acima dos outros tamanhos para o texto de 11px continuar legível. |
 | `--mz-button-height-<tamanho>` | `sm` 2rem, `md` 2.5rem, `touch` 2.75rem, `lg` 3rem, `xl` 3.25rem | Altura de cada tamanho do `Button` e do `Link` com cara de botão, e o lado do `IconButton`. |
 | `--mz-button-padding-x-<tamanho>` | `sm` 0.75rem, `md` e `touch` 1rem, `lg` 1.5rem, `xl` 1.75rem | Padding lateral de cada tamanho. |
-| `--mz-button-font-size-<tamanho>` | `var(--mz-font-size-sm)` até `touch`, `var(--mz-font-size-base)` em `lg` e `xl` | Tamanho do texto de cada tamanho. A altura de linha continua a do tamanho semântico. |
+| `--mz-button-font-size-<tamanho>` | `var(--mz-font-size-sm)` até `touch`, `var(--mz-font-size-base)` em `lg` e `xl` | Tamanho do texto de cada tamanho. |
+| `--mz-button-line-height-<tamanho>` | `var(--mz-font-line-height-sm)` até `touch`, `var(--mz-font-line-height-base)` em `lg` e `xl` | Entrelinha do texto de cada tamanho, uma proporção do tamanho do texto (por exemplo `1.2`). Não muda a altura do botão, só a posição do texto. |
 | `--mz-button-radius-<tamanho>` | `var(--mz-button-radius)` | Raio de um tamanho só, por exemplo os botões grandes mais arredondados. |
 | `--mz-button-shadow-<tamanho>` | `var(--mz-button-shadow)` | Sombra em repouso de um tamanho só. Defina `none` para um tamanho sem sombra. |
 | `--mz-button-filled-border-color` | `var(--mz-color-border-strong)` | Cor da borda das variantes cheias, vista quando `--mz-button-filled-border-width` tem espessura. |
@@ -348,6 +349,7 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-button-danger-outline-hover-bg` | `var(--mz-color-danger-subtle)` | Fundo do `danger-outline` no hover. |
 | `--mz-button-link-color` | `var(--mz-color-primary-text)` | Texto da variante `link`. |
 | `--mz-button-link-font-weight` | `var(--mz-button-font-weight)` | Peso do texto da variante `link`. |
+| `--mz-button-link-underline-offset` | `2px` | Distância entre o texto e o sublinhado da variante `link`. |
 | `--mz-button-inverse-border-color` | `var(--mz-color-fg-inverse)` | Borda dos botões com `surface="inverse"`. |
 | `--mz-button-inverse-link-color` | `var(--mz-color-fg-inverse)` | Texto da variante `link` com `surface="inverse"`. |
 | `--mz-card-radius-lg` | `var(--mz-card-radius)` | Raio do `Card` com `size="lg"`, por exemplo um card em destaque mais arredondado. |

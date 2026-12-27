@@ -57,7 +57,7 @@ const paginationVariants = tv({
   slots: {
     list: "flex flex-wrap items-center gap-1",
     page: "tabular-nums",
-    current: "bg-primary-subtle text-primary-text not-data-disabled:hover:bg-primary-subtle",
+    current: "bg-primary-subtle text-primary-text [&[href]]:hover:text-primary-text not-data-disabled:hover:bg-primary-subtle",
     ellipsis: "inline-flex items-center justify-center text-sm text-fg-muted select-none",
   },
   variants: {

@@ -90,6 +90,10 @@ export const Links: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Page 2" })).toHaveAttribute("href", "#page-2");
     await expect(canvas.getByRole("link", { name: "Page 5" })).toHaveAttribute("aria-current", "page");
+    // On hover, a link keeps its text color: the current page its primary text, the others the ghost one.
+    await expect(canvas.getByRole("link", { name: "Page 5" })).toHaveClass("[&[href]]:hover:text-primary-text");
+    await expect(canvas.getByRole("link", { name: "Page 5" })).not.toHaveClass("[&[href]]:hover:text-fg");
+    await expect(canvas.getByRole("link", { name: "Page 2" })).toHaveClass("[&[href]]:hover:text-fg");
     const next = canvas.getByText("Next").closest("a")!;
     await expect(next).not.toHaveAttribute("href");
     await expect(next).toHaveAttribute("aria-disabled", "true");

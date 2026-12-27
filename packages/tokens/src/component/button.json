@@ -152,7 +152,35 @@
         "$value": "{font.size.base}",
         "$extensions": { "com.matzarpellon": { "optional": true } }
       },
-      "$description": "Label size of each button size. Optional: not declared in tokens.css, the button falls back to the semantic size in $value. The line height stays the one of that semantic size."
+      "$description": "Label size of each button size. Optional: not declared in tokens.css, the button falls back to the semantic size in $value. The line height comes from --mz-button-line-height-<size>, or else from that semantic size."
+    },
+    "line-height": {
+      "sm": {
+        "$type": "number",
+        "$value": "{font.line-height.sm}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "md": {
+        "$type": "number",
+        "$value": "{font.line-height.sm}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "touch": {
+        "$type": "number",
+        "$value": "{font.line-height.sm}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "lg": {
+        "$type": "number",
+        "$value": "{font.line-height.base}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "xl": {
+        "$type": "number",
+        "$value": "{font.line-height.base}",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "$description": "Line height of the label of each button size, as a ratio to its label size (for example 1.2). Optional: not declared in tokens.css, the button falls back to the line height of the semantic text step (font.line-height.sm up to touch, font.line-height.base for lg and xl), read on the button itself."
     },
     "radius-sm": {
       "$type": "dimension",
@@ -224,6 +252,12 @@
       "$type": "fontWeight",
       "$value": "{button.font-weight}",
       "$description": "Label weight of the link variant. Optional: not declared in tokens.css, the button falls back to --mz-button-font-weight.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "link-underline-offset": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "Distance between the text and the underline of the link variant. Optional: not declared in tokens.css, the button falls back to 2px (Tailwind's underline-offset-2).",
       "$extensions": { "com.matzarpellon": { "optional": true } }
     },
     "link-padding-x": {
