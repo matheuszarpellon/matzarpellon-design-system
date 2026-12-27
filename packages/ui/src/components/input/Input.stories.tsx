@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Mail, Scale, Search } from "lucide-react";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Button } from "../button/Button";
 import { Field } from "../field/Field";
@@ -475,5 +475,222 @@ export const DateRangePair: Story = {
     await expect(start.parentElement!.getBoundingClientRect().right).toBeLessThanOrEqual(
       end.parentElement!.getBoundingClientRect().left,
     );
+  },
+};
+
+/**
+ * Com tema de anel mais grosso, o campo de data segue `--mz-focus-ring-width` e
+ * `--mz-focus-ring-offset`, como os outros controles.
+ */
+export const DateFieldFocusRingTokens: Story = {
+  render: (args: InputProps) => (
+    <Field.Root
+      className="w-56"
+      style={{ "--mz-focus-ring-width": "3px", "--mz-focus-ring-offset": "3px" } as CSSProperties}
+    >
+      <Field.Label>Promotion start</Field.Label>
+      <Input {...args} type="date" name="start" defaultValue="2026-12-21" />
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText<HTMLInputElement>("Promotion start");
+    input.focus();
+    const box = getComputedStyle(input.parentElement!);
+    await expect(box.outlineStyle).toBe("solid");
+    await expect(box.outlineWidth).toBe("3px");
+    await expect(box.outlineOffset).toBe("3px");
+  },
+};
+
+function ClearableDate(args: InputProps) {
+  const [end, setEnd] = useState("2026-12-31");
+  return (
+    <div className="flex w-64 flex-col gap-4">
+      <Field.Root>
+        <Field.Label>Promotion end</Field.Label>
+        <Input
+          {...args}
+          type="date"
+          name="end"
+          value={end}
+          onValueChange={(value, details) => {
+            setEnd(value);
+            args.onValueChange?.(value, details);
+          }}
+          clearable
+          clearLabel={
+            <>
+              Clear<span className="sr-only"> promotion end</span>
+            </>
+          }
+        />
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>Banner start</Field.Label>
+        <Input type="date" name="bannerStart" defaultValue="2026-12-21" clearable />
+      </Field.Root>
+    </div>
+  );
+}
+
+/**
+ * `clearable` mostra um botão que esvazia uma data opcional. No iPhone, o seletor de data
+ * não tem como apagar a data escolhida. O botão só aparece com valor, chama
+ * `onValueChange` com `""` (controlado ou não) e devolve o foco ao campo, já que ele
+ * some. O texto vem de `clearLabel`; para distinguir os campos no leitor de tela, ponha o
+ * nome do campo num `sr-only`.
+ */
+export const ClearableDateField: Story = {
+  render: (args: InputProps) => <ClearableDate {...args} />,
+  play: async ({ args, canvas }) => {
+    // Controlled: the parent empties its state through `onValueChange`.
+    const end = canvas.getByLabelText<HTMLInputElement>("Promotion end");
+    await userEvent.click(canvas.getByRole("button", { name: "Clear promotion end" }));
+    await expect(end.value).toBe("");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("", expect.anything());
+    await expect(end).toHaveFocus();
+    await expect(canvas.queryByRole("button", { name: "Clear promotion end" })).not.toBeInTheDocument();
+
+    // Uncontrolled, from the keyboard: Tab reaches the button after the field, Enter clears.
+    const start = canvas.getByLabelText<HTMLInputElement>("Banner start");
+    const clear = canvas.getByRole("button", { name: "Clear" });
+    start.focus();
+    await userEvent.tab();
+    await expect(clear).toHaveFocus();
+    await expect(getComputedStyle(clear).outlineStyle).toBe("solid");
+    await userEvent.keyboard("{Enter}");
+    await expect(start.value).toBe("");
+    await expect(start).toHaveFocus();
+    await expect(canvas.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+  },
+};
+
+/** Sem valor, desabilitado ou só leitura, o campo não mostra o botão de limpar. */
+export const ClearableHidden: Story = {
+  render: () => (
+    <div className="flex w-64 flex-col gap-4">
+      <Field.Root>
+        <Field.Label>Empty</Field.Label>
+        <Input type="date" name="empty" clearable />
+      </Field.Root>
+      <Field.Root disabled>
+        <Field.Label>Disabled</Field.Label>
+        <Input type="date" name="disabled" defaultValue="2026-12-21" clearable />
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>Read only</Field.Label>
+        <Input type="date" name="readOnly" defaultValue="2026-12-21" readOnly clearable />
+      </Field.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+  },
+};
+
+function PriceCell(props: InputProps) {
+  const currencyId = useId();
+  return (
+    <Field.Root className="w-60">
+      <Field.Label>Price</Field.Label>
+      <Input
+        {...props}
+        name="price"
+        placeholder="0,00"
+        inputMode="decimal"
+        aria-describedby={currencyId}
+        adornmentVariant="cell"
+        startAdornment={<span id={currencyId}>R$</span>}
+      />
+    </Field.Root>
+  );
+}
+
+/**
+ * `adornmentVariant="cell"`: o adorno vira uma célula na borda da caixa, com fundo
+ * `--mz-control-adornment-cell-bg`, peso `--mz-control-adornment-cell-font-weight` e uma
+ * borda da espessura e da cor da caixa separando-o do valor (a cor acompanha o hover e o
+ * erro).
+ */
+export const CellAdornment: Story = {
+  render: (args) => <PriceCell {...args} />,
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "Price" });
+    const box = input.parentElement!;
+    const cell = canvas.getByText("R$").parentElement!;
+    const boxRect = box.getBoundingClientRect();
+    const cellRect = cell.getBoundingClientRect();
+    const border = Number.parseFloat(getComputedStyle(box).borderLeftWidth);
+    // The cell reaches the start edge and the full height inside the border.
+    await expect(cellRect.left).toBeCloseTo(boxRect.left + border, 0);
+    await expect(cellRect.height).toBeCloseTo(boxRect.height - 2 * border, 0);
+    await expect(getComputedStyle(cell).borderRightWidth).toBe(getComputedStyle(box).borderLeftWidth);
+    await expect(getComputedStyle(cell).backgroundColor).not.toBe(getComputedStyle(box).backgroundColor);
+    await userEvent.click(canvas.getByText("R$"));
+    await expect(input).toHaveFocus();
+  },
+};
+
+/**
+ * Um tema muda a forma dos campos pelos tokens `--mz-control-*`, sem `className`: raio,
+ * altura, espaçamento lateral, tamanho e peso do texto e cor do adorno. Aqui, os valores
+ * da Capivara Cósmica (raio de 12px, 48px de altura, 14px de lado, texto de 16px em
+ * negrito e a lupa na cor do texto). Para crescer em telas maiores, o tema redefine a
+ * altura numa media query. A altura e o tamanho do texto valem para um `size` escolhido.
+ */
+export const ThemedControl: Story = {
+  render: (args) => (
+    <div
+      className="w-72"
+      style={
+        {
+          "--mz-control-radius": "var(--mz-radius-xl)",
+          "--mz-control-height-md": "3rem",
+          "--mz-control-padding-x-md": "0.875rem",
+          "--mz-control-font-size-md": "var(--mz-font-size-base)",
+          "--mz-control-font-weight": "var(--mz-font-weight-bold)",
+          "--mz-control-adornment-color": "var(--mz-color-fg-default)",
+          "--mz-border-width-control": "3px",
+        } as CSSProperties
+      }
+    >
+      <Field.Root>
+        <Field.Label>Search</Field.Label>
+        <Input {...args} size="md" name="query" type="search" placeholder="Search…" startAdornment={<Search />} />
+      </Field.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search" });
+    const box = getComputedStyle(input.parentElement!);
+    await expect(box.borderTopLeftRadius).toBe("12px");
+    await expect(box.height).toBe("48px");
+    await expect(box.paddingLeft).toBe("14px");
+    await expect(box.fontSize).toBe("16px");
+    await expect(box.fontWeight).toBe("700");
+    await expect(getComputedStyle(input.previousElementSibling!).color).toBe(box.color);
+  },
+};
+
+/**
+ * Sem tema, os tokens dão os valores de antes: `rounded-md`, `h-10`, `px-3`, `text-sm` e o
+ * peso do texto em volta (`--mz-control-font-weight` é `inherit`).
+ */
+export const DefaultControlTokens: Story = {
+  render: (args) => (
+    <Field.Root className="w-72 font-semibold">
+      <Field.Label>Email</Field.Label>
+      <Input {...args} size="md" />
+    </Field.Root>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "Email" });
+    const box = getComputedStyle(input.parentElement!);
+    await expect(box.borderTopLeftRadius).toBe("6px");
+    await expect(box.height).toBe("40px");
+    await expect(box.paddingLeft).toBe("12px");
+    await expect(box.fontSize).toBe("14px");
+    await expect(box.lineHeight).toBe("20px");
+    await expect(box.fontWeight).toBe("600");
   },
 };

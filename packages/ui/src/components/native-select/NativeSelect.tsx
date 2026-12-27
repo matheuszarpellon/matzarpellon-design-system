@@ -14,9 +14,9 @@ import { useFieldContext } from "../field/FieldContext";
  */
 const nativeSelectVariants = tv({
   slots: {
-    root: "relative inline-flex w-full items-center rounded-md",
+    root: "relative inline-flex w-full items-center rounded-(--mz-control-radius)",
     select: [
-      "size-full min-w-0 cursor-pointer appearance-none truncate rounded-[inherit] bg-transparent text-inherit outline-none",
+      "size-full min-w-0 cursor-pointer truncate rounded-[inherit] bg-transparent text-inherit outline-none",
       "disabled:cursor-not-allowed",
       // The open list is drawn by the browser, which follows the `color-scheme` the theme sets
       // (dark scrollbars and picker in dark mode). The options also take the control's surface
@@ -24,19 +24,37 @@ const nativeSelectVariants = tv({
       "[&_optgroup]:bg-surface [&_optgroup]:text-fg [&_option]:bg-surface [&_option]:text-fg",
     ],
     icon: [
-      "pointer-events-none absolute flex items-center text-fg-muted",
+      "pointer-events-none absolute flex items-center text-(--mz-control-adornment-color)",
       "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     ],
   },
   variants: {
     size: {
-      sm: { select: "ps-2.5 pe-8", icon: "end-2.5" },
-      md: { select: "ps-3 pe-9", icon: "end-3" },
-      lg: { select: "ps-4 pe-11", icon: "end-4 [&_svg]:size-5" },
+      sm: { select: "ps-(--mz-control-padding-x-sm)", icon: "end-(--mz-control-padding-x-sm)" },
+      md: { select: "ps-(--mz-control-padding-x-md)", icon: "end-(--mz-control-padding-x-md)" },
+      lg: { select: "ps-(--mz-control-padding-x-lg)", icon: "end-(--mz-control-padding-x-lg) [&_svg]:size-5" },
+    },
+    /**
+     * `false`: the browser's arrow is hidden (`appearance-none`) and the icon is drawn at the
+     * end, with room for it (padding, icon and gap). `true`: the browser draws its own arrow.
+     */
+    nativeArrow: {
+      false: { select: "appearance-none" },
+      true: {},
     },
   },
+  compoundVariants: [
+    // Padding + icon (1rem, 1.25rem in lg) + gap, as the Input's end adornment.
+    { size: "sm", nativeArrow: false, class: { select: "pe-[calc(var(--mz-control-padding-x-sm)+--spacing(5.5))]" } },
+    { size: "md", nativeArrow: false, class: { select: "pe-[calc(var(--mz-control-padding-x-md)+--spacing(6))]" } },
+    { size: "lg", nativeArrow: false, class: { select: "pe-[calc(var(--mz-control-padding-x-lg)+--spacing(7))]" } },
+    { size: "sm", nativeArrow: true, class: { select: "pe-(--mz-control-padding-x-sm)" } },
+    { size: "md", nativeArrow: true, class: { select: "pe-(--mz-control-padding-x-md)" } },
+    { size: "lg", nativeArrow: true, class: { select: "pe-(--mz-control-padding-x-lg)" } },
+  ],
   defaultVariants: {
     size: "md",
+    nativeArrow: false,
   },
 });
 
@@ -65,6 +83,12 @@ export interface NativeSelectProps
    * @default <ChevronDown />
    */
   icon?: ReactNode;
+  /**
+   * Whether the browser draws its own arrow, as in a plain `<select>`, instead of `icon`.
+   * The arrow then looks as the system draws it, and `icon` is ignored.
+   * @default false
+   */
+  nativeArrow?: boolean;
   /** Extra classes for the visible control box, merged with the variant classes (consumer wins on conflicts). */
   className?: string;
 }
@@ -86,12 +110,13 @@ export function NativeSelect({
   size,
   required,
   icon = <ChevronDown />,
+  nativeArrow = false,
   className,
   children,
   ...props
 }: NativeSelectProps) {
   const field = useFieldContext();
-  const styles = nativeSelectVariants({ size });
+  const styles = nativeSelectVariants({ size, nativeArrow });
 
   return (
     <BaseInput
@@ -106,9 +131,11 @@ export function NativeSelect({
           data-invalid={state.valid === false ? "" : undefined}
         >
           <select {...(selectProps as ComponentProps<"select">)}>{children}</select>
-          <span aria-hidden="true" className={styles.icon()}>
-            {icon}
-          </span>
+          {!nativeArrow && (
+            <span aria-hidden="true" className={styles.icon()}>
+              {icon}
+            </span>
+          )}
         </div>
       )}
     />

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Button } from "../button/Button";
 import { Field } from "../field/Field";
@@ -418,5 +418,129 @@ export const CardsDark: Story = {
   play: async ({ canvas }) => {
     await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     await expect(canvas.getByRole("radio", { name: /^Pro/ })).toBeChecked();
+  },
+};
+
+/**
+ * Com bordas grossas, o tema engrossa e afasta o anel de foco (`--mz-focus-ring-width` e
+ * `--mz-focus-ring-offset`), e o cartão segue os tokens como os outros controles.
+ */
+export const CardsFocusRingTokens: Story = {
+  args: { variant: "card", defaultValue: "pro" },
+  render: (args: RadioGroupProps) => (
+    <div style={{ "--mz-focus-ring-width": "3px", "--mz-focus-ring-offset": "3px" } as CSSProperties}>
+      <PlanCards {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const pro = canvas.getByRole("radio", { name: /^Pro/ });
+    await userEvent.tab();
+    await expect(pro).toHaveFocus();
+    const card = getComputedStyle(pro.closest("label")!);
+    await expect(card.outlineStyle).toBe("solid");
+    await expect(card.outlineWidth).toBe("3px");
+    await expect(card.outlineOffset).toBe("3px");
+  },
+};
+
+const photoBackgrounds = [
+  { value: "white", name: "White", color: "var(--mz-color-bg-surface)" },
+  { value: "sand", name: "Sand", color: "var(--mz-color-amber-300)" },
+  { value: "pink", name: "Pink", color: "var(--mz-color-red-300)" },
+  { value: "blue", name: "Blue", color: "var(--mz-color-blue-300)" },
+];
+
+function BackgroundPills(args: RadioGroupProps) {
+  return (
+    <Radio.Group {...args} className="max-w-md">
+      <Radio.GroupLabel>Photo background</Radio.GroupLabel>
+      {photoBackgrounds.map((background) => (
+        <Radio.Item key={background.value} value={background.value}>
+          <span
+            aria-hidden="true"
+            data-testid={`pill-swatch-${background.value}`}
+            className="size-4 shrink-0 rounded-full border border-border-strong"
+            style={{ backgroundColor: background.color }}
+          />
+          {background.name}
+        </Radio.Item>
+      ))}
+    </Radio.Group>
+  );
+}
+
+/**
+ * `variant="pill"`: cada opção é uma pílula sem a bolinha do rádio, numa linha que quebra.
+ * A escolhida fica preenchida com `--mz-radio-pill-checked-bg` e o texto em
+ * `--mz-radio-pill-checked-fg` (por padrão, a cor primária). A bolinha continua sendo o
+ * rádio focável, escondida: Tab entra no grupo, as setas trocam a escolha e o anel de foco
+ * contorna a pílula inteira.
+ */
+export const Pills: Story = {
+  args: { variant: "pill", name: "background", defaultValue: "white" },
+  render: (args: RadioGroupProps) => <BackgroundPills {...args} />,
+  play: async ({ args, canvas }) => {
+    const white = canvas.getByRole("radio", { name: "White" });
+    const sand = canvas.getByRole("radio", { name: "Sand" });
+    const whitePill = white.closest("label")!;
+    const sandPill = sand.closest("label")!;
+    await expect(white).toBeChecked();
+    // No visible circle: the radio is visually hidden, and the pill is the target.
+    await expect(white).toHaveClass("sr-only");
+    await expect(getComputedStyle(whitePill).borderTopLeftRadius).not.toBe("0px");
+    await expect(getComputedStyle(whitePill).backgroundColor).not.toBe(getComputedStyle(sandPill).backgroundColor);
+
+    // A click on the swatch chooses its option.
+    await userEvent.click(canvas.getByTestId("pill-swatch-pink"));
+    await expect(canvas.getByRole("radio", { name: "Pink" })).toBeChecked();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("pink", expect.anything());
+
+    // Keyboard: the arrow keys move the choice, and the pill shows the focus ring.
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(sand).toHaveFocus();
+    await expect(sand).toBeChecked();
+    await expect(getComputedStyle(sandPill).outlineStyle).toBe("solid");
+  },
+};
+
+/**
+ * Um tema muda o preenchimento da pílula escolhida só pelos tokens, por exemplo tinta com
+ * letra clara (`--mz-color-fg-default` e `--mz-color-bg-surface`), nos dois modos.
+ */
+export const PillsThemed: Story = {
+  args: { variant: "pill", name: "background", defaultValue: "sand" },
+  render: (args: RadioGroupProps) => (
+    <div
+      style={
+        {
+          "--mz-radio-pill-checked-bg": "var(--mz-color-fg-default)",
+          "--mz-radio-pill-checked-fg": "var(--mz-color-bg-surface)",
+          "--mz-border-width-control": "3px",
+        } as CSSProperties
+      }
+    >
+      <BackgroundPills {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const sandPill = canvas.getByRole("radio", { name: "Sand" }).closest("label")!;
+    const fg = getComputedStyle(canvas.getByRole("radiogroup")).color;
+    await expect(getComputedStyle(sandPill).backgroundColor).toBe(fg);
+    await expect(getComputedStyle(sandPill).borderTopWidth).toBe("3px");
+  },
+};
+
+/** As pílulas no modo escuro, com os valores escuros dos tokens semânticos. */
+export const PillsDark: Story = {
+  args: { variant: "pill", name: "background", defaultValue: "sand" },
+  globals: { theme: "dark" },
+  render: (args: RadioGroupProps) => (
+    <div className="bg-canvas p-4">
+      <BackgroundPills {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    await expect(canvas.getByRole("radio", { name: "Sand" })).toBeChecked();
   },
 };

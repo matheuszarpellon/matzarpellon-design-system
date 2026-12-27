@@ -15,6 +15,8 @@ import { focusRing } from "./focusRing";
 export const controlVariants = tv({
   base: [
     "border-(length:--mz-border-width-control) border-border-strong bg-surface text-fg transition-colors",
+    // `inherit` by default, so the value keeps the weight of the surrounding text.
+    "font-(--mz-control-font-weight)",
     // Checked boxes (Checkbox, Switch) keep their own border on hover.
     "not-data-disabled:not-data-readonly:not-data-invalid:not-data-checked:not-data-indeterminate:hover:border-border-hover",
     focusRing,
@@ -24,11 +26,15 @@ export const controlVariants = tv({
     "data-disabled:cursor-not-allowed data-disabled:opacity-50",
   ],
   variants: {
-    /** Heights match the Button sizes so controls and buttons line up in a row. */
+    /**
+     * Heights match the Button sizes so controls and buttons line up in a row. Height and
+     * text size come from the `--mz-control-*` tokens (by default `h-8`/`h-10`/`h-12` and
+     * `text-sm`/`text-sm`/`text-base`); the line height is the one of the text step.
+     */
     size: {
-      sm: "h-8 text-sm",
-      md: "h-10 text-sm",
-      lg: "h-12 text-base",
+      sm: "h-(--mz-control-height-sm) text-(length:--mz-control-font-size-sm) leading-(--mz-font-line-height-sm)",
+      md: "h-(--mz-control-height-md) text-(length:--mz-control-font-size-md) leading-(--mz-font-line-height-sm)",
+      lg: "h-(--mz-control-height-lg) text-(length:--mz-control-font-size-lg) leading-(--mz-font-line-height-base)",
     },
   },
 });

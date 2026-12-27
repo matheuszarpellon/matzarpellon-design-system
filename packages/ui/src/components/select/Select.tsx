@@ -19,12 +19,12 @@ const selectVariants = tv({
   extend: overlayList,
   slots: {
     trigger: [
-      "inline-flex w-full cursor-pointer items-center justify-between rounded-md text-left",
+      "inline-flex w-full cursor-pointer items-center justify-between rounded-(--mz-control-radius) text-left",
       "data-disabled:pointer-events-none",
     ],
     value: "min-w-0 flex-1 truncate data-placeholder:text-fg-muted",
     icon: [
-      "flex shrink-0 items-center text-fg-muted",
+      "flex shrink-0 items-center text-(--mz-control-adornment-color)",
       "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
       // The chevron turns while the list is open (the turn is motion, so it respects the user's preference).
       "transition-transform duration-(--mz-motion-duration-fast) ease-enter in-data-popup-open:rotate-180 motion-reduce:transition-none",
@@ -46,9 +46,9 @@ const selectVariants = tv({
   },
   variants: {
     size: {
-      sm: { trigger: "gap-1.5 px-2.5" },
-      md: { trigger: "gap-2 px-3" },
-      lg: { trigger: "gap-2 px-4", icon: "[&_svg]:size-5" },
+      sm: { trigger: "gap-1.5 px-(--mz-control-padding-x-sm)" },
+      md: { trigger: "gap-2 px-(--mz-control-padding-x-md)" },
+      lg: { trigger: "gap-2 px-(--mz-control-padding-x-lg)", icon: "[&_svg]:size-5" },
     },
     variant: {
       default: {},

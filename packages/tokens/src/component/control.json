@@ -1,0 +1,50 @@
+{
+  "control": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}",
+      "$description": "Corner radius of the text controls: Input, Textarea, NativeSelect, the Select trigger and the Combobox input. Override it to round the fields without changing --mz-radius-md, which other components also use."
+    },
+    "height": {
+      "$type": "dimension",
+      "$description": "Height of Input, NativeSelect, the Select trigger and the Combobox input per size, the same as the Button sizes. A theme can change it inside a media query to grow the fields on larger screens.",
+      "sm": { "$value": "calc({spacing.base} * 8)" },
+      "md": { "$value": "calc({spacing.base} * 10)" },
+      "lg": { "$value": "calc({spacing.base} * 12)" }
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$description": "Inline padding of the text controls per size (Input, Textarea, NativeSelect, the Select trigger and the Combobox input).",
+      "sm": { "$value": "calc({spacing.base} * 2.5)" },
+      "md": { "$value": "calc({spacing.base} * 3)" },
+      "lg": { "$value": "calc({spacing.base} * 4)" }
+    },
+    "font-size": {
+      "$type": "dimension",
+      "$description": "Text size of the text controls per size. The line height stays the one of the text step (sm for sm and md, base for lg).",
+      "sm": { "$value": "{font.size.sm}" },
+      "md": { "$value": "{font.size.sm}" },
+      "lg": { "$value": "{font.size.base}" }
+    },
+    "font-weight": {
+      "$type": "fontWeight",
+      "$value": "inherit",
+      "$description": "Text weight of the controls' value. By default (inherit) the value takes the weight of the surrounding text, as before. Override it with a weight, for example var(--mz-font-weight-semibold)."
+    },
+    "adornment-color": {
+      "$type": "color",
+      "$value": "{color.fg.muted}",
+      "$description": "Color of the Input and Combobox adornments (icons and text such as \"R$\") and of the Select and NativeSelect chevron."
+    },
+    "adornment-cell-bg": {
+      "$type": "color",
+      "$value": "{color.bg.muted}",
+      "$description": "Background of an Input adornment shown as a cell (adornmentVariant=\"cell\"), a block separated from the value by a border."
+    },
+    "adornment-cell-font-weight": {
+      "$type": "fontWeight",
+      "$value": "{font.weight.medium}",
+      "$description": "Text weight of an Input adornment shown as a cell (adornmentVariant=\"cell\")."
+    }
+  }
+}
