@@ -65,6 +65,21 @@ As cores precisam de seletores por modo porque o MatZarpellon redefine os tokens
 
 Se trocar a fonte, carregue o arquivo dela no projeto (por exemplo com `@font-face` ou pelo framework).
 
+### Fonte de título
+
+Os títulos dos componentes (`Dialog`, `AlertDialog`, `Drawer`, `Card`, `Popover`, `Alert`, `Toast`) usam `--mz-font-family-display`, que por padrão é a fonte de corpo. Para dar aos títulos uma fonte própria, sobrescreva esse token:
+
+```css
+:root {
+  --mz-font-family-sans: "Nunito", system-ui, sans-serif;
+  --mz-font-family-display: "Jersey 10", var(--mz-font-family-sans);
+  /* A fonte de título tem um peso só: sem isso o navegador inventa um negrito falso. */
+  font-synthesis-weight: none;
+}
+```
+
+Os títulos usam peso `semibold` ou `medium`. Se a fonte de título só tiver um peso (comum em fontes decorativas), o navegador engrossa as letras para imitar o peso pedido, e o resultado fica borrado. A propriedade `font-synthesis-weight: none` desliga esse negrito falso; no `:root`, ela vale para a página toda, o que é seguro quando a fonte de corpo tem todos os pesos usados. Se a fonte de corpo também não tiver, aplique a propriedade só aos títulos.
+
 ## Tokens de componente
 
 Alguns componentes têm um token próprio, para o tema mudar só aquele componente sem mexer no token semântico que ele usa. Por padrão, cada um aponta para um token semântico, então nada muda enquanto o tema não o sobrescreve.

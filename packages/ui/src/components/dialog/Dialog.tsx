@@ -21,7 +21,7 @@ const dialogVariants = tv({
       overlayMotion({ kind: "zoom" }),
     ],
     header: "flex flex-col gap-1.5 pr-8",
-    title: "text-lg font-semibold text-fg",
+    title: "font-display text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",
     footer: "flex flex-wrap items-center justify-end gap-2",
     close: "absolute top-4 right-4",

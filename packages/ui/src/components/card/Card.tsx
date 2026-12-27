@@ -11,7 +11,7 @@ const cardVariants = tv({
     // The radius is a component token, so a theme can round cards on their own.
     root: "flex flex-col rounded-(--mz-card-radius) text-fg",
     header: "flex flex-col gap-1.5",
-    title: "text-lg font-semibold text-fg",
+    title: "font-display text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",
     body: "text-sm",
     footer: "flex flex-wrap items-center justify-end gap-2",

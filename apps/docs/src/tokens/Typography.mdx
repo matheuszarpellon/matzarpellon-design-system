@@ -7,6 +7,10 @@ import { FontFamilyTokens, FontSizeTokens, FontWeightTokens } from "./TokenTable
 
 A fonte padrão é a pilha `system-ui`, sem nenhum arquivo para carregar. Cada projeto troca a fonte pelo token `--mz-font-family-sans` (veja o guia de [Tema](?path=/docs/guias-tema--docs)).
 
+Os títulos dos componentes (`Dialog.Title`, `AlertDialog.Title`, `Drawer.Title`, `Card.Title`, `Popover.Title`, `Alert.Title` e o título do `Toast`) usam a fonte de título, `--mz-font-family-display` (utility `font-display`). Por padrão ela aponta para `--mz-font-family-sans`, então os títulos saem na fonte de corpo até o tema definir uma fonte de título.
+
+Os pesos vão de `regular` (400) a `black` (900). Os componentes usam até `bold`; `extrabold` e `black` existem para o tema apontar pesos como `--mz-button-font-weight` para eles.
+
 A escala tem oito tamanhos, de `2xs` a `3xl`. Cada tamanho já traz a altura de linha: a utility `text-sm` aplica `--mz-font-size-sm` e `--mz-font-line-height-sm` juntos.
 
 O `2xs` (11px) é para etiquetas compactas, como o tamanho `xs` do Badge, e não para texto corrido: abaixo de 12px a leitura de parágrafos fica difícil (ADR 0026).

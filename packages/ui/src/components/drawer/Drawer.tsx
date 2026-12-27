@@ -27,7 +27,7 @@ const drawerVariants = tv({
       "transition-[opacity,translate]",
     ],
     header: "flex flex-col gap-1.5 pr-14 pl-6",
-    title: "text-lg font-semibold text-fg",
+    title: "font-display text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",
     body: "min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 text-sm text-fg",
     footer: "flex flex-wrap items-center justify-end gap-2 px-6",

@@ -19,7 +19,7 @@ const alertDialogVariants = tv({
     ],
     // No close button in the corner, so the header needs no room for one.
     header: "flex flex-col gap-1.5",
-    title: "text-lg font-semibold text-fg",
+    title: "font-display text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",
     footer: "flex flex-wrap items-center justify-end gap-2",
   },

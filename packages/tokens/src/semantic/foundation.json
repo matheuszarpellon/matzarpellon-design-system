@@ -5,6 +5,10 @@
       "sans": {
         "$value": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"]
       },
+      "display": {
+        "$value": "{font.family.sans}",
+        "$description": "Headings of overlays, cards and alerts (Dialog, Card, Alert... titles). Defaults to the body font; a theme points it to a display font."
+      },
       "mono": {
         "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "monospace"]
       }

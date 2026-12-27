@@ -8,7 +8,7 @@ const alertVariants = tv({
     // Any icon library works: every <svg> inside gets the same size.
     icon: "inline-flex shrink-0 items-center [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
     content: "flex min-w-0 flex-1 flex-col gap-1",
-    title: "font-medium",
+    title: "font-display font-medium",
     description: "",
     action: "flex shrink-0 items-center gap-2 self-center",
   },

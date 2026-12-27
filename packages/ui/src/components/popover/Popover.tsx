@@ -22,7 +22,7 @@ const popoverVariants = tv({
       "rounded-lg border border-border bg-surface-raised p-4 text-sm text-fg shadow-md outline-none",
       overlayMotion({ kind: "pop", speed: "fast" }),
     ],
-    title: "text-sm font-semibold text-fg",
+    title: "font-display text-sm font-semibold text-fg",
     description: "text-sm text-fg-muted",
     close: "absolute top-2 right-2",
   },
