@@ -56,6 +56,14 @@
       "fg": { "$value": "{color.white}" },
       "subtle": { "$value": "{color.blue.950}" },
       "text": { "$value": "{color.blue.300}" }
+    },
+    "fill": {
+      "primary": { "$value": "{color.blue.400}" },
+      "neutral": { "$value": "{color.gray.400}" },
+      "info": { "$value": "{color.sky.400}" },
+      "success": { "$value": "{color.green.400}" },
+      "warning": { "$value": "{color.amber.500}" },
+      "danger": { "$value": "{color.red.400}" }
     }
   }
 }

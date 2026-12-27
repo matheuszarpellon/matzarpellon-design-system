@@ -96,6 +96,7 @@ const roleLabels: Record<string, string> = {
   success: "Sucesso",
   warning: "Aviso",
   info: "Informação",
+  fill: "Preenchimentos gráficos",
 };
 
 /** Semantic colors by role. The swatch follows the active mode; both values are listed. */

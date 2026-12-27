@@ -36,7 +36,7 @@ const progressVariants = tv({
     track: "relative w-full overflow-hidden rounded-full bg-muted",
     indicator: [
       // Base UI sets the indicator's width from the value.
-      "h-full rounded-full bg-primary",
+      "h-full rounded-full bg-fill-primary",
       "transition-[width] duration-(--mz-motion-duration-normal) ease-standard motion-reduce:transition-none",
       // Indeterminate: a full bar that pulses. Under reduced motion it stays still, at a
       // lower opacity, so it still reads as "in progress" and not as "complete".
@@ -70,17 +70,16 @@ const progressVariants = tv({
 });
 
 /**
- * Fill of each tone. The `*-text` tokens are used (and `fg-muted` for neutral) because
- * they keep the 3:1 non-text contrast against the `muted` track in both light and dark
- * modes; some `*-default` fills (warning in light, most in dark) do not.
+ * Fill of each tone, from the `fill` tokens: each one keeps the 3:1 non-text contrast
+ * against the `muted` track in both light and dark modes (checked by the tokens tests).
  */
 const toneFill = {
-  primary: "bg-primary-text",
-  neutral: "bg-fg-muted",
-  info: "bg-info-text",
-  success: "bg-success-text",
-  warning: "bg-warning-text",
-  danger: "bg-danger-text",
+  primary: "bg-fill-primary",
+  neutral: "bg-fill-neutral",
+  info: "bg-fill-info",
+  success: "bg-fill-success",
+  warning: "bg-fill-warning",
+  danger: "bg-fill-danger",
 } as const satisfies Record<ProgressTone, string>;
 
 interface ProgressBaseProps
