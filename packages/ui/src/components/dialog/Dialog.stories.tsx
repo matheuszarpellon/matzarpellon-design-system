@@ -8,7 +8,13 @@ import { Select } from "../select/Select";
 import { Toaster } from "../toast/Toast";
 import { createToastManager } from "../toast/toastManager";
 import { reducedMotionDeclarations } from "../../test/reducedMotion";
-import { Dialog, type DialogRootProps, type DialogSize } from "./Dialog";
+import {
+  Dialog,
+  type DialogBreakpoint,
+  type DialogMobileLayout,
+  type DialogRootProps,
+  type DialogSize,
+} from "./Dialog";
 
 const title = "Edit profile";
 const description = "Change the name and email shown on your account.";
@@ -487,5 +493,125 @@ export const WithToast: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(onUndoInDialog).toHaveBeenCalledTimes(1);
     dialogToasts.dismiss();
+  },
+};
+
+/** A phone-sized viewport (414 × 896), from Storybook's built-in viewports. */
+const phoneViewport = { viewport: { value: "mobile2", isRotated: false } };
+
+function ResponsiveDialog({
+  mobile,
+  breakpoint,
+  ...args
+}: DialogRootProps & { mobile: DialogMobileLayout; breakpoint?: DialogBreakpoint }) {
+  return (
+    <Dialog.Root {...args}>
+      <Dialog.Trigger render={<Button>Change highlight</Button>} />
+      <Dialog.Content mobile={mobile} breakpoint={breakpoint}>
+        <Dialog.Header>
+          <Dialog.Title>Change highlight</Dialog.Title>
+          <Dialog.Description>Pick the product shown first on the home page.</Dialog.Description>
+        </Dialog.Header>
+        <p className="text-sm">The same content on every screen size.</p>
+        <Dialog.Footer>
+          <Dialog.Close render={<Button variant="secondary">Cancel</Button>} />
+          <Button>Save</Button>
+        </Dialog.Footer>
+        <Dialog.Close />
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}
+
+/** Waits for the panel to finish its enter transition, then returns its box. */
+async function settledBox(dialog: HTMLElement) {
+  await waitFor(() => expect(dialog).not.toHaveAttribute("data-starting-style"));
+  await waitFor(() => expect(getComputedStyle(dialog).translate).toMatch(/^(none|0px)$/));
+  return dialog.getBoundingClientRect();
+}
+
+/**
+ * `mobile="sheet"` turns the dialog into a bottom sheet on screens narrower than
+ * `breakpoint` (`md` here, on a phone-sized viewport): attached to the bottom edge, full
+ * width, only as tall as its content, sliding up. The content, the focus trap and Escape
+ * are the same as in the centered window.
+ */
+export const MobileSheet: Story = {
+  globals: phoneViewport,
+  render: (args) => <ResponsiveDialog {...args} mobile="sheet" breakpoint="md" />,
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: "Change highlight" });
+    await userEvent.click(trigger);
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    const box = await settledBox(dialog);
+
+    await expect(window.matchMedia("(width < 48rem)").matches).toBe(true);
+    await expect(box.bottom).toBeCloseTo(window.innerHeight, 0);
+    await expect(box.left).toBeCloseTo(0, 0);
+    await expect(box.width).toBeCloseTo(window.innerWidth, 0);
+    await expect(box.top).toBeGreaterThan(0);
+    await expect(getComputedStyle(dialog).borderBottomLeftRadius).toBe("0px");
+    await expect(getComputedStyle(dialog).borderTopLeftRadius).not.toBe("0px");
+
+    // Focus is trapped inside, as in the centered window.
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    await waitFor(() => expect(cancel).toHaveFocus());
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(cancel).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(queryDialog()).toBeNull());
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+/** The sheet slides up from the bottom edge, unless the user prefers reduced motion. */
+export const MobileSheetMotion: Story = {
+  globals: phoneViewport,
+  args: { defaultOpen: true },
+  render: (args) => <ResponsiveDialog {...args} mobile="sheet" breakpoint="md" />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog");
+    await expect(getComputedStyle(dialog).transitionProperty).toContain("translate");
+    await expect(dialog).toHaveClass("max-md:data-starting-style:translate-y-full");
+    await expect(reducedMotionDeclarations(dialog)).toMatchObject({ "transition-property": "none" });
+  },
+};
+
+/** `mobile="fullscreen"` covers the whole viewport below the breakpoint. */
+export const MobileFullscreen: Story = {
+  globals: phoneViewport,
+  args: { defaultOpen: true },
+  render: (args) => <ResponsiveDialog {...args} mobile="fullscreen" breakpoint="md" />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    const box = await settledBox(dialog);
+    await expect(box.top).toBeCloseTo(0, 0);
+    await expect(box.left).toBeCloseTo(0, 0);
+    await expect(box.width).toBeCloseTo(window.innerWidth, 0);
+    await expect(box.height).toBeCloseTo(window.innerHeight, 0);
+    await expect(getComputedStyle(dialog).borderTopLeftRadius).toBe("0px");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(queryDialog()).toBeNull());
+  },
+};
+
+/**
+ * Above the breakpoint (the default `sm` here, on a wide viewport) a sheet or full screen
+ * dialog is the centered window, with the maximum width of its `size`.
+ */
+export const MobileLayoutAboveBreakpoint: Story = {
+  args: { defaultOpen: true },
+  render: (args) => <ResponsiveDialog {...args} mobile="fullscreen" />,
+  play: async () => {
+    const dialog = await screen.findByRole("dialog", { name: "Change highlight" });
+    const box = await settledBox(dialog);
+    await expect(window.matchMedia("(width < 40rem)").matches).toBe(false);
+    await expect(getComputedStyle(dialog).maxWidth).toBe("512px");
+    await expect(box.top).toBeGreaterThan(0);
+    await expect(box.bottom).toBeLessThan(window.innerHeight);
+    await expect(getComputedStyle(dialog).borderBottomLeftRadius).not.toBe("0px");
   },
 };

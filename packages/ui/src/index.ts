@@ -87,11 +87,13 @@ export {
 } from "./components/combobox/Combobox";
 export {
   Dialog,
+  type DialogBreakpoint,
   type DialogCloseProps,
   type DialogContentProps,
   type DialogDescriptionProps,
   type DialogFooterProps,
   type DialogHeaderProps,
+  type DialogMobileLayout,
   type DialogRootProps,
   type DialogSize,
   type DialogTitleProps,
