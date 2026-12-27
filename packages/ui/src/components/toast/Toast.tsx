@@ -19,7 +19,7 @@ const toastVariants = tv({
       // the heights of the toasts in front (`--toast-offset-y`) plus a gap per toast.
       "absolute right-0 bottom-0 w-full",
       "translate-y-[calc(var(--toast-offset-y)*-1-var(--toast-index)*var(--spacing)*3)]",
-      "flex items-start gap-3 rounded-md border border-border p-4 text-sm text-fg shadow-lg",
+      "flex items-start gap-3 rounded-md border-(length:--mz-border-width-default) border-border p-4 text-sm text-fg shadow-lg",
       focusRing,
       // Toasts over the limit stay mounted until the newer ones close, hidden from sight,
       // from the keyboard and from screen readers.
@@ -29,7 +29,7 @@ const toastVariants = tv({
     // Any icon library works: every <svg> inside gets the same size.
     icon: "inline-flex shrink-0 items-center [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
     content: "flex min-w-0 flex-1 flex-col gap-1",
-    title: "font-medium",
+    title: "font-display font-medium",
     description: "",
     action: "mt-2 self-start",
     close: "-mt-1 -mr-1",

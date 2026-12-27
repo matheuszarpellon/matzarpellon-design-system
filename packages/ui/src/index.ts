@@ -87,11 +87,13 @@ export {
 } from "./components/combobox/Combobox";
 export {
   Dialog,
+  type DialogBreakpoint,
   type DialogCloseProps,
   type DialogContentProps,
   type DialogDescriptionProps,
   type DialogFooterProps,
   type DialogHeaderProps,
+  type DialogMobileLayout,
   type DialogRootProps,
   type DialogSize,
   type DialogTitleProps,
@@ -123,6 +125,22 @@ export {
   type DropdownMenuShortcutProps,
   type DropdownMenuTriggerProps,
 } from "./components/dropdown-menu/DropdownMenu";
+export {
+  EmptyState,
+  type EmptyStateActionsProps,
+  type EmptyStateDescriptionProps,
+  type EmptyStateMediaProps,
+  type EmptyStateRootProps,
+  type EmptyStateTitleProps,
+} from "./components/empty-state/EmptyState";
+export {
+  ErrorSummary,
+  type ErrorSummaryDescriptionProps,
+  type ErrorSummaryItemProps,
+  type ErrorSummaryListProps,
+  type ErrorSummaryRootProps,
+  type ErrorSummaryTitleProps,
+} from "./components/error-summary/ErrorSummary";
 export {
   Field,
   type FieldDescriptionProps,
@@ -170,6 +188,7 @@ export {
   type RadioGroupLabelProps,
   type RadioGroupProps,
   type RadioItemProps,
+  type RadioVariant,
 } from "./components/radio/Radio";
 export {
   Select,
@@ -195,6 +214,17 @@ export {
   type SidebarRootProps,
 } from "./components/sidebar/Sidebar";
 export { Skeleton, type SkeletonProps } from "./components/skeleton/Skeleton";
+export {
+  SortableList,
+  type SortableListChangeDetails,
+  type SortableListChangeReason,
+  type SortableListCommitDetails,
+  type SortableListHandleProps,
+  type SortableListItemProps,
+  type SortableListMoveButtonsProps,
+  type SortableListRootProps,
+  type SortableListValue,
+} from "./components/sortable-list/SortableList";
 export { Spinner, type SpinnerProps } from "./components/spinner/Spinner";
 export { Switch, type SwitchProps } from "./components/switch/Switch";
 export {
@@ -230,6 +260,7 @@ export {
 } from "./components/toast/toastManager";
 export {
   ToggleGroup,
+  toggleGroupTones,
   type ToggleGroupItemProps,
   type ToggleGroupRootProps,
 } from "./components/toggle-group/ToggleGroup";

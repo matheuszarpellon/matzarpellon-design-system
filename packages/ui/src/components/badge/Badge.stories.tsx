@@ -5,7 +5,7 @@ import { expect } from "storybook/test";
 import { Table } from "../table/Table";
 import { Badge, badgeTones, type BadgeProps } from "./Badge";
 
-const variants = ["solid", "subtle"] as const satisfies BadgeProps["variant"][];
+const variants = ["solid", "subtle", "dashed"] as const satisfies BadgeProps["variant"][];
 const sizes = ["xs", "sm", "md"] as const satisfies BadgeProps["size"][];
 
 const meta = {
@@ -105,6 +105,73 @@ export const ExtraSmall: Story = {
   },
 };
 
+/**
+ * `dashed`: the soft background of `subtle` with a dashed border in the text color, for a
+ * state that should stand apart from a filled badge by its shape too (for example, "No
+ * photo" or "Hidden"). It keeps the height of the other variants in every size.
+ */
+export const Dashed: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-3">
+      {sizes.map((size) => (
+        <div key={size} className="flex items-center gap-3">
+          <Badge {...args} size={size} variant="subtle">
+            Subtle {size}
+          </Badge>
+          <Badge {...args} size={size} variant="dashed">
+            No photo {size}
+          </Badge>
+          <Badge {...args} size={size} variant="dashed" tone="warning">
+            Hidden {size}
+          </Badge>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const size of sizes) {
+      const subtle = canvas.getByText(`Subtle ${size}`);
+      const dashed = canvas.getByText(`No photo ${size}`);
+      const style = getComputedStyle(dashed);
+      await expect(style.borderTopStyle).toBe("dashed");
+      await expect(style.borderTopColor).toBe(style.color);
+      await expect(style.backgroundColor).toBe(getComputedStyle(subtle).backgroundColor);
+      await expect(dashed.getBoundingClientRect().height).toBeCloseTo(subtle.getBoundingClientRect().height, 1);
+    }
+  },
+};
+
+/**
+ * `truncate` keeps the badge on one line and ends the text with an ellipsis when it does
+ * not fit, here a long label over a narrow photo. The whole text stays in the DOM, so
+ * screen readers (and `getByText`) still get all of it.
+ */
+export const Truncate: Story = {
+  render: (args) => (
+    <div className="flex w-40 flex-col items-start gap-2 rounded-lg bg-muted p-2" data-testid="photo">
+      <Badge {...args} tone="accent" variant="solid" size="xs" truncate data-testid="badge">
+        Limited edition: Cosmic Capybara spring collection
+      </Badge>
+      <Badge {...args} truncate>
+        Short
+      </Badge>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const text = canvas.getByText("Limited edition: Cosmic Capybara spring collection");
+    const badge = canvas.getByTestId("badge");
+    const photo = canvas.getByTestId("photo");
+    await expect(badge).toHaveTextContent("Limited edition: Cosmic Capybara spring collection");
+    // One line, no wider than the container, and the text overflows behind an ellipsis.
+    await expect(badge.getBoundingClientRect().width).toBeLessThanOrEqual(photo.clientWidth);
+    await expect(getComputedStyle(text).textOverflow).toBe("ellipsis");
+    await expect(getComputedStyle(text).whiteSpace).toBe("nowrap");
+    await expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+    // A short text fits and is not cut.
+    const short = canvas.getByText("Short");
+    await expect(short.scrollWidth).toBeLessThanOrEqual(short.clientWidth);
+  },
+};
 
 /** Every tone in every variant and size, to compare them side by side in light and dark mode. */
 export const AllCombinations: Story = {

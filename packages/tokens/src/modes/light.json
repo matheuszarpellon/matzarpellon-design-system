@@ -57,6 +57,27 @@
       "subtle": { "$value": "{color.blue.50}" },
       "text": { "$value": "{color.blue.700}" }
     },
+    "accent": {
+      "default": { "$value": "{color.violet.600}", "$description": "First extra brand color (ADR 0029): filled Button, solid Badge. A theme sets its own; the pairs below must pass WCAG AA." },
+      "hover": { "$value": "{color.violet.700}" },
+      "fg": { "$value": "{color.white}", "$description": "Text on accent.default / accent.hover." },
+      "subtle": { "$value": "{color.violet.50}", "$description": "Soft fill: subtle Badge, pressed ToggleGroup item." },
+      "text": { "$value": "{color.violet.700}", "$description": "Accent-colored text on surfaces and on accent.subtle." }
+    },
+    "accent-2": {
+      "default": { "$value": "{color.teal.700}", "$description": "Second extra brand color (ADR 0029)." },
+      "hover": { "$value": "{color.teal.800}" },
+      "fg": { "$value": "{color.white}" },
+      "subtle": { "$value": "{color.teal.50}" },
+      "text": { "$value": "{color.teal.800}" }
+    },
+    "accent-3": {
+      "default": { "$value": "{color.pink.700}", "$description": "Third extra brand color (ADR 0029)." },
+      "hover": { "$value": "{color.pink.800}" },
+      "fg": { "$value": "{color.white}" },
+      "subtle": { "$value": "{color.pink.50}" },
+      "text": { "$value": "{color.pink.800}" }
+    },
     "fill": {
       "primary": { "$value": "{color.blue.600}", "$description": "Graphic fills (progress bars, chart marks). Each meets 3:1 non-text contrast against bg.muted." },
       "neutral": { "$value": "{color.gray.500}" },

@@ -11,6 +11,9 @@ const variants = [
   "danger",
   "primary-outline",
   "danger-outline",
+  "accent",
+  "accent-2",
+  "accent-3",
 ] as const satisfies IconButtonProps["variant"][];
 const sizes = ["sm", "md", "touch", "lg", "xl"] as const satisfies IconButtonProps["size"][];
 

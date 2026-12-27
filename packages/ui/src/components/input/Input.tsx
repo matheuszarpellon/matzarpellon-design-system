@@ -39,12 +39,37 @@ const inputVariants = tv({
         ],
       },
     },
+    /**
+     * Date and time inputs (`date`, `time`, `datetime-local`, `month`, `week`), set from
+     * `type`. Two fixes:
+     * - Chrome moves focus into the parts of the field (day, month, year and the calendar
+     *   button), and with focus on the calendar button the input does not match
+     *   `:focus-visible`, so the ring would disappear. The box shows the ring whenever
+     *   the input has focus.
+     * - Safari on iOS gives the native field a minimum width of its own, wider than the
+     *   column, so two fields side by side overlap, and centers the date. Without the
+     *   native appearance the field fits its column and the date starts at the start, as
+     *   in the other inputs. Only on iOS (`-webkit-touch-callout`).
+     */
+    temporal: {
+      true: {
+        root: "has-[input:focus]:outline-2 has-[input:focus]:outline-solid has-[input:focus]:outline-offset-2 has-[input:focus]:outline-border-focus",
+        input: [
+          "supports-[-webkit-touch-callout:none]:appearance-none",
+          "[&::-webkit-date-and-time-value]:text-start",
+        ],
+      },
+    },
   },
   defaultVariants: {
     size: "md",
     autoWidth: false,
+    temporal: false,
   },
 });
+
+/** Input types the browser shows as a date or time field. */
+const temporalTypes = new Set(["date", "time", "datetime-local", "month", "week"]);
 
 export interface InputProps
   extends Omit<BaseInput.Props, "className" | "render" | "size">,
@@ -100,6 +125,11 @@ function focusInputOnAdornmentPress(event: MouseEvent<HTMLDivElement>) {
  * The visible box wraps the input and its adornments, so the border, the focus ring
  * and the invalid, disabled and read-only states apply to the whole group. `ref` and
  * native props go to the `<input>` element; `className` goes to the visible box.
+ *
+ * With `type="date"` (or `time`, `datetime-local`, `month`, `week`) it shows the
+ * browser's date field, with two fixes built in: the focus ring stays while focus is on
+ * the calendar button (Chrome), and the field fits its column with the date aligned to
+ * the start (Safari on iOS). The value is the ISO string (`"2026-12-21"`).
  */
 export function Input({
   size,
@@ -112,7 +142,7 @@ export function Input({
   ...props
 }: InputProps) {
   const field = useFieldContext();
-  const styles = inputVariants({ size, autoWidth });
+  const styles = inputVariants({ size, autoWidth, temporal: temporalTypes.has(props.type ?? "") });
 
   return (
     <BaseInput

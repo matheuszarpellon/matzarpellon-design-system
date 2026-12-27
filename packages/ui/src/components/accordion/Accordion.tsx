@@ -9,7 +9,7 @@ import { focusRing } from "../control/focusRing";
 const accordionVariants = tv({
   slots: {
     root: "flex w-full flex-col",
-    item: "border-b border-border",
+    item: "border-b-(length:--mz-border-width-divider) border-border",
     header: "m-0 flex",
     trigger: [
       "flex flex-1 cursor-pointer items-center justify-between gap-4 rounded-sm py-4 text-start",

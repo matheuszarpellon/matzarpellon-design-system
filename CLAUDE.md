@@ -49,7 +49,7 @@ pnpm workspace. Só ESM, build com `tsdown`.
 
 ## Escopo
 
-Os componentes estão listados no [ADR 0015](docs/adr/0015-v1-scope.md) (v1) e nos ADRs [0019](docs/adr/0019-scope-extension.md), [0020](docs/adr/0020-scope-extension-forms-overlays.md), [0021](docs/adr/0021-carousel.md), [0022](docs/adr/0022-table.md), [0023](docs/adr/0023-combobox.md), [0024](docs/adr/0024-scope-extension-native-select-input-adornments-file-input.md) e [0027](docs/adr/0027-scope-extension-app-shell.md) (ampliações). Não adicione componentes fora dessas listas sem o acordo do autor.
+Os componentes estão listados no [ADR 0015](docs/adr/0015-v1-scope.md) (v1) e nos ADRs [0019](docs/adr/0019-scope-extension.md), [0020](docs/adr/0020-scope-extension-forms-overlays.md), [0021](docs/adr/0021-carousel.md), [0022](docs/adr/0022-table.md), [0023](docs/adr/0023-combobox.md), [0024](docs/adr/0024-scope-extension-native-select-input-adornments-file-input.md), [0027](docs/adr/0027-scope-extension-app-shell.md), [0030](docs/adr/0030-scope-extension-empty-state-error-summary.md) e [0031](docs/adr/0031-sortable-list.md) (ampliações). Não adicione componentes fora dessas listas sem o acordo do autor.
 
 ## Agent skills
 

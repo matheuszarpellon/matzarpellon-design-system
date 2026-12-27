@@ -3,12 +3,13 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { alertTones } from "../alert/alertTones";
 
 /**
- * The badge tones: a neutral one plus the four statuses of Alert (and Toast), taken from
- * the same list so a status has the same name and color everywhere.
+ * The badge tones: a neutral one, the primary color, the four statuses of Alert (and
+ * Toast), taken from the same list so a status has the same name and color everywhere,
+ * and the theme's three extra brand colors (ADR 0029).
  */
-export const badgeTones = ["neutral", ...alertTones] as const;
+export const badgeTones = ["neutral", "primary", ...alertTones, "accent", "accent-2", "accent-3"] as const;
 
-/** A feedback tone: `neutral` or one of the statuses. */
+/** A tone: `neutral`, `primary`, one of the statuses or one of the brand accents. */
 export type BadgeTone = (typeof badgeTones)[number];
 
 const badgeVariants = tv({
@@ -20,14 +21,21 @@ const badgeVariants = tv({
   variants: {
     tone: {
       neutral: "",
+      primary: "",
       info: "",
       success: "",
       warning: "",
       danger: "",
+      accent: "",
+      "accent-2": "",
+      "accent-3": "",
     } satisfies Record<BadgeTone, string>,
     variant: {
       solid: "",
       subtle: "",
+      // The soft background of `subtle` with a dashed border in the text color, so the
+      // badge stands apart from a filled one by its shape, not only by its color.
+      dashed: "border-(length:--mz-border-width-default) border-dashed",
     },
     size: {
       // No fixed height: the line height of `text-2xs` plus the vertical padding sets it.
@@ -42,10 +50,19 @@ const badgeVariants = tv({
       true: "items-baseline align-baseline",
       false: "",
     },
+    // Cut to one line with an ellipsis: the badge can shrink down to its container's width
+    // and the text part (see `truncateText`) hides the overflow. The whole text stays in
+    // the DOM, so screen readers still read all of it.
+    truncate: {
+      true: "max-w-full min-w-0 shrink",
+      false: "",
+    },
   },
   compoundVariants: [
     { tone: "neutral", variant: "solid", class: "bg-inverse text-fg-inverse" },
     { tone: "neutral", variant: "subtle", class: "bg-muted text-fg" },
+    { tone: "primary", variant: "solid", class: "bg-primary text-primary-fg" },
+    { tone: "primary", variant: "subtle", class: "bg-primary-subtle text-primary-text" },
     { tone: "info", variant: "solid", class: "bg-info text-info-fg" },
     { tone: "info", variant: "subtle", class: "bg-info-subtle text-info-text" },
     { tone: "success", variant: "solid", class: "bg-success text-success-fg" },
@@ -54,14 +71,38 @@ const badgeVariants = tv({
     { tone: "warning", variant: "subtle", class: "bg-warning-subtle text-warning-text" },
     { tone: "danger", variant: "solid", class: "bg-danger text-danger-fg" },
     { tone: "danger", variant: "subtle", class: "bg-danger-subtle text-danger-text" },
+    { tone: "accent", variant: "solid", class: "bg-accent text-accent-fg" },
+    { tone: "accent", variant: "subtle", class: "bg-accent-subtle text-accent-text" },
+    { tone: "accent-2", variant: "solid", class: "bg-accent-2 text-accent-2-fg" },
+    { tone: "accent-2", variant: "subtle", class: "bg-accent-2-subtle text-accent-2-text" },
+    { tone: "accent-3", variant: "solid", class: "bg-accent-3 text-accent-3-fg" },
+    { tone: "accent-3", variant: "subtle", class: "bg-accent-3-subtle text-accent-3-text" },
+    // Dashed: the `subtle` colors, with the border in the text color (it passes 3:1 against
+    // the soft background, since the text passes 4.5:1).
+    { tone: "neutral", variant: "dashed", class: "border-fg bg-muted text-fg" },
+    { tone: "primary", variant: "dashed", class: "border-primary-text bg-primary-subtle text-primary-text" },
+    { tone: "info", variant: "dashed", class: "border-info-text bg-info-subtle text-info-text" },
+    { tone: "success", variant: "dashed", class: "border-success-text bg-success-subtle text-success-text" },
+    { tone: "warning", variant: "dashed", class: "border-warning-text bg-warning-subtle text-warning-text" },
+    { tone: "danger", variant: "dashed", class: "border-danger-text bg-danger-subtle text-danger-text" },
+    { tone: "accent", variant: "dashed", class: "border-accent-text bg-accent-subtle text-accent-text" },
+    { tone: "accent-2", variant: "dashed", class: "border-accent-2-text bg-accent-2-subtle text-accent-2-text" },
+    { tone: "accent-3", variant: "dashed", class: "border-accent-3-text bg-accent-3-subtle text-accent-3-text" },
+    // The xs badge has no fixed height: 1px less vertical padding keeps the border inside
+    // the same height as the other variants.
+    { variant: "dashed", size: "xs", class: "py-0.5" },
   ],
   defaultVariants: {
     tone: "neutral",
     variant: "subtle",
     size: "md",
     inline: false,
+    truncate: false,
   },
 });
+
+/** Wraps the content of a `truncate` badge, so the ellipsis applies to the text. */
+const truncateText = "min-w-0 truncate";
 
 export interface BadgeProps
   extends Omit<ComponentPropsWithRef<"span">, "className">,
@@ -69,11 +110,15 @@ export interface BadgeProps
   /**
    * Meaning conveyed by the color. Color alone is not announced by screen readers, so
    * the text must carry the meaning too (for example "Failed", not just a red dot).
+   * `primary` and the brand accents (`accent`, `accent-2`, `accent-3`) mark a category
+   * or a highlight in the theme's colors rather than a status.
    * @default "neutral"
    */
   tone?: BadgeTone;
   /**
-   * Visual weight: `solid` fills the badge with the tone color, `subtle` uses a soft background.
+   * Visual weight: `solid` fills the badge with the tone color, `subtle` uses a soft
+   * background, and `dashed` adds a dashed border to the soft background, to set a badge
+   * apart (for example, a missing or hidden state) without relying on color alone.
    * @default "subtle"
    */
   variant?: VariantProps<typeof badgeVariants>["variant"];
@@ -90,6 +135,14 @@ export interface BadgeProps
    * @default false
    */
   inline?: boolean;
+  /**
+   * Keeps the badge on one line and ends the text with an ellipsis when it does not fit
+   * its container (for example, a long label over a photo). The badge shrinks to the
+   * container's width; the whole text stays in the DOM, so screen readers read all of it.
+   * Sighted users only see the cut text, so keep the start of the text meaningful.
+   * @default false
+   */
+  truncate?: boolean;
   /** Extra classes, merged with the variant classes (consumer wins on conflicts). */
   className?: string;
 }
@@ -100,6 +153,10 @@ export interface BadgeProps
  * (a bare number), add visually hidden text (`sr-only`) inside it or nearby: `aria-label`
  * is not allowed on an element without a role.
  */
-export function Badge({ tone, variant, size, inline, className, ...props }: BadgeProps) {
-  return <span className={badgeVariants({ tone, variant, size, inline, className })} {...props} />;
+export function Badge({ tone, variant, size, inline, truncate, className, children, ...props }: BadgeProps) {
+  return (
+    <span className={badgeVariants({ tone, variant, size, inline, truncate, className })} {...props}>
+      {truncate ? <span className={truncateText}>{children}</span> : children}
+    </span>
+  );
 }

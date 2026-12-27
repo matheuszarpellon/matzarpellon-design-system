@@ -19,10 +19,10 @@ const popoverVariants = tv({
     popup: [
       // Never wider than the space Base UI measures next to the trigger.
       "relative flex w-72 max-w-(--available-width) flex-col gap-2",
-      "rounded-lg border border-border bg-surface-raised p-4 text-sm text-fg shadow-md outline-none",
+      "rounded-lg border-(length:--mz-border-width-default) border-border bg-surface-raised p-4 text-sm text-fg shadow-md outline-none",
       overlayMotion({ kind: "pop", speed: "fast" }),
     ],
-    title: "text-sm font-semibold text-fg",
+    title: "font-display text-sm font-semibold text-fg",
     description: "text-sm text-fg-muted",
     close: "absolute top-2 right-2",
   },

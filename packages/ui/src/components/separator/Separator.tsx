@@ -7,9 +7,9 @@ const separatorVariants = tv({
   base: "shrink-0 bg-border",
   variants: {
     orientation: {
-      horizontal: "h-px w-full",
+      horizontal: "h-(--mz-border-width-divider) w-full",
       // `self-stretch` fills the height of a flex row, so the line needs no fixed height.
-      vertical: "w-px self-stretch",
+      vertical: "w-(--mz-border-width-divider) self-stretch",
     },
   },
   defaultVariants: {

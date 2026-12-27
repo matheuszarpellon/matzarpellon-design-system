@@ -8,7 +8,7 @@ import { focusRing } from "../control/focusRing";
 const tabsVariants = tv({
   slots: {
     root: "flex flex-col gap-4",
-    list: "relative flex items-center gap-1 border-b border-border",
+    list: "relative flex items-center gap-1 border-b-(length:--mz-border-width-divider) border-border",
     tab: [
       "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md px-3",
       "text-sm font-medium whitespace-nowrap text-fg-muted select-none transition-colors",

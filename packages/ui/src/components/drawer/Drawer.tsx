@@ -27,7 +27,7 @@ const drawerVariants = tv({
       "transition-[opacity,translate]",
     ],
     header: "flex flex-col gap-1.5 pr-14 pl-6",
-    title: "text-lg font-semibold text-fg",
+    title: "font-display text-lg font-semibold text-fg",
     description: "text-sm text-fg-muted",
     body: "min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 text-sm text-fg",
     footer: "flex flex-wrap items-center justify-end gap-2 px-6",
@@ -37,25 +37,25 @@ const drawerVariants = tv({
     side: {
       left: {
         popup: [
-          "inset-y-0 left-0 h-full w-full border-r",
+          "inset-y-0 left-0 h-full w-full border-r-(length:--mz-border-width-default)",
           "data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
         ],
       },
       right: {
         popup: [
-          "inset-y-0 right-0 h-full w-full border-l",
+          "inset-y-0 right-0 h-full w-full border-l-(length:--mz-border-width-default)",
           "data-starting-style:translate-x-full data-ending-style:translate-x-full",
         ],
       },
       top: {
         popup: [
-          "inset-x-0 top-0 w-full border-b",
+          "inset-x-0 top-0 w-full border-b-(length:--mz-border-width-default)",
           "data-starting-style:-translate-y-full data-ending-style:-translate-y-full",
         ],
       },
       bottom: {
         popup: [
-          "inset-x-0 bottom-0 w-full border-t",
+          "inset-x-0 bottom-0 w-full border-t-(length:--mz-border-width-default)",
           "data-starting-style:translate-y-full data-ending-style:translate-y-full",
         ],
       },

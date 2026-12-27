@@ -5,7 +5,7 @@ import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { createContext, useContext, type ReactNode } from "react";
-import { tv } from "tailwind-variants";
+import { tv, type VariantProps } from "tailwind-variants";
 import { controlVariants } from "../control/controlVariants";
 import { useFieldContext } from "../field/FieldContext";
 
@@ -30,12 +30,41 @@ const radioVariants = tv({
     ],
     indicator: "size-1.5 rounded-full bg-primary-fg",
   },
+  variants: {
+    variant: {
+      default: {},
+      // The whole option is a bordered card. The chosen one keeps its filled circle (so
+      // the state does not rest on color alone), and gets a primary border, a ring and a
+      // tint. The card shows the focus ring instead of the circle.
+      card: {
+        item: "min-w-0",
+        label: [
+          "flex w-full cursor-pointer items-center gap-3 rounded-md border-(length:--mz-border-width-control) border-border bg-surface p-3 transition-colors",
+          "not-data-disabled:hover:border-border-hover",
+          "has-data-checked:border-primary has-data-checked:bg-primary-subtle has-data-checked:ring-1 has-data-checked:ring-primary",
+          "has-data-checked:not-data-disabled:hover:border-primary",
+          "has-focus-visible:outline-2 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-border-focus",
+          "data-disabled:cursor-not-allowed",
+        ],
+        root: "focus-visible:outline-none",
+      },
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
 });
 
 const styles = radioVariants();
 
-/** Lets each option dim its label when the whole group is disabled. */
-const RadioGroupContext = createContext({ disabled: false });
+/** How each option of a `Radio.Group` looks. */
+export type RadioVariant = NonNullable<VariantProps<typeof radioVariants>["variant"]>;
+
+/** Lets each option dim its label when the whole group is disabled, and match its look. */
+const RadioGroupContext = createContext<{ disabled: boolean; variant: RadioVariant }>({
+  disabled: false,
+  variant: "default",
+});
 
 export interface RadioGroupProps<Value = string>
   extends Omit<BaseRadioGroup.Props<Value>, "className"> {
@@ -50,6 +79,15 @@ export interface RadioGroupProps<Value = string>
    * @default false
    */
   disabled?: boolean;
+  /**
+   * How the options look. `default` is a circle with its label. `card` makes the whole
+   * option a bordered card, clickable anywhere, for options with richer content (a color
+   * swatch, a description). The chosen card keeps the filled circle and gets a primary
+   * border and tint, so the choice does not depend on color alone. Lay the cards out with
+   * `className`, for example `grid grid-cols-3`.
+   * @default "default"
+   */
+  variant?: RadioVariant;
   /** Extra classes, merged with the default classes (consumer wins on conflicts). */
   className?: string;
 }
@@ -67,12 +105,13 @@ export interface RadioGroupProps<Value = string>
 function RadioGroup<Value = string>({
   required,
   disabled = false,
+  variant = "default",
   className,
   ...props
 }: RadioGroupProps<Value>) {
   const field = useFieldContext();
   const group = (
-    <RadioGroupContext.Provider value={{ disabled }}>
+    <RadioGroupContext.Provider value={{ disabled, variant }}>
       <BaseFieldset.Root
         render={
           <BaseRadioGroup<Value>
@@ -134,7 +173,8 @@ export interface RadioItemProps<Value = string>
 }
 
 /**
- * One option of a `Radio.Group`, with its label. Clicking the label selects it.
+ * One option of a `Radio.Group`, with its label. Clicking the label selects it (in a
+ * `variant="card"` group, the whole card).
  *
  * `ref`, `className` and native props go to the circle (a `<span role="radio">`).
  */
@@ -145,15 +185,16 @@ function RadioItem<Value = string>({
   ...props
 }: RadioItemProps<Value>) {
   const group = useContext(RadioGroupContext);
+  const variantStyles = radioVariants({ variant: group.variant });
   return (
-    <BaseField.Item disabled={group.disabled || disabled} className={styles.item()}>
-      <BaseField.Label className={styles.label()}>
+    <BaseField.Item disabled={group.disabled || disabled} className={variantStyles.item()}>
+      <BaseField.Label className={variantStyles.label()}>
         <BaseRadio.Root<Value>
           disabled={disabled}
-          className={controlVariants({ className: [styles.root(), className] })}
+          className={controlVariants({ className: [variantStyles.root(), className] })}
           {...props}
         >
-          <BaseRadio.Indicator className={styles.indicator()} />
+          <BaseRadio.Indicator className={variantStyles.indicator()} />
         </BaseRadio.Root>
         {children}
       </BaseField.Label>

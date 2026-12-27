@@ -11,6 +11,9 @@ const variants = [
   "danger",
   "primary-outline",
   "danger-outline",
+  "accent",
+  "accent-2",
+  "accent-3",
 ] as const satisfies ButtonProps["variant"][];
 const sizes = ["sm", "md", "touch", "lg", "xl"] as const satisfies ButtonProps["size"][];
 
@@ -58,6 +61,7 @@ Dispara uma ação. Para navegar, use o \`Link\` com \`variant="button"\`, que a
 - \`danger\`: ação destrutiva, preenchida. Use na confirmação ("Excluir" dentro do AlertDialog).
 - \`primary-outline\`: contorno na cor primária. Use quando uma ação precisa se destacar das \`secondary\` sem competir com a \`primary\` preenchida.
 - \`danger-outline\`: contorno na cor de perigo. Use para a ação destrutiva **antes** da confirmação; a confirmação usa \`danger\`.
+- \`accent\`, \`accent-2\`, \`accent-3\`: preenchidas com as cores de destaque do tema (\`--mz-color-accent-*\`, [ADR 0029](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0029-accent-colors.md)). Use quando a marca separa ações por cor além da primária, por exemplo uma cor para "Pedir" e outra para "Limpar busca". A cor não basta para explicar a ação: o texto do botão precisa dizer o que ele faz.
 
 As variantes de contorno usam o token \`*-text\` na borda e no texto, e o \`*-subtle\` no fundo do hover: os pares passam no contraste WCAG AA nos dois modos, e um tema que troca a cor primária as ajusta sozinho.
 
@@ -74,6 +78,20 @@ O peso vem do token de componente \`--mz-button-font-weight\` (padrão: \`medium
 \`\`\`
 
 Evite \`className="font-semibold"\` em cada botão: funciona, mas espalha a decisão pelo projeto.
+
+**Sombra e estado pressionado**
+
+Por padrão o botão não tem sombra nem muda ao ser apertado. Três tokens de componente mudam isso em todos os botões (incluindo o \`IconButton\` e o \`Link\` com cara de botão): \`--mz-button-shadow\` (sombra em repouso), \`--mz-button-active-shadow\` (sombra enquanto é apertado) e \`--mz-button-active-translate\` (quanto ele desce para a direita e para baixo enquanto é apertado). Por exemplo, um botão que "afunda":
+
+\`\`\`css
+:root {
+  --mz-button-shadow: 4px 4px 0 var(--mz-color-fg-default);
+  --mz-button-active-shadow: 1px 1px 0 var(--mz-color-fg-default);
+  --mz-button-active-translate: 2px;
+}
+\`\`\`
+
+Como a sombra usa uma cor, declare-a nos seletores de cada modo (veja o guia de tema). O movimento é instantâneo, sem transição, então não é animação para quem pede \`prefers-reduced-motion\`. Um botão desabilitado ou carregando não se mexe.
 `,
       },
     },
@@ -191,6 +209,51 @@ export const Outline: Story = {
   },
 };
 
+/**
+ * Filled with the theme's extra brand colors: `bg-accent*` with `text-accent*-fg`, and the
+ * hover uses `*-hover`. The default theme ships violet, teal and pink; a theme sets its own.
+ */
+export const Accent: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-3">
+      <Button {...args} variant="accent">
+        Order
+      </Button>
+      <Button {...args} variant="accent-2">
+        Show more
+      </Button>
+      <Button {...args} variant="accent-3">
+        Clear search
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // Full class names (not built from parts), so Tailwind generates them for the probes.
+    const cases = [
+      { name: "Order", bg: "bg-accent", fg: "text-accent-fg", hover: "bg-accent-hover" },
+      { name: "Show more", bg: "bg-accent-2", fg: "text-accent-2-fg", hover: "bg-accent-2-hover" },
+      { name: "Clear search", bg: "bg-accent-3", fg: "text-accent-3-fg", hover: "bg-accent-3-hover" },
+    ] as const;
+    for (const { name, bg, fg, hover } of cases) {
+      const button = canvas.getByRole("button", { name });
+      const style = getComputedStyle(button);
+      await expect(style.backgroundColor).toBe(colorOf(bg, "backgroundColor"));
+      await expect(style.color).toBe(colorOf(fg, "color"));
+      await expect(button).toHaveClass(`not-data-disabled:hover:${hover}`);
+    }
+  },
+};
+
+/** Accent variants in dark mode, so axe also checks the dark colors. */
+export const AccentDark: Story = {
+  ...Accent,
+  globals: { theme: "dark" },
+  play: async (context) => {
+    await expect(document.documentElement.dataset.theme).toBe("dark");
+    await Accent.play?.(context);
+  },
+};
+
 /** Outline variants in dark mode: `*-text` switches to its lighter dark value. */
 export const OutlineDark: Story = {
   ...Outline,
@@ -225,6 +288,41 @@ export const OutlineKeyboard: Story = {
     await expect(getComputedStyle(deleteButton).outlineStyle).toBe("solid");
     await userEvent.keyboard(" ");
     await expect(args.onClick).toHaveBeenCalledTimes(2);
+  },
+};
+
+/**
+ * `--mz-button-shadow`, `--mz-button-active-shadow` and `--mz-button-active-translate`
+ * give every button a shadow and a pressed state. Here a wrapper sets a hard offset shadow
+ * that shrinks while the button is pressed; by default there is no shadow.
+ */
+export const ShadowTokens: Story = {
+  render: (args) => (
+    <div className="flex items-center gap-4 p-2">
+      <Button {...args}>No shadow</Button>
+      <div
+        className="contents"
+        style={
+          {
+            "--mz-button-shadow": "4px 4px 0 var(--mz-color-fg-default)",
+            "--mz-button-active-shadow": "1px 1px 0 var(--mz-color-fg-default)",
+            "--mz-button-active-translate": "2px",
+          } as CSSProperties
+        }
+      >
+        <Button {...args}>Hard shadow</Button>
+        <Button {...args} disabled>
+          Disabled
+        </Button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const style = (name: string) => getComputedStyle(canvas.getByRole("button", { name }));
+    // Transparent by default: the shadow resolves to a zero-size transparent one.
+    await expect(style("No shadow").boxShadow).toMatch(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px/);
+    await expect(style("Hard shadow").boxShadow).toContain("4px 4px 0px 0px");
+    await expect(style("Hard shadow").translate).toBe("none");
   },
 };
 
@@ -406,6 +504,9 @@ export const KeyboardActivation: Story = {
     await expect(button).toHaveFocus();
     // The focus ring is visible: a solid outline, not only an outline width.
     await expect(getComputedStyle(button).outlineStyle).toBe("solid");
+    // Width and offset come from the `--mz-focus-ring-*` tokens: 2px each by default.
+    await expect(getComputedStyle(button).outlineWidth).toBe("2px");
+    await expect(getComputedStyle(button).outlineOffset).toBe("2px");
     await userEvent.keyboard("{Enter}");
     await expect(args.onClick).toHaveBeenCalledTimes(1);
     await userEvent.keyboard(" ");

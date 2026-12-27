@@ -4,6 +4,26 @@
       "$type": "fontWeight",
       "$value": "{font.weight.medium}",
       "$description": "Label weight of Button, IconButton and the button-styled Link. Override it to change the weight of every button at once (for example, to var(--mz-font-weight-semibold))."
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}",
+      "$description": "Corner radius of Button, IconButton and the button-styled Link. Override it to round every button without changing --mz-radius-md, which form controls also use."
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" },
+      "$description": "Shadow of Button, IconButton and the button-styled Link at rest. Transparent by default (no shadow). Override it with any box-shadow, for example a hard offset shadow: 4px 4px 0 var(--mz-color-fg-default)."
+    },
+    "active-shadow": {
+      "$type": "shadow",
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" },
+      "$description": "Shadow of a button while it is pressed (:active). Transparent by default. A theme that sets --mz-button-shadow sets this one too, or the shadow disappears on press."
+    },
+    "active-translate": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "How far a button moves right and down while it is pressed (:active), applied to both axes so it follows an offset shadow. 0px by default (no movement). The move is instant, with no transition, so it is not motion for prefers-reduced-motion."
     }
   }
 }

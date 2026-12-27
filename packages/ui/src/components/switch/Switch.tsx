@@ -19,7 +19,8 @@ const switchVariants = tv({
       "before:absolute before:inset-x-0 before:top-1/2 before:-translate-y-1/2",
     ],
     thumb: [
-      "pointer-events-none block rounded-full bg-border-strong",
+      // Square, as tall as the track's inner height: it follows --mz-border-width-control.
+      "pointer-events-none block aspect-square h-full rounded-full bg-border-strong",
       // Duration and easing come from the default motion tokens.
       "transition motion-reduce:transition-none",
       "data-checked:bg-primary-fg",
@@ -28,18 +29,19 @@ const switchVariants = tv({
   variants: {
     /*
      * The thumb fills the track height minus the border and padding (1px + 2px on each
-     * side). When on, it travels the inner width minus its own size.
+     * side by default). When on, it travels the inner width minus its own size, which is
+     * the track width minus the track height whatever the border width.
      */
     size: {
       // Track 20×36, thumb 14, travel 16. Touch target 24px high (WCAG 2.2 target size, 2.5.8).
       md: {
         root: "h-5 w-9 before:h-6",
-        thumb: "size-3.5 data-checked:translate-x-4 rtl:data-checked:-translate-x-4",
+        thumb: "data-checked:translate-x-4 rtl:data-checked:-translate-x-4",
       },
       // Track 26×44, thumb 20, travel 18. Touch target 44px high.
       lg: {
         root: "h-6.5 w-11 before:h-11",
-        thumb: "size-5 data-checked:translate-x-4.5 rtl:data-checked:-translate-x-4.5",
+        thumb: "data-checked:translate-x-4.5 rtl:data-checked:-translate-x-4.5",
       },
     },
   },

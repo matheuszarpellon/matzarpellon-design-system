@@ -23,7 +23,7 @@ const fileInputVariants = tv({
     // The trigger wraps the real input, so hover reaches it and focus shows its ring.
     trigger: [
       "overflow-hidden",
-      "has-focus-visible:outline-2 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-border-focus",
+      "has-focus-visible:outline-(length:--mz-focus-ring-width) has-focus-visible:outline-solid has-focus-visible:outline-offset-(--mz-focus-ring-offset) has-focus-visible:outline-border-focus",
       "data-invalid:border-border-danger data-invalid:ring-1 data-invalid:ring-border-danger",
     ],
     // The real <input type="file"> covers the whole trigger, invisible: every press on

@@ -1,0 +1,13 @@
+/* Example theme: shape only (borders, focus ring, radii, weights, title font), no colors. */
+.brand-bold {
+  --mz-border-width-default: 3px;
+  --mz-border-width-control: 3px;
+  --mz-border-width-divider: 2px;
+  --mz-focus-ring-width: 3px;
+  --mz-focus-ring-offset: 3px;
+  --mz-font-family-display: Georgia, "Times New Roman", serif;
+  --mz-button-font-weight: var(--mz-font-weight-black);
+  --mz-button-radius: var(--mz-radius-xl);
+  --mz-card-radius: var(--mz-radius-2xl);
+  --mz-dialog-radius: var(--mz-radius-3xl);
+}

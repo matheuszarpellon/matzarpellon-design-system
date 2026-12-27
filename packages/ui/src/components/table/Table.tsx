@@ -39,17 +39,17 @@ const tableVariants = tv({
     },
     section: {
       head: {
-        headerCell: "border-b border-border align-bottom text-fg-muted",
-        cell: "border-b border-border align-bottom text-fg-muted",
+        headerCell: "border-b-(length:--mz-border-width-divider) border-border align-bottom text-fg-muted",
+        cell: "border-b-(length:--mz-border-width-divider) border-border align-bottom text-fg-muted",
       },
       body: {
         // A divider under every body row except the last one.
-        headerCell: "border-b border-border align-top text-fg [tr:last-child>&]:border-b-0",
-        cell: "border-b border-border align-top [tr:last-child>&]:border-b-0",
+        headerCell: "border-b-(length:--mz-border-width-divider) border-border align-top text-fg [tr:last-child>&]:border-b-0",
+        cell: "border-b-(length:--mz-border-width-divider) border-border align-top [tr:last-child>&]:border-b-0",
       },
       foot: {
-        headerCell: "border-t border-border align-top text-fg",
-        cell: "border-t border-border align-top font-medium",
+        headerCell: "border-t-(length:--mz-border-width-divider) border-border align-top text-fg",
+        cell: "border-t-(length:--mz-border-width-divider) border-border align-top font-medium",
       },
     },
     align: {
@@ -61,27 +61,36 @@ const tableVariants = tv({
       true: { headerCell: "tabular-nums", cell: "tabular-nums" },
     },
     // The first cell of every row sticks to the start edge, on the surface color, so the
-    // cells scrolling under it stay hidden.
+    // cells scrolling under it stay hidden. In a selected row it takes the row's tint.
     stickyFirstColumn: {
       true: {
-        headerCell: "first:sticky first:start-0 first:bg-surface",
-        cell: "first:sticky first:start-0 first:bg-surface",
+        headerCell: "first:sticky first:start-0 first:bg-surface first:group-data-selected/row:bg-primary-subtle",
+        cell: "first:sticky first:start-0 first:bg-surface first:group-data-selected/row:bg-primary-subtle",
       },
     },
     highlightOnHover: {
       true: {},
     },
+    // A selected row is tinted with the primary color. Selection belongs to the host: the
+    // row only shows it (the checkbox in the row is what screen readers announce).
+    selected: {
+      true: {
+        row: "bg-primary-subtle",
+      },
+    },
   },
   compoundVariants: [
     { section: "body", highlightOnHover: true, class: { row: "transition-colors hover:bg-muted" } },
+    // A selected row keeps its tint under the pointer.
+    { section: "body", highlightOnHover: true, selected: true, class: { row: "hover:bg-primary-subtle" } },
     {
       // The sticky cell paints its own background, so it follows the row highlight.
       section: "body",
       highlightOnHover: true,
       stickyFirstColumn: true,
       class: {
-        headerCell: "first:group-hover/row:bg-muted",
-        cell: "first:group-hover/row:bg-muted",
+        headerCell: "first:group-hover/row:bg-muted first:group-hover/row:group-data-selected/row:bg-primary-subtle",
+        cell: "first:group-hover/row:bg-muted first:group-hover/row:group-data-selected/row:bg-primary-subtle",
       },
     },
   ],
@@ -272,16 +281,28 @@ export type TableFooterProps = PartProps<"tfoot">;
 const TableFooter = createSection("tfoot", "foot", "Table.Footer");
 
 /** Props of `Table.Row`. Renders a `<tr>` by default. */
-export type TableRowProps = PartProps<"tr">;
+export interface TableRowProps extends PartProps<"tr"> {
+  /**
+   * Shows the row as selected, tinted with the primary color (and `data-selected` on the
+   * `<tr>`). The table keeps no selection state: the host tracks it, usually with a
+   * `Checkbox` in the first cell, which is what screen readers announce as checked.
+   * @default false
+   */
+  selected?: boolean;
+}
 
 /** A row of cells. Body rows are highlighted under the pointer, unless `Table.Root` turns it off. */
-function TableRow({ className, render, ...props }: TableRowProps) {
+function TableRow({ selected = false, className, render, ...props }: TableRowProps) {
   const { highlightOnHover } = useContext(TableContext);
   const section = useContext(SectionContext);
   return useRender({
     render,
     defaultTagName: "tr",
-    props: { ...props, className: tableVariants({ section, highlightOnHover }).row({ className }) },
+    props: {
+      "data-selected": selected ? "" : undefined,
+      ...props,
+      className: tableVariants({ section, highlightOnHover, selected: selected || undefined }).row({ className }),
+    },
   });
 }
 
