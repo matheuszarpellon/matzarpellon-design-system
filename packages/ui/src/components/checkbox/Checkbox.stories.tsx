@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { expect, fn, userEvent } from "storybook/test";
 import { Button } from "../button/Button";
 import { Field } from "../field/Field";
@@ -252,5 +252,79 @@ export const FormSubmission: Story = {
     await userEvent.click(canvas.getByRole("checkbox", { name: "Subscribe to the newsletter" }));
     await userEvent.click(save);
     await expect(onSubmit).toHaveBeenLastCalledWith({ newsletter: "yes" });
+  },
+};
+
+/**
+ * Sem tema, a caixa tem 16px e a marca (o visto ou o traço) 12px, as reservas de
+ * `--mz-checkbox-size` e `--mz-checkbox-icon-size`.
+ */
+export const DefaultSize: Story = {
+  args: { defaultChecked: true },
+  render: (args) => <Checkbox {...args} aria-label="Select row" />,
+  play: async ({ canvas }) => {
+    const checkbox = canvas.getByRole("checkbox", { name: "Select row" });
+    const style = getComputedStyle(checkbox);
+    await expect(style.width).toBe("16px");
+    await expect(style.height).toBe("16px");
+    const icon = getComputedStyle(checkbox.querySelector("svg")!);
+    await expect(icon.width).toBe("12px");
+    await expect(icon.height).toBe("12px");
+  },
+};
+
+/**
+ * Um tema muda o tamanho da caixa e da marca pelos tokens, por exemplo 24px no celular e
+ * 26px a partir de uma largura, com a borda mais grossa (`--mz-border-width-control`),
+ * que fica por dentro do tamanho.
+ */
+export const SizeThemed: Story = {
+  args: { defaultChecked: true },
+  render: (args) => (
+    <>
+      <style>{`.checkbox-size-theme {
+  --mz-checkbox-size: 1.5rem;
+  --mz-checkbox-icon-size: 1rem;
+}
+@media (width >= 1px) {
+  .checkbox-size-theme { --mz-checkbox-size: 1.625rem; }
+}`}</style>
+      <div className="checkbox-size-theme" style={{ "--mz-border-width-control": "3px" } as CSSProperties}>
+        <Checkbox {...args} aria-label="Select row" />
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const checkbox = canvas.getByRole("checkbox", { name: "Select row" });
+    const style = getComputedStyle(checkbox);
+    await expect(style.width).toBe("26px");
+    await expect(style.height).toBe("26px");
+    await expect(style.borderTopWidth).toBe("3px");
+    const icon = getComputedStyle(checkbox.querySelector("svg")!);
+    await expect(icon.width).toBe("16px");
+    await expect(icon.height).toBe("16px");
+  },
+};
+
+/**
+ * Um tema numa classe de uma área que muda a grade (`--mz-spacing-base`). Os tokens do
+ * tamanho são opcionais e têm como reserva `--spacing(4)` e `--spacing(3)`, resolvidos na
+ * própria caixa, então ela acompanha a área.
+ */
+export const SizeAreaTheme: Story = {
+  args: { defaultChecked: true },
+  render: (args) => (
+    <>
+      <style>{`.checkbox-area-theme { --mz-spacing-base: 0.3125rem; }`}</style>
+      <div className="checkbox-area-theme">
+        <Checkbox {...args} aria-label="Select row" />
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const checkbox = canvas.getByRole("checkbox", { name: "Select row" });
+    // 5px grid: 4 and 3 steps.
+    await expect(getComputedStyle(checkbox).width).toBe("20px");
+    await expect(getComputedStyle(checkbox.querySelector("svg")!).width).toBe("15px");
   },
 };
