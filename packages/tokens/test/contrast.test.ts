@@ -62,9 +62,12 @@ const badgeStatusTones = ["primary", "info", "success", "warning", "danger", ...
 const badgePairs: Array<[string, string, string, number]> = [
   ["neutral solid", "fg-inverse", "bg-inverse", TEXT],
   ["neutral subtle", "fg-default", "bg-muted", TEXT],
+  // `dashed`: the subtle colors plus a dashed border in the text color.
+  ["neutral dashed border", "fg-default", "bg-muted", NON_TEXT],
   ...badgeStatusTones.flatMap((tone): Array<[string, string, string, number]> => [
     [`${tone} solid`, `${tone}-fg`, `${tone}-default`, TEXT],
     [`${tone} subtle`, `${tone}-text`, `${tone}-subtle`, TEXT],
+    [`${tone} dashed border`, `${tone}-text`, `${tone}-subtle`, NON_TEXT],
   ]),
 ];
 
