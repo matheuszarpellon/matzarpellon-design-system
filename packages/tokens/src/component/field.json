@@ -1,0 +1,76 @@
+{
+  "field": {
+    "gap": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 1.5)",
+      "$description": "Space between the parts of a Field (label, control, description, error). Defaults to 1.5 grid units (gap-1.5). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "label-description-gap": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 1.5)",
+      "$description": "Space between a Field.Label and a Field.Description placed right after it. Defaults to the same 1.5 grid units as --mz-field-gap. Set it to 0px to keep the help text close to the label. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "label": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$description": "Text size of Field.Label. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.sm}",
+        "$description": "Line height of Field.Label, as a ratio to its text size. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.medium}",
+        "$description": "Weight of Field.Label. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
+    },
+    "description": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$description": "Text size of Field.Description. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.sm}",
+        "$description": "Line height of Field.Description, as a ratio to its text size. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}",
+        "$description": "Weight of Field.Description. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
+    },
+    "error": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$description": "Text size of Field.Error. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.sm}",
+        "$description": "Line height of Field.Error, as a ratio to its text size. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}",
+        "$description": "Weight of Field.Error. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
+    }
+  }
+}

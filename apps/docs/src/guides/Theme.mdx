@@ -126,6 +126,8 @@ Defina também `subtle` e `text` se usar o `Badge` suave ou o `ToggleGroup` com 
 
 Alguns componentes têm um token próprio, para o tema mudar só aquele componente sem mexer no token semântico que ele usa. Há dois tipos. Os **declarados**, na tabela abaixo, vêm no `tokens.css`: são os que têm um valor neutro (sombra transparente, `0px`, uma opacidade, uma largura em `rem`) e os cinco anteriores ao [ADR 0032](https://github.com/matheuszarpellon/matzarpellon-design-system/blob/main/docs/adr/0032-optional-component-tokens.md) que apontam para um token semântico (`--mz-button-font-weight`, `--mz-button-radius`, `--mz-card-border-color`, `--mz-card-radius` e `--mz-dialog-radius`). Os **opcionais**, na tabela de [tokens opcionais](#tokens-opcionais), não vêm no `tokens.css`: todo token novo que aponta para um token semântico (uma cor, uma espessura, um raio, uma fonte ou um múltiplo de `--mz-spacing-base`) é opcional, e o componente o lê com o valor de hoje como reserva. Nada muda enquanto o tema não o sobrescreve.
 
+Nas tabelas, `-line-height` depois de um nome é o mesmo prefixo com outro final: `--mz-alert-title-font-family`, `-font-size` quer dizer `--mz-alert-title-font-family` e `--mz-alert-title-font-size`.
+
 | Token | Padrão | Para que serve |
 |---|---|---|
 | `--mz-button-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Button`, do `IconButton` e do `Link` com cara de botão. Troca o peso de todos os botões de uma vez. |
@@ -261,6 +263,14 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-action-bar-gap` | `calc(var(--mz-spacing-base) * 2)` (8px) | Espaço entre as ações da `ActionBar`. |
 | `--mz-action-bar-padding-x` | `calc(var(--mz-spacing-base) * 4)` (16px) | Recuo dos lados da `ActionBar`. |
 | `--mz-action-bar-padding-y` | `calc(var(--mz-spacing-base) * 3)` (12px) | Recuo de cima e de baixo da `ActionBar`. Embaixo, a área segura do aparelho é somada a ele. |
+| `--mz-alert-font-size`, `--mz-alert-line-height` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)` | Tamanho e entrelinha do texto do `Alert`. A entrelinha é uma proporção do tamanho (por exemplo `1.45`). |
+| `--mz-alert-gap` | `calc(var(--mz-spacing-base) * 3)` | Espaço entre o ícone e o conteúdo do `Alert` (com `iconPlacement="title"`, entre o ícone e o título). |
+| `--mz-alert-padding` | `calc(var(--mz-spacing-base) * 4)` | Recuo interno do `Alert`, nos quatro lados. |
+| `--mz-alert-radius` | `var(--mz-radius-md)` | Raio do `Alert`. |
+| `--mz-alert-title-font-family`, `-font-size`, `-font-weight` | `var(--mz-font-family-display)`, `var(--mz-font-size-sm)`, `var(--mz-font-weight-medium)` | Fonte, tamanho e peso do `Alert.Title`. Aponte a fonte para `var(--mz-font-family-sans)` para o título sair na fonte do corpo. |
+| `--mz-alert-<tom>-bg` | `var(--mz-color-<tom>-subtle)` | Fundo do `Alert` de cada tom (`info`, `success`, `warning`, `danger`), sem mudar o `subtle` que o `Badge` e outros também usam. |
+| `--mz-alert-<tom>-border-color` | `var(--mz-color-border-default)` | Borda do `Alert` de cada tom. Aponte para `var(--mz-color-border-danger)` no `danger` para a borda na cor do tom. |
+| `--mz-alert-<tom>-title-color` | `var(--mz-color-fg-default)` | Cor do `Alert.Title` de cada tom, por exemplo `var(--mz-color-danger-text)` no `danger`. |
 | `--mz-button-height-<tamanho>` | `sm` 2rem, `md` 2.5rem, `touch` 2.75rem, `lg` 3rem, `xl` 3.25rem | Altura de cada tamanho do `Button` e do `Link` com cara de botão, e o lado do `IconButton`. |
 | `--mz-button-padding-x-<tamanho>` | `sm` 0.75rem, `md` e `touch` 1rem, `lg` 1.5rem, `xl` 1.75rem | Padding lateral de cada tamanho. |
 | `--mz-button-font-size-<tamanho>` | `var(--mz-font-size-sm)` até `touch`, `var(--mz-font-size-base)` em `lg` e `xl` | Tamanho do texto de cada tamanho. A altura de linha continua a do tamanho semântico. |
@@ -302,6 +312,23 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-dialog-sheet-padding-top` | `calc(var(--mz-spacing-base) * 6)` (24px) | Recuo de cima da gaveta, abaixo do `breakpoint`. |
 | `--mz-dialog-title-font-size` | `var(--mz-font-size-lg)` | Tamanho do `Dialog.Title` e do `AlertDialog.Title`. Defina junto com a altura de linha. |
 | `--mz-dialog-title-line-height` | `var(--mz-font-line-height-lg)` | Altura de linha do `Dialog.Title` e do `AlertDialog.Title`. |
+| `--mz-empty-state-border-color` | `var(--mz-color-border-strong)` | Borda tracejada do `EmptyState` com `variant="dashed"`. |
+| `--mz-empty-state-description-color` | `var(--mz-color-fg-muted)` | Cor do `EmptyState.Description`. |
+| `--mz-empty-state-description-font-size`, `-line-height` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)` | Tamanho e entrelinha do `EmptyState.Description`. |
+| `--mz-empty-state-padding-compact` | `calc(var(--mz-spacing-base) * 3)` | Recuo interno do `EmptyState` com `density="compact"`. A densidade padrão continua com `px-6 py-10`. |
+| `--mz-empty-state-radius` | `var(--mz-radius-lg)` | Raio do `EmptyState` (aparece com a borda tracejada). |
+| `--mz-error-summary-font-size`, `-line-height` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)` | Tamanho e entrelinha da descrição e dos links do `ErrorSummary`. |
+| `--mz-error-summary-gap` | `calc(var(--mz-spacing-base) * 3)` | Espaço entre o título, a descrição e a lista do `ErrorSummary`. |
+| `--mz-error-summary-link-font-weight` | `var(--mz-font-weight-medium)` | Peso dos links de erro (`ErrorSummary.Item`). |
+| `--mz-error-summary-padding-x`, `-padding-y` | `calc(var(--mz-spacing-base) * 4)` | Recuo interno do `ErrorSummary`, nas laterais e em cima e embaixo. |
+| `--mz-error-summary-radius` | `var(--mz-radius-md)` | Raio do `ErrorSummary`. |
+| `--mz-error-summary-title-color` | `var(--mz-color-fg-default)` | Cor do `ErrorSummary.Title` e do ícone dele, por exemplo `var(--mz-color-danger-text)`. |
+| `--mz-error-summary-title-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-base)`, `var(--mz-font-line-height-base)`, `var(--mz-font-weight-semibold)` | Tamanho, entrelinha e peso do `ErrorSummary.Title`. |
+| `--mz-field-description-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)`, `var(--mz-font-weight-regular)` | Tamanho, entrelinha e peso do `Field.Description`. |
+| `--mz-field-error-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)`, `var(--mz-font-weight-regular)` | Tamanho, entrelinha e peso do `Field.Error`. |
+| `--mz-field-gap` | `calc(var(--mz-spacing-base) * 1.5)` | Espaço entre as partes do `Field` (rótulo, controle, descrição, erro). |
+| `--mz-field-label-description-gap` | `calc(var(--mz-spacing-base) * 1.5)` | Espaço entre o `Field.Label` e um `Field.Description` logo depois dele. Com `0px`, a descrição fica colada no rótulo. |
+| `--mz-field-label-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)`, `var(--mz-font-weight-medium)` | Tamanho, entrelinha e peso do `Field.Label`. |
 
 Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
 

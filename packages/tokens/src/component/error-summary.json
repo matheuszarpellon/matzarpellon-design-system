@@ -1,0 +1,74 @@
+{
+  "error-summary": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}",
+      "$description": "Corner radius of the ErrorSummary. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 4)",
+      "$description": "Inner space of the ErrorSummary, left and right. Defaults to 4 grid units. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 4)",
+      "$description": "Inner space of the ErrorSummary, top and bottom. Defaults to 4 grid units. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "calc({spacing.base} * 3)",
+      "$description": "Space between the title, the description and the list. Defaults to 3 grid units (gap-3). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "font-size": {
+      "$type": "dimension",
+      "$value": "{font.size.sm}",
+      "$description": "Text size of the description and the error links. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "line-height": {
+      "$type": "number",
+      "$value": "{font.line-height.sm}",
+      "$description": "Line height of the description and the error links, as a ratio to their text size. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+      "$extensions": { "com.matzarpellon": { "optional": true } }
+    },
+    "title": {
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.base}",
+        "$description": "Text size of ErrorSummary.Title. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.base}",
+        "$description": "Line height of ErrorSummary.Title, as a ratio to its text size. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.semibold}",
+        "$description": "Weight of ErrorSummary.Title. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{color.fg.default}",
+        "$description": "Color of ErrorSummary.Title and its icon. Point it to var(--mz-color-danger-text) for a title in the danger tone. Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
+    },
+    "link": {
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.medium}",
+        "$description": "Weight of the error links (ErrorSummary.Item). Optional (ADR 0032): not declared in tokens.css; unset, the component reads the same value as its fallback, resolved on the element itself, so a theme set in a class of an area reaches it.",
+        "$extensions": { "com.matzarpellon": { "optional": true } }
+      }
+    }
+  }
+}
