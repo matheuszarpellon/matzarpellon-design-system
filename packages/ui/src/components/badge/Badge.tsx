@@ -14,7 +14,9 @@ export type BadgeTone = (typeof badgeTones)[number];
 
 const badgeVariants = tv({
   base: [
-    "inline-flex shrink-0 items-center justify-center gap-1 rounded-full font-medium whitespace-nowrap align-middle",
+    "inline-flex shrink-0 items-center justify-center gap-1 rounded-full whitespace-nowrap align-middle",
+    // No border by default (0px): a theme outlines every badge through the Badge tokens.
+    "border-(length:--mz-badge-border-width) border-(--mz-badge-border-color)",
     // Any icon library works: every <svg> inside the badge gets the size for its `size`.
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
@@ -35,13 +37,19 @@ const badgeVariants = tv({
       subtle: "",
       // The soft background of `subtle` with a dashed border in the text color, so the
       // badge stands apart from a filled one by its shape, not only by its color.
-      dashed: "border-(length:--mz-border-width-default) border-dashed",
+      dashed: "border-(length:--mz-badge-dashed-border-width) border-dashed",
     },
     size: {
       // No fixed height: the line height of `text-2xs` plus the vertical padding sets it.
-      xs: "px-2 py-0.75 text-2xs font-semibold [&_svg]:size-2.5",
-      sm: "h-5 px-2 text-xs [&_svg]:size-3",
-      md: "h-6 px-2.5 text-sm [&_svg]:size-3.5",
+      // The padding gives up the border width, so a theme border keeps the same height.
+      xs: "px-2 py-[calc(--spacing(0.75)-var(--mz-badge-border-width))] text-2xs font-(--mz-badge-xs-font-weight) [&_svg]:size-2.5",
+      sm: "h-5 px-2 text-xs font-(--mz-badge-font-weight) [&_svg]:size-3",
+      md: "h-6 px-2.5 text-sm font-(--mz-badge-font-weight) [&_svg]:size-3.5",
+      lg: "h-7 px-3 text-base font-(--mz-badge-font-weight) [&_svg]:size-4",
+    },
+    uppercase: {
+      true: "uppercase",
+      false: "",
     },
     inline: {
       // The badge text sits on the baseline of the surrounding text. An inline-flex box
@@ -88,9 +96,9 @@ const badgeVariants = tv({
     { tone: "accent", variant: "dashed", class: "border-accent-text bg-accent-subtle text-accent-text" },
     { tone: "accent-2", variant: "dashed", class: "border-accent-2-text bg-accent-2-subtle text-accent-2-text" },
     { tone: "accent-3", variant: "dashed", class: "border-accent-3-text bg-accent-3-subtle text-accent-3-text" },
-    // The xs badge has no fixed height: 1px less vertical padding keeps the border inside
-    // the same height as the other variants.
-    { variant: "dashed", size: "xs", class: "py-0.5" },
+    // The xs badge has no fixed height: the padding gives up the dashed border width, so
+    // the dashed badge is as tall as the others.
+    { variant: "dashed", size: "xs", class: "py-[calc(--spacing(0.75)-var(--mz-badge-dashed-border-width))]" },
   ],
   defaultVariants: {
     tone: "neutral",
@@ -98,6 +106,7 @@ const badgeVariants = tv({
     size: "md",
     inline: false,
     truncate: false,
+    uppercase: false,
   },
 });
 
@@ -124,7 +133,8 @@ export interface BadgeProps
   variant?: VariantProps<typeof badgeVariants>["variant"];
   /**
    * Height, padding, text and icon size. `xs` is a compact label (11px semibold text)
-   * whose height comes from its line height instead of a fixed value.
+   * whose height comes from its line height instead of a fixed value; `sm`, `md` and `lg`
+   * have 12px, 14px and 16px text.
    * @default "md"
    */
   size?: VariantProps<typeof badgeVariants>["size"];
@@ -143,6 +153,12 @@ export interface BadgeProps
    * @default false
    */
   truncate?: boolean;
+  /**
+   * Shows the text in capital letters (`text-transform: uppercase`). Only the look
+   * changes: screen readers read the text as written, so write it in normal case.
+   * @default false
+   */
+  uppercase?: boolean;
   /** Extra classes, merged with the variant classes (consumer wins on conflicts). */
   className?: string;
 }
@@ -153,9 +169,9 @@ export interface BadgeProps
  * (a bare number), add visually hidden text (`sr-only`) inside it or nearby: `aria-label`
  * is not allowed on an element without a role.
  */
-export function Badge({ tone, variant, size, inline, truncate, className, children, ...props }: BadgeProps) {
+export function Badge({ tone, variant, size, inline, truncate, uppercase, className, children, ...props }: BadgeProps) {
   return (
-    <span className={badgeVariants({ tone, variant, size, inline, truncate, className })} {...props}>
+    <span className={badgeVariants({ tone, variant, size, inline, truncate, uppercase, className })} {...props}>
       {truncate ? <span className={truncateText}>{children}</span> : children}
     </span>
   );

@@ -130,6 +130,11 @@ Nas tabelas, `-line-height` depois de um nome é o mesmo prefixo com outro final
 
 | Token | Padrão | Para que serve |
 |---|---|---|
+| `--mz-badge-border-color` | `var(--mz-color-fg-default)` | Cor da borda do `Badge` sólido e do suave, a mesma em todos os tons. Só aparece com `--mz-badge-border-width` acima de `0px`. O `dashed` continua com a borda na cor do texto do tom. |
+| `--mz-badge-border-width` | `0px` | Espessura da borda do `Badge` sólido e do suave. Sem borda por padrão; o tema contorna todos os selos de uma vez. No `xs`, o padding cede a espessura da borda, e a altura não muda. |
+| `--mz-badge-dashed-border-width` | `var(--mz-border-width-default)` | Espessura do tracejado do `Badge` `dashed`, sem mudar o contorno dos cards e janelas. |
+| `--mz-badge-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Badge` nos tamanhos `sm`, `md` e `lg`. |
+| `--mz-badge-xs-font-weight` | `var(--mz-font-weight-semibold)` | Peso do texto do `Badge` `xs`, um passo acima dos outros tamanhos para o texto de 11px continuar legível. |
 | `--mz-button-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto do `Button`, do `IconButton` e do `Link` com cara de botão. Troca o peso de todos os botões de uma vez. |
 | `--mz-button-active-shadow` | sombra transparente | Sombra do botão enquanto é apertado (`:active`). Quem define `--mz-button-shadow` define esta também, senão a sombra some ao apertar. |
 | `--mz-button-active-translate` | `0px` | Quanto o botão desce para a direita e para baixo enquanto é apertado, nos dois eixos. O movimento é instantâneo, sem transição. |
