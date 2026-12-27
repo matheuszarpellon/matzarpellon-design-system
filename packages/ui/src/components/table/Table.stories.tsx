@@ -39,6 +39,17 @@ function InvoiceHeader() {
   );
 }
 
+/** Checks the computed inline and block padding of a cell. */
+async function expectPadding(cell: Element, inline: string, block: string) {
+  const style = getComputedStyle(cell);
+  await expect([style.paddingLeft, style.paddingRight, style.paddingTop, style.paddingBottom]).toEqual([
+    inline,
+    inline,
+    block,
+    block,
+  ]);
+}
+
 const meta = {
   title: "Display/Table",
   component: Table.Root,
@@ -79,6 +90,11 @@ export const Basic: Story = {
     await expect(header.fontWeight).toBe("500");
     await expect(header.verticalAlign).toBe("bottom");
     await expect(getComputedStyle(canvas.getByRole("cell", { name: "Acme Corp" })).verticalAlign).toBe("top");
+    // The default density and the small text, with the line height of that size.
+    await expectPadding(canvas.getByRole("cell", { name: "Acme Corp" }), "16px", "12px");
+    await expectPadding(canvas.getByRole("columnheader", { name: "Invoice" }), "16px", "12px");
+    await expect(getComputedStyle(table).fontSize).toBe("14px");
+    await expect(getComputedStyle(table).lineHeight).toBe("20px");
   },
 };
 
@@ -257,8 +273,8 @@ export const LabelledScrollRegion: Story = {
 export const Compact: Story = {
   args: { density: "compact" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("cell", { name: "Acme Corp" })).toHaveClass("py-1.5", "px-3");
-    await expect(canvas.getByRole("columnheader", { name: "Customer" })).toHaveClass("py-1.5");
+    await expectPadding(canvas.getByRole("cell", { name: "Acme Corp" }), "12px", "6px");
+    await expectPadding(canvas.getByRole("columnheader", { name: "Customer" }), "12px", "6px");
   },
 };
 
@@ -266,8 +282,58 @@ export const Compact: Story = {
 export const Comfortable: Story = {
   args: { density: "comfortable" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("cell", { name: "Acme Corp" })).toHaveClass("py-2", "px-3");
-    await expect(canvas.getByRole("columnheader", { name: "Customer" })).toHaveClass("py-2.5", "px-3");
+    await expectPadding(canvas.getByRole("cell", { name: "Acme Corp" }), "12px", "8px");
+    await expectPadding(canvas.getByRole("columnheader", { name: "Customer" }), "12px", "10px");
+  },
+};
+
+/** The cell padding tokens of each density, set here on a wrapper as a theme sets them on `:root`. */
+const themedCellPadding = {
+  "--mz-table-cell-padding-x-default": "0.875rem",
+  "--mz-table-cell-padding-y-default": "0.75rem",
+  "--mz-table-header-cell-padding-y-default": "0.875rem",
+  "--mz-table-cell-padding-x-comfortable": "0.875rem",
+  "--mz-table-cell-padding-y-comfortable": "0.5rem",
+  "--mz-table-header-cell-padding-y-comfortable": "0.75rem",
+  "--mz-table-cell-padding-x-compact": "0.5rem",
+  "--mz-table-cell-padding-y-compact": "0.25rem",
+  "--mz-table-header-cell-padding-y-compact": "0.375rem",
+  "--mz-table-font-size": "0.9375rem",
+  "--mz-table-line-height": "1.4",
+} as React.CSSProperties;
+
+/**
+ * A theme sets the cell padding of each `density` with `--mz-table-cell-padding-x-<density>`,
+ * `--mz-table-cell-padding-y-<density>` and `--mz-table-header-cell-padding-y-<density>` (the
+ * `Table.HeaderCell`, in the header and in the body), and the text with `--mz-table-font-size`
+ * and `--mz-table-line-height`. Here `comfortable` gets `px-3.5 py-2` in the body and 15px text.
+ */
+export const ThemedDensity: Story = {
+  render: (args: TableRootProps) => (
+    <div style={themedCellPadding} className="flex flex-col gap-6">
+      {(["default", "comfortable", "compact"] as const).map((density) => (
+        <Table.Root {...args} key={density} density={density} data-testid={density}>
+          <InvoiceHeader />
+          <Table.Body>
+            <InvoiceRows />
+          </Table.Body>
+        </Table.Root>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const expected = {
+      default: { x: "14px", cell: "12px", header: "14px" },
+      comfortable: { x: "14px", cell: "8px", header: "12px" },
+      compact: { x: "8px", cell: "4px", header: "6px" },
+    };
+    for (const [density, { x, cell, header }] of Object.entries(expected)) {
+      const table = canvas.getByTestId(density);
+      await expectPadding(table.querySelector("td")!, x, cell);
+      await expectPadding(table.querySelector("th")!, x, header);
+      await expect(getComputedStyle(table).fontSize).toBe("15px");
+      await expect(getComputedStyle(table).lineHeight).toBe("21px");
+    }
   },
 };
 
@@ -627,8 +693,9 @@ export const DarkMode: Story = {
 
 /**
  * A theme set in a class of an area that changes only semantic tokens: the medium radius, the divider
- * width, the muted text and the medium weight. The `--mz-table-*` tokens are optional and fall back to
- * them on the table itself, so the container and the header follow the area.
+ * width, the muted text, the medium weight, the small text and the grid. The `--mz-table-*` tokens are
+ * optional and fall back to them on the table itself, so the container, the header and the cells follow
+ * the area.
  */
 export const AreaTheme: Story = {
   render: (args: TableRootProps) => (
@@ -638,6 +705,9 @@ export const AreaTheme: Story = {
   --mz-border-width-divider: 2px;
   --mz-color-fg-muted: var(--mz-color-fg-default);
   --mz-font-weight-medium: 800;
+  --mz-font-size-sm: 1rem;
+  --mz-font-line-height-sm: 1.5;
+  --mz-spacing-base: 0.3125rem;
 }`}</style>
       <div className="table-area-theme">
         <Table.Root {...args} label="Area invoices">
@@ -656,6 +726,11 @@ export const AreaTheme: Story = {
     await expect(header.borderBottomWidth).toBe("2px");
     await expect(header.fontWeight).toBe("800");
     await expect(header.color).toBe(getComputedStyle(table).color);
+    await expect(getComputedStyle(table).fontSize).toBe("16px");
+    await expect(getComputedStyle(table).lineHeight).toBe("24px");
+    // The default density is 4 by 3 grid units, on the area's grid.
+    await expectPadding(canvas.getByRole("cell", { name: "Acme Corp" }), "20px", "15px");
+    await expectPadding(canvas.getByRole("columnheader", { name: "Invoice" }), "20px", "15px");
   },
 };
 

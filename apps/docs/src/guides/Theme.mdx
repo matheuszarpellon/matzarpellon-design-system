@@ -413,18 +413,24 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-radio-pill-checked-bg` | `var(--mz-color-primary-default)` | Fundo e borda da opção escolhida no `Radio.Group` com `variant="pill"`. |
 | `--mz-radio-pill-checked-fg` | `var(--mz-color-primary-fg)` | Texto da opção escolhida na pílula. Confira o contraste com o fundo nos dois modos. |
 | `--mz-table-border-color` | `var(--mz-color-border-default)` | Cor da borda em volta da `Table`. Só aparece com `--mz-table-border-width` maior que `0px`. |
+| `--mz-table-cell-padding-x-<density>` | `calc(var(--mz-spacing-base) * 4)` (16px) em `default`, `* 3` (12px) em `comfortable` e `compact` | Recuo dos lados de toda célula da `Table` com aquela `density`. |
+| `--mz-table-cell-padding-y-<density>` | `calc(var(--mz-spacing-base) * 3)` (12px) em `default`, `* 2` (8px) em `comfortable`, `* 1.5` (6px) em `compact` | Recuo de cima e de baixo do `Table.Cell` com aquela `density`. |
 | `--mz-table-divider-color` | `var(--mz-color-border-default)` | Cor das linhas entre as linhas do corpo e acima do rodapé da `Table`, sem mudar `--mz-color-border-default`. |
+| `--mz-table-font-size` | `var(--mz-font-size-sm)` | Tamanho do texto das células da `Table`. A legenda (`Table.Caption`) continua em `sm`. |
 | `--mz-table-header-bg` | `var(--mz-color-bg-surface)` | Fundo do cabeçalho da `Table` (o `<thead>`). Um fundo posto na linha do cabeçalho continua por cima. |
 | `--mz-table-header-border-color` | `var(--mz-color-border-default)` | Cor da linha embaixo do cabeçalho da `Table`. Deixa essa linha mais forte que as divisórias. |
 | `--mz-table-header-border-width` | `var(--mz-border-width-divider)` | Espessura da linha embaixo do cabeçalho da `Table`. |
+| `--mz-table-header-cell-padding-y-<density>` | `calc(var(--mz-spacing-base) * 3)` (12px) em `default`, `* 2.5` (10px) em `comfortable`, `* 1.5` (6px) em `compact` | Recuo de cima e de baixo do `Table.HeaderCell` (título de coluna, ou de linha no corpo e no rodapé) com aquela `density`. |
 | `--mz-table-header-fg` | `var(--mz-color-fg-muted)` | Cor do texto do cabeçalho da `Table`. |
 | `--mz-table-header-font-weight` | `var(--mz-font-weight-medium)` | Peso dos títulos de coluna da `Table`. Os títulos de linha, no corpo e no rodapé, continuam em `medium`. |
+| `--mz-table-line-height` | `var(--mz-font-line-height-sm)` | Altura de linha do texto das células da `Table`, em proporção ao tamanho. |
 | `--mz-table-radius` | `var(--mz-radius-md)` | Raio do contêiner da `Table`, sem mudar o dos botões e campos, que também usam `--mz-radius-md`. |
 | `--mz-table-row-dimmed-bg` | `var(--mz-color-bg-muted)` | Fundo da linha esmaecida (`Table.Row` com `dimmed`), para itens vencidos ou inativos. |
 | `--mz-table-row-selected-bg` | `var(--mz-color-primary-subtle)` | Fundo da linha selecionada (`Table.Row` com `selected`). |
 | `--mz-toggle-group-chip-border-color` | `var(--mz-color-border-strong)` | Borda do item do `ToggleGroup` `chip` que não está apertado. O apertado continua com a borda do tom. |
+| `--mz-toggle-group-chip-font-size-<tamanho>` | `var(--mz-font-size-sm)` em `sm` e `md`, `var(--mz-font-size-base)` em `lg` | Tamanho do texto dos itens do `ToggleGroup` `chip` de cada tamanho. A altura de linha continua a do tamanho semântico. |
 | `--mz-toggle-group-chip-font-weight` | `var(--mz-font-weight-medium)` | Peso do texto dos itens do `ToggleGroup` `chip`. |
-| `--mz-toggle-group-chip-radius` | `var(--mz-radius-full)` | Raio dos itens do `ToggleGroup` `chip`, sem mudar o `--mz-radius-full`. |
+| `--mz-toggle-group-chip-radius` | `var(--mz-radius-full)` | Raio dos itens do `ToggleGroup` `chip`, sem mudar o `--mz-radius-full`. Os tokens do chip são lidos em cada item, então um grupo só pode ter os seus no `className` do `ToggleGroup.Root` dele (`[--mz-toggle-group-chip-radius:var(--mz-radius-xl)]`). |
 
 Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
 

@@ -531,6 +531,34 @@ export const ChipDefaultTokens: Story = {
     await expect(transport.fontWeight).toBe("500");
     await expect(transport.height).toBe("40px");
     await expect(parseFloat(transport.borderTopLeftRadius)).toBeGreaterThan(1000);
+    // The small text, with the line height of that size.
+    await expect(transport.fontSize).toBe("14px");
+    await expect(transport.lineHeight).toBe("20px");
+  },
+};
+
+/**
+ * Test: the chip text follows its size, small for \`sm\` and \`md\` and the base size for
+ * \`lg\`, as in the other variants.
+ */
+export const ChipSizesText: Story = {
+  args: { variant: "chip", "aria-label": "Size" },
+  render: (args) => (
+    <div className="flex flex-col items-start gap-4">
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <ToggleGroup.Root key={size} {...args} size={size} aria-label={`Size ${size}`} data-testid={size}>
+          <ToggleGroup.Item value="a">Option</ToggleGroup.Item>
+        </ToggleGroup.Root>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const expected = { sm: ["14px", "20px"], md: ["14px", "20px"], lg: ["16px", "24px"] };
+    for (const [size, [fontSize, lineHeight]] of Object.entries(expected)) {
+      const item = getComputedStyle(canvas.getByTestId(size).querySelector("button")!);
+      await expect(item.fontSize).toBe(fontSize);
+      await expect(item.lineHeight).toBe(lineHeight);
+    }
   },
 };
 
@@ -540,13 +568,15 @@ const themedChips = {
   "--mz-toggle-group-chip-min-height": "2.75rem",
   "--mz-toggle-group-chip-font-weight": "var(--mz-font-weight-extrabold)",
   "--mz-toggle-group-chip-border-color": "var(--mz-color-bg-surface)",
+  "--mz-toggle-group-chip-font-size-md": "0.9375rem",
 } as CSSProperties;
 
 /**
  * A theme reshapes the chips through the ToggleGroup tokens, with no \`className\`:
  * \`--mz-toggle-group-chip-radius\`, \`--mz-toggle-group-chip-min-height\` (here 44px),
- * \`--mz-toggle-group-chip-font-weight\` and \`--mz-toggle-group-chip-border-color\` (the
- * border of a chip that is not pressed; a pressed one keeps the border of its tone).
+ * \`--mz-toggle-group-chip-font-weight\`, \`--mz-toggle-group-chip-font-size-<size>\` (here 15px
+ * for \`md\`) and \`--mz-toggle-group-chip-border-color\` (the border of a chip that is not
+ * pressed; a pressed one keeps the border of its tone).
  */
 export const ChipThemedTokens: Story = {
   args: { variant: "chip", tone: "inverse", defaultValue: ["food"], "aria-label": "Category" },
@@ -561,6 +591,44 @@ export const ChipThemedTokens: Story = {
     await expect(transport.fontWeight).toBe("800");
     await expect(transport.height).toBe("44px");
     await expect(transport.borderTopLeftRadius).toBe(`${parseFloat(radius) * 16}px`);
+    await expect(transport.fontSize).toBe("15px");
+  },
+};
+
+/**
+ * The chip tokens are read on each chip, so one group can take its own values: set them
+ * with \`className\` (or \`style\`) on its \`ToggleGroup.Root\`. Here the second group gets
+ * a smaller radius and, from the \`md\` breakpoint, a border in the surface color, while the
+ * first keeps the theme's chips.
+ */
+export const ChipPerGroupTokens: Story = {
+  args: { variant: "chip", defaultValue: ["food"] },
+  render: (args) => (
+    <div className="flex flex-col items-start gap-4">
+      <ToggleGroup.Root {...args} aria-label="Period" defaultValue={["month"]}>
+        <ToggleGroup.Item value="month">Month</ToggleGroup.Item>
+        <ToggleGroup.Item value="year">Year</ToggleGroup.Item>
+      </ToggleGroup.Root>
+      <ToggleGroup.Root
+        {...args}
+        aria-label="Category"
+        className="[--mz-toggle-group-chip-radius:var(--mz-radius-xl)] md:[--mz-toggle-group-chip-border-color:var(--mz-color-bg-surface)]"
+      >
+        <ToggleGroup.Item value="food">Food</ToggleGroup.Item>
+        <ToggleGroup.Item value="transport">Transport</ToggleGroup.Item>
+      </ToggleGroup.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const radius = getComputedStyle(document.documentElement).getPropertyValue("--mz-radius-xl").trim();
+    const year = getComputedStyle(canvas.getByRole("button", { name: "Year" }));
+    const transport = getComputedStyle(canvas.getByRole("button", { name: "Transport" }));
+    await expect(parseFloat(year.borderTopLeftRadius)).toBeGreaterThan(1000);
+    await expect(transport.borderTopLeftRadius).toBe(`${parseFloat(radius) * 16}px`);
+    await expect(year.borderTopColor).toBe(colorOf("border-border-strong", "borderTopColor"));
+    if (window.matchMedia("(min-width: 48rem)").matches) {
+      await expect(transport.borderTopColor).toBe(colorOf("border-surface", "borderTopColor"));
+    }
   },
 };
 
@@ -752,9 +820,9 @@ export const NativePropsAndClassName: Story = {
 };
 
 /**
- * A theme set in a class of an area that changes semantic tokens: the full radius, the medium weight and
- * the strong border color. The chip tokens are optional and fall back to them on each chip, so the chips
- * follow the area.
+ * A theme set in a class of an area that changes semantic tokens: the full radius, the medium weight,
+ * the strong border color and the small text. The chip tokens are optional and fall back to them on each
+ * chip, so the chips follow the area.
  */
 export const ChipAreaTheme: Story = {
   args: { variant: "chip", defaultValue: ["food"], "aria-label": "Category" },
@@ -764,6 +832,7 @@ export const ChipAreaTheme: Story = {
   --mz-radius-full: 0px;
   --mz-font-weight-medium: 800;
   --mz-color-border-strong: var(--mz-color-fg-default);
+  --mz-font-size-sm: 1rem;
 }`}</style>
       <div className="chip-area-theme">{Chip.render?.(args, {} as never)}</div>
     </>
@@ -773,5 +842,6 @@ export const ChipAreaTheme: Story = {
     await expect(transport.borderTopLeftRadius).toBe("0px");
     await expect(transport.fontWeight).toBe("800");
     await expect(transport.borderTopColor).toBe(transport.color);
+    await expect(transport.fontSize).toBe("16px");
   },
 };

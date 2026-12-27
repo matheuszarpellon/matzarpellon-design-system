@@ -83,8 +83,9 @@ const toggleGroupVariants = tv({
         ],
       },
       // Separate pills that wrap onto more lines; the pressed ones take the `tone` colors.
-      // Radius, weight, minimum height and the border of an item that is not pressed come
-      // from the ToggleGroup tokens, so a theme can reshape the chips alone.
+      // Radius, weight, text size, minimum height and the border of an item that is not
+      // pressed come from the ToggleGroup tokens, so a theme can reshape the chips alone.
+      // The tokens are read on each item, so one group can set its own on its root.
       chip: {
         root: "flex flex-wrap gap-2",
         item: [
@@ -118,6 +119,23 @@ const toggleGroupVariants = tv({
     { variant: "outline", size: "sm", class: { root: "h-8" } },
     { variant: "outline", size: "md", class: { root: "h-10" } },
     { variant: "outline", size: "lg", class: { root: "h-12" } },
+    // Chip: the text size of each size is an optional component token, falling back to
+    // the size's text (declared after `size`, so it replaces `text-sm`/`text-base`).
+    {
+      variant: "chip",
+      size: "sm",
+      class: { item: "text-[length:var(--mz-toggle-group-chip-font-size-sm,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)" },
+    },
+    {
+      variant: "chip",
+      size: "md",
+      class: { item: "text-[length:var(--mz-toggle-group-chip-font-size-md,var(--mz-font-size-sm))] leading-(--mz-font-line-height-sm)" },
+    },
+    {
+      variant: "chip",
+      size: "lg",
+      class: { item: "text-[length:var(--mz-toggle-group-chip-font-size-lg,var(--mz-font-size-base))] leading-(--mz-font-line-height-base)" },
+    },
     // Ghost and chip: each item has the Button height.
     { variant: ["ghost", "chip"], size: "sm", class: { item: "h-8" } },
     { variant: ["ghost", "chip"], size: "md", class: { item: "h-10" } },
