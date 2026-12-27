@@ -66,6 +66,19 @@ export const Basic: Story = {
     await expect(table.parentElement).not.toHaveAttribute("tabindex");
     await expect(table.parentElement).not.toHaveAttribute("role");
     await expect(canvas.getAllByRole("row")[1]).toHaveClass("hover:bg-muted");
+
+    // The component tokens keep the default look: no border or shadow on the container,
+    // the header on the surface color, medium and muted.
+    const container = getComputedStyle(table.parentElement!);
+    await expect(container.borderTopWidth).toBe("0px");
+    // Only transparent shadows (or none).
+    await expect(container.boxShadow.replaceAll(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?/g, "")).toMatch(/^(none)?$/);
+    const thead = table.querySelector("thead")!;
+    await expect(getComputedStyle(thead).backgroundColor).toBe(container.backgroundColor);
+    const header = getComputedStyle(canvas.getByRole("columnheader", { name: "Invoice" }));
+    await expect(header.fontWeight).toBe("500");
+    await expect(header.verticalAlign).toBe("bottom");
+    await expect(getComputedStyle(canvas.getByRole("cell", { name: "Acme Corp" })).verticalAlign).toBe("top");
   },
 };
 
@@ -249,6 +262,141 @@ export const Compact: Story = {
   },
 };
 
+/** `density="comfortable"` sits between `default` and `compact`. */
+export const Comfortable: Story = {
+  args: { density: "comfortable" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("cell", { name: "Acme Corp" })).toHaveClass("py-2", "px-3");
+    await expect(canvas.getByRole("columnheader", { name: "Customer" })).toHaveClass("py-2.5", "px-3");
+  },
+};
+
+/**
+ * `verticalAlign` on `Table.Root` aligns every cell (here in the middle, next to a taller
+ * cell). Without it, header cells sit at the bottom and the others at the top. A cell's
+ * own `verticalAlign` wins.
+ */
+export const VerticalAlign: Story = {
+  args: { verticalAlign: "middle" },
+  render: (args: TableRootProps) => (
+    <Table.Root {...args}>
+      <InvoiceHeader />
+      <Table.Body>
+        {invoices.map((invoice, index) => (
+          <Table.Row key={invoice.id}>
+            <Table.Cell verticalAlign={index === 0 ? "top" : undefined}>{invoice.id}</Table.Cell>
+            <Table.Cell>
+              {invoice.customer}
+              <br />
+              <span className="text-fg-muted">Net 30</span>
+            </Table.Cell>
+            <Table.Cell>{invoice.status}</Table.Cell>
+            <Table.Cell numeric>{currency.format(invoice.amount)}</Table.Cell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+    </Table.Root>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("columnheader", { name: "Customer" })).toHaveClass("align-middle");
+    const second = canvas.getByRole("cell", { name: "INV-002" });
+    await expect(second).toHaveClass("align-middle");
+    await expect(second).not.toHaveClass("align-top");
+    // The cell's own prop wins over the table's.
+    await expect(canvas.getByRole("cell", { name: "INV-001" })).toHaveClass("align-top");
+  },
+};
+
+/**
+ * `dimmed` tints a row that is past or inactive, with `--mz-table-row-dimmed-bg`. The tint
+ * is only visual, so the status cell says it too. A selected row shows the selected tint.
+ */
+export const DimmedRows: Story = {
+  render: (args: TableRootProps) => (
+    <Table.Root {...args}>
+      <InvoiceHeader />
+      <Table.Body>
+        {invoices.map((invoice, index) => (
+          <Table.Row key={invoice.id} dimmed={invoice.status === "Overdue" || index === 0} selected={index === 0}>
+            <Table.Cell>{invoice.id}</Table.Cell>
+            <Table.Cell>{invoice.customer}</Table.Cell>
+            <Table.Cell>{invoice.status}</Table.Cell>
+            <Table.Cell numeric>{currency.format(invoice.amount)}</Table.Cell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+    </Table.Root>
+  ),
+  play: async ({ canvas }) => {
+    const rows = canvas.getAllByRole("row");
+    const overdue = rows[4]!;
+    await expect(overdue).toHaveAttribute("data-dimmed");
+    await expect(overdue).toHaveClass("bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]", "hover:bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]");
+    // Selected and dimmed: only the selected tint.
+    const first = rows[1]!;
+    await expect(first).toHaveAttribute("data-selected");
+    await expect(first).not.toHaveAttribute("data-dimmed");
+    await expect(first).not.toHaveClass("bg-[color:var(--mz-table-row-dimmed-bg,var(--mz-color-bg-muted))]");
+    await expect(rows[2]).not.toHaveAttribute("data-dimmed");
+  },
+};
+
+/**
+ * A theme restyles the table through its component tokens, with no `className`: a framed
+ * container with a hard shadow, a tinted header with a thick line in the text color,
+ * black weight, and colored dividers, selection and dimmed rows. Here the tokens are set
+ * on a wrapper; a theme sets them in its mode blocks (see the Theme guide).
+ */
+export const ThemedWithTokens: Story = {
+  args: { density: "comfortable", verticalAlign: "middle" },
+  render: (args: TableRootProps) => (
+    <div
+      style={
+        {
+          "--mz-table-radius": "var(--mz-radius-2xl)",
+          "--mz-table-border-width": "var(--mz-border-width-divider)",
+          "--mz-table-border-color": "var(--mz-color-fg-default)",
+          "--mz-table-shadow": "4px 4px 0 var(--mz-color-fg-default)",
+          "--mz-table-header-bg": "var(--mz-color-bg-muted)",
+          "--mz-table-header-fg": "var(--mz-color-fg-default)",
+          "--mz-table-header-font-weight": "var(--mz-font-weight-black)",
+          "--mz-table-header-border-width": "3px",
+          "--mz-table-header-border-color": "var(--mz-color-fg-default)",
+          "--mz-table-divider-color": "var(--mz-color-bg-muted)",
+          "--mz-table-row-selected-bg": "var(--mz-color-warning-subtle)",
+          "--mz-table-row-dimmed-bg": "color-mix(in oklch, var(--mz-color-bg-muted) 40%, transparent)",
+        } as React.CSSProperties
+      }
+    >
+      <Table.Root {...args} label="Themed invoices">
+        <InvoiceHeader />
+        <Table.Body>
+          {invoices.map((invoice, index) => (
+            <Table.Row key={invoice.id} selected={index === 1} dimmed={invoice.status === "Overdue"}>
+              <Table.Cell>{invoice.id}</Table.Cell>
+              <Table.Cell>{invoice.customer}</Table.Cell>
+              <Table.Cell>{invoice.status}</Table.Cell>
+              <Table.Cell numeric>{currency.format(invoice.amount)}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const table = canvas.getByRole("table");
+    const container = getComputedStyle(table.parentElement!);
+    await expect(container.borderTopWidth).not.toBe("0px");
+    await expect(container.borderTopLeftRadius).toBe("16px");
+    await expect(container.boxShadow).toContain("4px 4px 0px");
+    const header = getComputedStyle(canvas.getByRole("columnheader", { name: "Invoice" }));
+    await expect(header.fontWeight).toBe("900");
+    await expect(header.borderBottomWidth).toBe("3px");
+    await expect(header.verticalAlign).toBe("middle");
+    await expect(getComputedStyle(table.querySelector("thead")!).backgroundColor).not.toBe(container.backgroundColor);
+  },
+};
+
 /** No rows: one cell spans every column with a message. The table has no built-in empty state. */
 export const EmptyState: Story = {
   render: (args: TableRootProps) => (
@@ -405,7 +553,7 @@ export const RowSelection: Story = {
     await userEvent.click(first);
     await expect(first).toBeChecked();
     await expect(firstRow).toHaveAttribute("data-selected");
-    await expect(firstRow).toHaveClass("bg-primary-subtle");
+    await expect(firstRow).toHaveClass("bg-[color:var(--mz-table-row-selected-bg,var(--mz-color-primary-subtle))]");
     await expect(selectAll).toHaveAttribute("aria-checked", "mixed");
     await expect(canvas.getByRole("group", { name: "Bulk actions" })).toHaveTextContent("1 selected");
 
@@ -476,3 +624,38 @@ export const DarkMode: Story = {
     await expect(document.documentElement.dataset.theme).toBe("dark");
   },
 };
+
+/**
+ * A theme set in a class of an area that changes only semantic tokens: the medium radius, the divider
+ * width, the muted text and the medium weight. The `--mz-table-*` tokens are optional and fall back to
+ * them on the table itself, so the container and the header follow the area.
+ */
+export const AreaTheme: Story = {
+  render: (args: TableRootProps) => (
+    <>
+      <style>{`.table-area-theme {
+  --mz-radius-md: 0px;
+  --mz-border-width-divider: 2px;
+  --mz-color-fg-muted: var(--mz-color-fg-default);
+  --mz-font-weight-medium: 800;
+}`}</style>
+      <div className="table-area-theme">
+        <Table.Root {...args} label="Area invoices">
+          <InvoiceHeader />
+          <Table.Body>
+            <InvoiceRows />
+          </Table.Body>
+        </Table.Root>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const table = canvas.getByRole("table");
+    await expect(getComputedStyle(table.parentElement!).borderTopLeftRadius).toBe("0px");
+    const header = getComputedStyle(canvas.getByRole("columnheader", { name: "Invoice" }));
+    await expect(header.borderBottomWidth).toBe("2px");
+    await expect(header.fontWeight).toBe("800");
+    await expect(header.color).toBe(getComputedStyle(table).color);
+  },
+};
+

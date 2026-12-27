@@ -244,6 +244,7 @@ export {
   type TableHeaderProps,
   type TableRootProps,
   type TableRowProps,
+  type TableVerticalAlign,
 } from "./components/table/Table";
 export {
   Tabs,

@@ -153,6 +153,10 @@ Nas tabelas, `-line-height` depois de um nome é o mesmo prefixo com outro final
 | `--mz-dialog-radius` | `var(--mz-radius-lg)` | Raio da janela do `Dialog` e do `AlertDialog`. Na gaveta (`mobile="sheet"`), só os cantos de cima. |
 | `--mz-sortable-list-dragging-opacity` | `0.6` | Opacidade do item da `SortableList` enquanto é arrastado. |
 | `--mz-sortable-list-move-button-disabled-opacity` | `0.5` | Opacidade dos botões de mover da `SortableList` desligados (o "anterior" do primeiro item, o "próximo" do último). |
+| `--mz-table-border-width` | `0px` | Espessura da borda em volta da `Table` (o contêiner que rola). Sem borda por padrão. |
+| `--mz-table-shadow` | sombra transparente | Sombra do contêiner da `Table`. |
+
+Com `stickyFirstColumn`, a célula fixa pinta o fundo da linha selecionada ou esmaecida: use cores opacas em `--mz-table-row-selected-bg` e `--mz-table-row-dimmed-bg`, senão as células que rolam por baixo aparecem através dela.
 
 Como a reserva dos opcionais é lida no próprio componente (`var(--mz-action-bar-border-width, var(--mz-border-width-divider))`, `var(--mz-action-bar-gap, --spacing(2))`), um tema que muda o token semântico numa classe de [tema só numa área](#tema-só-numa-área) chega ao componente: com o `.brand-bold`, que engrossa o `--mz-border-width-divider` para 2px, a borda de cima da `ActionBar` também fica com 2px. Pelo mesmo motivo, os recuos e espaços acompanham um tema que muda a grade (`--mz-spacing-base`), como as utilities do Tailwind, e os que seguem outro token de componente (`--mz-card-radius-lg` e `--mz-card-shadow-lg`, o raio e a sombra das setas e a sombra do `PlayPause` do `Carousel`) acompanham o tema que muda o `--mz-card-radius` ou o botão.
 
@@ -218,6 +222,27 @@ Uma sombra que usa uma cor semântica também vai nos seletores de cada modo. Po
 ```
 
 Apontar para outro token semântico, como acima, já acompanha o modo de cor. Com um valor próprio (um hex), defina um valor para o claro e outro para o escuro, como nas cores do tema global.
+
+A `Table` segue a mesma ideia. Uma tabela com moldura grossa, sombra dura e cabeçalho pintado, com uma linha forte embaixo do cabeçalho e divisórias suaves entre as linhas (a story **Display/Table → Themed With Tokens** mostra o resultado):
+
+```css
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mz-table-radius: var(--mz-radius-2xl);
+  --mz-table-border-width: var(--mz-border-width-default);
+  --mz-table-border-color: var(--mz-color-fg-default);
+  --mz-table-shadow: 6px 6px 0 var(--mz-color-fg-default);
+  --mz-table-header-bg: var(--mz-color-bg-muted);
+  --mz-table-header-fg: var(--mz-color-fg-default);
+  --mz-table-header-font-weight: var(--mz-font-weight-black);
+  --mz-table-header-border-width: var(--mz-border-width-default);
+  --mz-table-header-border-color: var(--mz-color-fg-default);
+  --mz-table-divider-color: var(--mz-color-bg-muted);
+}
+```
+
+O espaçamento e o alinhamento vertical das células vêm por prop do `Table.Root`: `density` (`default`, `comfortable` ou `compact`) e `verticalAlign` (`top`, `middle` ou `bottom`).
 
 Um token de componente também pode mudar com a largura da tela, numa media query. Por exemplo, janelas com recuo e título maiores a partir do `md`, uma sombra dura e a gaveta com mais espaço embaixo:
 
@@ -367,6 +392,16 @@ Estes tokens de componente são opcionais ([ADR 0032](https://github.com/matheus
 | `--mz-field-label-font-size`, `-line-height`, `-font-weight` | `var(--mz-font-size-sm)`, `var(--mz-font-line-height-sm)`, `var(--mz-font-weight-medium)` | Tamanho, entrelinha e peso do `Field.Label`. |
 | `--mz-radio-pill-checked-bg` | `var(--mz-color-primary-default)` | Fundo e borda da opção escolhida no `Radio.Group` com `variant="pill"`. |
 | `--mz-radio-pill-checked-fg` | `var(--mz-color-primary-fg)` | Texto da opção escolhida na pílula. Confira o contraste com o fundo nos dois modos. |
+| `--mz-table-border-color` | `var(--mz-color-border-default)` | Cor da borda em volta da `Table`. Só aparece com `--mz-table-border-width` maior que `0px`. |
+| `--mz-table-divider-color` | `var(--mz-color-border-default)` | Cor das linhas entre as linhas do corpo e acima do rodapé da `Table`, sem mudar `--mz-color-border-default`. |
+| `--mz-table-header-bg` | `var(--mz-color-bg-surface)` | Fundo do cabeçalho da `Table` (o `<thead>`). Um fundo posto na linha do cabeçalho continua por cima. |
+| `--mz-table-header-border-color` | `var(--mz-color-border-default)` | Cor da linha embaixo do cabeçalho da `Table`. Deixa essa linha mais forte que as divisórias. |
+| `--mz-table-header-border-width` | `var(--mz-border-width-divider)` | Espessura da linha embaixo do cabeçalho da `Table`. |
+| `--mz-table-header-fg` | `var(--mz-color-fg-muted)` | Cor do texto do cabeçalho da `Table`. |
+| `--mz-table-header-font-weight` | `var(--mz-font-weight-medium)` | Peso dos títulos de coluna da `Table`. Os títulos de linha, no corpo e no rodapé, continuam em `medium`. |
+| `--mz-table-radius` | `var(--mz-radius-md)` | Raio do contêiner da `Table`, sem mudar o dos botões e campos, que também usam `--mz-radius-md`. |
+| `--mz-table-row-dimmed-bg` | `var(--mz-color-bg-muted)` | Fundo da linha esmaecida (`Table.Row` com `dimmed`), para itens vencidos ou inativos. |
+| `--mz-table-row-selected-bg` | `var(--mz-color-primary-subtle)` | Fundo da linha selecionada (`Table.Row` com `selected`). |
 
 Um exemplo com os tamanhos de uma marca, em que o `lg` cresce no desktop e o `sm` não tem sombra:
 
